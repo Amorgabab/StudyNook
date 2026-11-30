@@ -195,6 +195,31 @@ suite('session · kill recovery (End task / crash)', () => {
     eng3._stopLoop(); eng4.stop({});
   });
 
+  test('a kill after a pause and resume brings back the time that was left (4 min stays 4 min)', () => {
+    const eng = makeEngine(S);
+    eng.start({ mode: 'pomodoro' });                     // 25-minute round
+    // 17 focused minutes, a pause, then resume and 4 more minutes: 4 left
+    eng.s.phaseStartAt = Date.now() - 17 * 60 * 1000;
+    eng.s.endsAt = Date.now() + 8 * 60 * 1000;
+    eng.pause();
+    eng.resume();
+    eng.s.phaseStartAt -= 4 * 60 * 1000;
+    eng.s.endsAt -= 4 * 60 * 1000;
+    expect(Math.abs(eng.remainingSec() - 4 * 60) <= 2).toBeTruthy();
+    const snap = snapshotFrom(eng, Date.now());
+    eng._stopLoop();
+    const eng2 = makeEngine(S);
+    const st = eng2.restore(snap);
+    expect(Math.abs(st.remainingSec - 4 * 60) <= 2).toBeTruthy();
+    expect(Math.round(eng2.s.sessionFocusSec / 60) + Math.round(eng2._focusedSecInPhase() / 60)).toBe(21);
+    // and once more, right after the restore
+    const eng3 = makeEngine(S);
+    const st3 = eng3.restore(snapshotFrom(eng2, Date.now()));
+    eng2._stopLoop();
+    expect(Math.abs(st3.remainingSec - 4 * 60) <= 2).toBeTruthy();
+    expect(eng3.stop({}).minutes).toBe(21);
+  });
+
   test('ending a recovered focus early still counts the minutes focused before the kill', () => {
     const eng = makeEngine(S);
     eng.start({ mode: 'free', freeMin: 15 });

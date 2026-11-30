@@ -558,7 +558,6 @@ function registerIpc(ctx) {
   /* ---- reminder window buttons ---- */
   H('reminder:allowOnce', (p) => { guardian.allowOnce(String(p.norm || ''), 5); pushSnapshot(); return true; });
   H('reminder:killNow', (p) => guardian.killNow(String(p.norm || '')));
-  H('here:dismiss', () => { if (ctx.idle) ctx.idle.dismiss(); return true; });   // "I'm here" button
   H('reminder:dismiss', () => { ctx.hideReminderWindow(); broadcast('reminder', null); return true; });
 }
 

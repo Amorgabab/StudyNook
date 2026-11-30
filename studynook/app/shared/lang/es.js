@@ -30,6 +30,7 @@
   'toast.warnApp.t': '{app} está abierta', 'toast.warnApp.d': 'Está en tu lista de bloqueo.',
 
   'phase.focus': 'Concentración', 'phase.short': 'Descanso corto', 'phase.long': 'Descanso largo', 'phase.paused': '{phase} · en pausa',
+  'phase.away': '{phase} · en pausa, estás ausente',
 
   'home.title': 'Concentración', 'home.timer': 'Temporizador de concentración',
   'home.greet.morning': 'Buenos días. ¿Listo para una sesión concentrada?', 'home.greet.morningName': 'Buenos días, {name}. ¿Listo para una sesión concentrada?',
@@ -245,7 +246,7 @@
   'tour.skip': 'Omitir', 'tour.finish': 'Empezar',
 
   'mini.open': 'Abrir StudyNook',
-  'here.title': "¿Sigues ahí?", 'here.sub': "Mueve el ratón o pulsa una tecla para seguir. Si no, el temporizador se pausa en {n} s (el bloqueo sigue activo).", 'here.btn': "Estoy aquí", 'set.idle': "Comprobar que sigues ahí", 'set.idle.desc': "Tras un rato sin usar el ratón ni el teclado durante la concentración, te lo pregunta. Sin respuesta en un minuto, el temporizador se pausa; el bloqueo sigue activo.", 'set.idle.after': "Preguntar después de", 'set.idle.after.desc': "Minutos sin usar el ratón ni el teclado.", 'main.feed.idlePaused': "Temporizador en pausa: sin uso del ratón ni del teclado durante un rato. El bloqueo sigue activo.", 'main.n.idlePaused.t': "Temporizador en pausa", 'main.n.idlePaused.d': "Parecías ausente. Reanuda cuando vuelvas; el bloqueo siguió activo.",
+  'set.idle': "Pausar cuando me ausento", 'set.idle.desc': "Tras un rato sin usar el ratón ni el teclado durante la concentración, el temporizador se pausa y esos minutos no cuentan. Se reanuda solo en cuanto mueves el ratón o pulsas una tecla. El bloqueo sigue activo.", 'set.idle.after': "Pausar después de", 'set.idle.after.desc': "Minutos sin usar el ratón ni el teclado.", 'main.feed.idlePaused': "Temporizador en pausa mientras no estabas; esos minutos no contaron. El bloqueo sigue activo.", 'main.feed.idleResumed': "Bienvenido de vuelta: el temporizador se reanudó.", 'main.n.idleResumed.t': "Temporizador reanudado", 'main.n.idleResumed.d': "Has vuelto, así que el temporizador sigue donde se pausó.", 'main.feed.restoredSeal': "Tu sesión se restauró desde la copia protegida de StudyNook, porque session.json faltaba o no coincidía.", 'main.feed.restoredExt': "Tu sesión se restauró desde la copia de la extensión del navegador, porque faltaban las copias de StudyNook.",
   'rem.title': '{app} está abierta', 'rem.gentle': 'Está en tu lista de bloqueo y se cerrará pronto. Guarda tu trabajo.',
   'rem.remind': '{app} está en tu lista de bloqueo.', 'rem.seconds': 'segundos restantes',
   'rem.keep': 'Mantener 5 min', 'rem.close': 'Cerrar ahora', 'rem.self': 'La cierro yo',

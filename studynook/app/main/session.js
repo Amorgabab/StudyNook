@@ -134,7 +134,10 @@ class SessionEngine {
     return this.publicState();
   }
 
-  pause() {
+  /** Pause the focus clock. `by: 'idle'` marks a pause made because nobody was at the PC: IdleWatch resumes
+      it by itself when they come back, and `rewindSec` hands back the minutes they were already away (no
+      input for that long is not focus time). A pause by hand never resumes by itself. */
+  pause({ by = 'user', rewindSec = 0 } = {}) {
     /* Iron focus CAN be paused — pausing only stops the clock. The app
        guard keeps blocking the whole time (guardian.isArmed ignores the
        timer's running state while an iron focus exists), and ending early
@@ -143,9 +146,12 @@ class SessionEngine {
     /* ...but a BREAK cannot be paused, Iron or not: nothing is blocked during a break, so a paused break
        would be an endless, unblocked break. Resume is never refused. */
     if (this.s.phase !== 'focus') return this.publicState();
-    this.s.sessionFocusSec += this._focusedSecInPhase();
-    this.s.pausedRemaining = this.remainingSec();
+    const seg = this._focusedSecInPhase();
+    const back = Math.max(0, Math.min(Math.round(Number(rewindSec) || 0), seg));
+    this.s.sessionFocusSec += seg - back;
+    this.s.pausedRemaining = Math.min(this.s.phaseSec, this.remainingSec() + back);
     this.s.running = false;
+    this.s.pausedBy = by === 'idle' ? 'idle' : 'user';
     this._persist();
     this.hooks.onState && this.hooks.onState();
     return this.publicState();
@@ -156,11 +162,15 @@ class SessionEngine {
     this.s.running = true;
     this.s.endsAt = Date.now() + (this.s.pausedRemaining || this.remainingSec()) * 1000;
     this.s.pausedRemaining = null;
+    this.s.pausedBy = null;
     this.s.phaseStartAt = Date.now();
     this._persist();
     this.hooks.onState && this.hooks.onState();
     return this.publicState();
   }
+
+  /** 'idle' while a focus is paused because nobody was at the PC, 'user' for a pause by hand, null otherwise. */
+  pausedBy() { return this.s && !this.s.running ? (this.s.pausedBy || 'user') : null; }
 
   /** Skip current BREAK to the next focus round. (Skipping focus = give up → use stop.) */
   skip() {
@@ -198,27 +208,24 @@ class SessionEngine {
   /** Compute how many seconds of the saved accum belong to the CURRENT open
       phase, using the persisted snapshot fields (never the live clock).
       Shared by restore() and recoverable() so both agree on the math. */
-  static _phaseBankedSec(st, accum) {
+  static _phaseBankedSec(st) {
+    /* The countdown itself is the truth: a running round had `endsAt - savedAt` left when it was saved, a
+       paused one had `pausedRemaining`. The old math counted from `phaseStartAt`, which resume() moves to
+       the moment of resuming, so a kill after a pause brought back almost the whole round (4 min left came
+       back as 21). */
+    if (st.phase !== 'focus') return 0;
+    const phaseSec = Math.max(0, Number(st.phaseSec) || 0);
+    return Math.max(0, Math.min(phaseSec, phaseSec - SessionEngine._remAtSave(st)));
+  }
+
+  /** Seconds the open phase had left when the snapshot was saved. */
+  static _remAtSave(st) {
+    const phaseSec = Math.max(0, Number(st.phaseSec) || 0);
+    if (!st.running) return Math.max(0, Math.min(phaseSec, Math.round(Number(st.pausedRemaining) || 0)));
     const savedTime = Number(st.savedAt) || Date.now();
-    const remAtSave = st.running
-      ? Math.max(0, Math.round(((Number(st.endsAt) || savedTime) - savedTime) / 1000))
-      : Math.max(0, Number(st.pausedRemaining) || 0);
-    // A session.json written by an older build may lack phaseStartAt — derive
-    // it from the countdown snapshot (savedAt minus the remaining part of the
-    // phase) so the banked-time math still works.
-    const effPhaseStart = Number(st.phaseStartAt) || (savedTime - remAtSave * 1000);
-    let phaseBanked = 0;
-    if (st.phase === 'focus') {
-      if (st.running) {
-        // focus was ticking: everything since its start already sits in accum
-        phaseBanked = Math.max(0, Math.min(Math.round((savedTime - effPhaseStart) / 1000), accum));
-      } else {
-        // paused focus: pausedRemaining was frozen at pause time
-        phaseBanked = Math.max(0, (Number(st.phaseSec) || 0) - (Number(st.pausedRemaining) || 0));
-        phaseBanked = Math.min(phaseBanked, accum);
-      }
-    }
-    return phaseBanked;
+    const endsAt = Number(st.endsAt);
+    if (!Number.isFinite(endsAt) || endsAt <= 0) return phaseSec;
+    return Math.max(0, Math.min(phaseSec, Math.round((endsAt - savedTime) / 1000)));
   }
 
   /** Pure check used at boot BEFORE any mutation: can this persisted
@@ -230,10 +237,8 @@ class SessionEngine {
   static recoverable(st) {
     if (!st || !st.active) return { ok: false, why: 'no active session' };
     if (!['focus', 'short', 'long'].includes(st.phase)) return { ok: false, why: 'unknown phase in saved state' };
-    const accum = Math.max(0, Number(st.accumSec) || 0);
     if (st.phase === 'focus' && st.running) {
-      const phaseBanked = SessionEngine._phaseBankedSec(st, accum);
-      const rem = Math.max(0, (Number(st.phaseSec) || 0) - phaseBanked);
+      const rem = SessionEngine._remAtSave(st);
       if (rem <= 0) return { ok: false, why: 'the focus round finished while the app was closed' };
     }
     return { ok: true };
@@ -274,7 +279,8 @@ class SessionEngine {
        the user's new choice). */
     const iron = locked || Iron.resolveIron(t.iron, t.ironLockedUntil, Date.now()) || !!st.iron;
     const accum = Math.max(0, Number(st.accumSec) || 0);
-    const phaseBanked = SessionEngine._phaseBankedSec(st, accum);
+    const phaseBanked = Math.min(SessionEngine._phaseBankedSec(st), accum);
+    const remAtSave = SessionEngine._remAtSave(st);
     const now = Date.now();
     const phase = ['focus', 'short', 'long'].includes(st.phase) ? st.phase : 'focus';
     // A running focus resumes as if its phase had started `phaseBanked` seconds ago: the next
@@ -296,19 +302,18 @@ class SessionEngine {
       phaseAccumStart: Math.max(0, accum - phaseBanked),
       phaseStartAt: liveFocus ? now - phaseBanked * 1000 : now,
       taskId: st.taskId || null, label: String(st.label || ''),
+      pausedBy: !st.running && st.pausedBy === 'idle' ? 'idle' : null,
       iron
     };
     // Rebuild the countdown from where it was left off — dead time is free.
     if (this.s.phase === 'focus' && this.s.running) {
-      const rem = Math.max(0, this.s.phaseSec - phaseBanked);
       this.s.pausedRemaining = null;
-      this.s.endsAt = Date.now() + rem * 1000;
+      this.s.endsAt = Date.now() + remAtSave * 1000;
     } else if (this.s.running) {
       // a running break: honour its original end if it hasn't fully elapsed
       this.s.endsAt = Math.max(Date.now(), Number(st.endsAt) || Date.now());
     } else {
-      this.s.pausedRemaining = this.s.pausedRemaining ||
-        (this.s.phase === 'focus' ? Math.max(0, this.s.phaseSec - phaseBanked) : this.s.phaseSec);
+      this.s.pausedRemaining = Math.min(this.s.phaseSec, this.s.pausedRemaining || this.s.phaseSec);
     }
     this.ironAtStart = iron;
     this._lastRem = null;
@@ -392,6 +397,7 @@ class SessionEngine {
       startedAt: s.startedAt,
       phaseStartAt: s.phaseStartAt,
       accumSec: s.sessionFocusSec + this._focusedSecInPhase(),
+      pausedBy: s.running ? null : (s.pausedBy || 'user'),
       /* The promise is FROZEN at Start — persist it with the snapshot so a
          crash-restart restores the exact strictness you chose, even if the
          multi-day self-lock expired (or was cleared) while the app was dead.
@@ -453,6 +459,7 @@ class SessionEngine {
       const auto = phase === 'focus' ? t.autoStartFocus : t.autoStartBreaks;
       if (auto) { s.running = true; s.endsAt = Date.now() + sec * 1000; }
       else { s.running = false; s.pausedRemaining = sec; }
+      s.pausedBy = null;
     };
 
     if (wasFocus) {
@@ -494,6 +501,7 @@ class SessionEngine {
     return {
       active: true,
       running: s.running,
+      pausedBy: s.running ? null : (s.pausedBy || 'user'),
       /* "A focus round exists" — RUNNING OR PAUSED, Iron or not — travels to the extension: pausing only
          stops the clock, it must never unlock the website guard. This is NOT an Iron flag (`iron` below is):
          Iron-only actions, like closing a browser whose extension went quiet, ask ironActive(). */

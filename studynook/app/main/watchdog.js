@@ -155,7 +155,8 @@ function run(argv) {
     mainPid,
     now: Date.now,
     isAlive: pidAlive,
-    readSession: () => { try { return JSON.parse(fs.readFileSync(path.join(dataDir, 'session.json'), 'utf8')); } catch (e) { return null; } },
+    // session.json, or the protected copy's header when session.json was deleted (seal.js)
+    readSession: () => require('./seal.js').watchView(dataDir),
     readHistory: () => { try { const h = JSON.parse(fs.readFileSync(histFile, 'utf8')); return Array.isArray(h) ? h.filter(Number.isFinite) : []; } catch (e) { return []; } },
     writeHistory: (h) => { try { fs.writeFileSync(histFile, JSON.stringify(h)); } catch (e) {} },
     relaunch: () => {

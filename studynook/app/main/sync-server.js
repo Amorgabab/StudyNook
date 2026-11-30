@@ -41,6 +41,7 @@ class SyncServer {
    *   store: Store
    *   session: SessionEngine
    *   onExtStatus(connectedBool)
+   *   onExtensionKeep(keep)   the extension handed back the last session state it was given (seal.js)
    */
   constructor(hooks) {
     this.hooks = hooks;
@@ -210,6 +211,9 @@ class SyncServer {
         now: Date.now(),
         lang: d.settings.language || 'en',   // the extension's popup/blocked page follow the app's language
         session: sess,
+        /* The extension keeps this full state as the third copy of the session (with session.json and the
+           protected seal) and hands it back through /keep if the app returns with no session of its own. */
+        keep: this.hooks.session.persistState ? this.hooks.session.persistState() : null,
         sites: {
           enabled: d.sites.enabled,
           mode: d.sites.mode,
@@ -223,6 +227,15 @@ class SyncServer {
           armed: this.hooks.guardianArmed ? this.hooks.guardianArmed() : false
         }
       }, req);
+    }
+
+    if (url === '/keep' && req.method === 'POST') {
+      const body = await this._readBody(req);
+      // Untrusted (it lives in the browser's storage): main.js checks it against the seal and the history
+      // and only uses it when the app has no session and its own copies are gone.
+      let used = false;
+      try { used = !!(this.hooks.onExtensionKeep && this.hooks.onExtensionKeep(body && body.keep)); } catch (e) { used = false; }
+      return this._json(res, 200, { ok: true, used }, req);
     }
 
     if (url === '/heartbeat' && req.method === 'POST') {

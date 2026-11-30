@@ -9,6 +9,18 @@ the readable version of it.
 
 ## Unreleased
 
+- **Killing StudyNook no longer changes the timer.** After a pause and resume, an "End task" in Task
+  Manager could bring a round back with far more time than it had (4 minutes left came back as 21). The
+  timer now comes back with exactly the time that was left.
+- **The session is kept in three places.** Besides `session.json`, StudyNook keeps a protected, encrypted
+  copy (`session.seal`) that cannot be read or edited, and the browser extension keeps one too. If
+  `session.json` was edited, the protected copy wins; if it was deleted, the session still comes back,
+  and an Iron session is still reopened after a kill. If both of StudyNook's copies are gone, the
+  extension's copy restores it. Extension 1.4.3.
+- **Away from the PC, the timer pauses instead of asking.** The "Are you still here?" card is gone. After
+  the set minutes with no mouse or keyboard use during focus, the timer pauses by itself and those
+  minutes do not count; it resumes as soon as you move the mouse or press a key. Blocking stays on.
+
 - **Iron no longer locks your app and website lists; it asks you to wait instead.** During Iron,
   blocking more apps or sites and removing allowed ones stay instant. Removing or turning off a
   blocked app or site, or allowing a new one, now asks "Are you sure?" (with a "Don't ask again"

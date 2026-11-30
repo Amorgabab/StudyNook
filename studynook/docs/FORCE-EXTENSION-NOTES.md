@@ -49,8 +49,10 @@ the app can only react:
 * Every 2 s: app alive + session → keep watching; app alive + no session →
   retire after ~6 s; app gone + no session → normal quit, exit; app gone +
   session active → relaunch (`--restarted-by-watchdog`) and watch the new PID.
-* The relaunched app resumes the session from `data/session.json` (existing
-  `recoverInterruptedSession`). Ending a session properly deletes that file,
+* The relaunched app resumes the session from `data/session.seal` (the
+  protected copy, see `seal.js`), or `data/session.json` when the seal is
+  missing (existing `recoverInterruptedSession`). The watchdog reads the
+  seal's plain header too, so deleting `session.json` does not stop it. Ending a session properly deletes that file,
   which is the "don't restart me" signal.
 * Crash-loop guard: max 5 relaunches / 10 min (history in
   `data/watchdog-history.json`), then it gives up and logs why.

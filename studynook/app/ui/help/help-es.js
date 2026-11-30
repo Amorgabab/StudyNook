@@ -38,7 +38,8 @@
         { ul: [
           '**Pausa** detiene el reloj. El bloqueo de apps y sitios sigue activo.',
           '**Terminar sesión** acaba antes de tiempo. Los minutos que ya te concentraste cuentan, pero pierdes la bonificación por completar.',
-          '**Saltar descanso** pasa directamente a la siguiente ronda.'
+          '**Saltar descanso** pasa directamente a la siguiente ronda.',
+          '**Lejos del PC:** tras un rato sin usar el ratón ni el teclado (Ajustes → Temporizador), el temporizador se pausa solo y esos minutos no cuentan. Se reanuda en cuanto mueves el ratón o pulsas una tecla.'
         ] },
         { h: 'Modo estricto' },
         { p: 'Con el modo estricto, terminar una ronda antes de tiempo no da XP por esa ronda. Actívalo en **Ajustes → Temporizador**.' },
@@ -178,6 +179,7 @@
         { table: { head: ['Archivo', 'Contenido'], rows: [
           ['`data.json`', 'Tus ajustes, tareas, notas, listas y progreso.'],
           ['`session.json`', 'La sesión en curso, para poder reanudarla tras un cierre inesperado.'],
+          ['`session.seal`', 'Una copia protegida y cifrada de la sesión en curso. No se puede leer ni editar, y es la que vale si `session.json` se cambió o se borró.'],
           ['`backups/`', 'Una copia automática al día; se guardan las 7 últimas.'],
           ['`lifecycle.log`', 'Cuándo se inició, cerró o reinició la aplicación, para resolver problemas.']
         ] } },
