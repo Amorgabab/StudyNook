@@ -3,7 +3,7 @@
    SVG. Stages: egg → baby → kitten → study cat → scholar → legend
    Moods:  idle · focus · break · celebrate · sad
    Animation hooks (styles.css): .m-body (breathe), .m-eye-blink
-   (blink), .m-zzz (zfloat).
+   (blink), .m-zzz (zfloat). Touching Mochi sends up floating hearts (hearts()).
    ============================================================ */
 'use strict';
 window.Mochi = (function () {
@@ -292,5 +292,39 @@ window.Mochi = (function () {
     return `<svg class="mochi-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">${defs(id)}${back}${body}${extras}</svg>`;
   }
 
-  return { build };
+
+  // A drawn heart (no emoji); it takes its colour from the --heart token.
+  const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21s-8.5-5.3-10.6-10.4C-.3 6.4 2.4 2 6.6 2c2.4 0 4 1.3 5.4 3.2C13.4 3.3 15 2 17.4 2c4.2 0 6.9 4.4 5.2 8.6C20.5 15.7 12 21 12 21z"/></svg>';
+
+  /**
+   * hearts(x, y): a few hearts float up from a point on screen.
+   * They live in an overlay on <body>, so the page redraw that follows a pet does not cut them short.
+   */
+  function hearts(x, y) {
+    let layer = document.getElementById('heart-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'heart-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+    const count = 5;
+    for (let i = 0; i < count; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart-pop';
+      h.innerHTML = HEART;
+      const size = 14 + Math.round(Math.random() * 10);
+      h.style.left = (x + (Math.random() - 0.5) * 56) + 'px';
+      h.style.top = (y - 18 + (Math.random() - 0.5) * 20) + 'px';   // start a little above the touch so the face stays visible
+      h.style.width = h.style.height = size + 'px';
+      h.style.setProperty('--drift', Math.round((Math.random() - 0.5) * 40) + 'px');
+      h.style.setProperty('--tilt', Math.round((Math.random() - 0.5) * 40) + 'deg');
+      h.style.animationDelay = (i * 70) + 'ms';
+      layer.appendChild(h);
+      // a timer, not animationend: with reduced motion there is no animation to end
+      setTimeout(() => h.remove(), 1400 + i * 70);
+    }
+  }
+
+  return { build, hearts };
 })();

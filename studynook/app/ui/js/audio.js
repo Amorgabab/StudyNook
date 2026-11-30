@@ -3,7 +3,8 @@
    Ambience prefers REAL recordings: if the app folder contains
    assets/sounds/<name>.mp3 (rain / waves / fire / cafe) it loops
    them gaplessly through WebAudio. Otherwise it falls back to
-   synthesized noise beds. One-shots (clicks, bells) are synthetic.
+   synthesized noise beds. Clicks and chimes are synthetic; the
+   achievement, level-up and stage-up sounds are recordings in app/ui/sfx/.
    ============================================================ */
 'use strict';
 window.Audio2 = (function () {
@@ -149,7 +150,7 @@ window.Audio2 = (function () {
     return true;
   }
 
-  /* ---------- one-shot sounds ---------- */
+  /* ---------- one-shot sounds: synthesized ---------- */
   function tone(freq, t0, dur, type = 'sine', vol = 0.16, attack = 0.015) {
     const c = ac();
     const o = c.createOscillator(); o.type = type; o.frequency.value = freq;
@@ -192,23 +193,34 @@ window.Audio2 = (function () {
     tone(587.33, t, 0.1, 'triangle', 0.1, 0.004);
     tone(880, t + 0.07, 0.14, 'triangle', 0.08, 0.004);
   }
-  function purr() {
-    if (!enabled.ui) return;
-    const c = ac(); const t = c.currentTime;
-    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t);
-    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
-    const l = c.createOscillator(); l.frequency.value = 24;
-    const lg = c.createGain(); lg.gain.value = 0.03;
-    l.connect(lg); lg.connect(g.gain);
-    g.gain.setTargetAtTime(0.045, t, 0.05);
-    g.gain.setTargetAtTime(0.0001, t + 0.5, 0.15);
-    const lp = filter('lowpass', 300);
-    o.connect(lp); lp.connect(g); g.connect(master);
-    o.start(t); o.stop(t + 0.9); l.start(t); l.stop(t + 0.9);
+  /* ---------- one-shot sounds: recordings ----------
+     The three reward moments play short recordings from app/ui/sfx/,
+     level-matched to -20 LUFS.
+     Each one is preloaded once and cloned per play. */
+  const SFX = {
+    achievement: { file: 'achievement', vol: 0.5, kind: 'ui' },   // an achievement unlocks
+    levelUp: { file: 'levelup', vol: 0.5, kind: 'chimes' },       // a new level
+    stageUp: { file: 'stageup', vol: 0.5, kind: 'chimes' },       // Mochi grows a stage
+  };
+  const cache = {};
+  function play(id) {
+    const s = SFX[id];
+    if (!s || !enabled[s.kind]) return;
+    try {
+      let base = cache[id];
+      if (!base) { base = cache[id] = new window.Audio('sfx/' + s.file + '.mp3'); base.preload = 'auto'; }
+      const a = base.cloneNode();
+      a.volume = s.vol;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* no audio device: stay silent */ }
   }
+  const achievement = () => play('achievement');
+  const levelUp = () => play('levelUp');
+  const stageUp = () => play('stageUp');
 
   const enabled = { ui: true, chimes: true };
   function setEnabled(u) { enabled.ui = !!u.ui; enabled.chimes = !!u.chimes; }
 
-  return { startAmbience, stopAmbience, setVolume, click, chime, chimeSoft, begin, pop, purr, setEnabled, resume: ac };
+  return { startAmbience, stopAmbience, setVolume, click, added: pop, done: pop, achievement, begin, chime, chimeSoft, levelUp, stageUp, SFX, setEnabled, resume: ac };
 })();

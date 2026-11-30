@@ -7,6 +7,12 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## Unreleased
+
+- **New reward sounds.** Unlocking an achievement, reaching a new level and Mochi growing a stage
+  now play short recorded jingles instead of synthesized beeps.
+- **Touching Mochi sends up hearts** instead of playing a purr.
+
 ## 1.5.17
 
 - **Removing a blocked app or website now has to be earned.** Adding is always allowed, but removing

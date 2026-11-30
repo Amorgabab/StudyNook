@@ -28,7 +28,7 @@ Views.tasks = function (c) {
         if (live && !live.classList.contains('task-new')) live.classList.add('task-new');
       });
     txt.value = '';   // sent: the redraw must not restore it as a draft
-    Audio2.pop();
+    Audio2.added();
   };
   txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
   form.appendChild(N.el('div', { class: 'task-form' },
@@ -101,7 +101,7 @@ Views.tasks = function (c) {
 
   /** Ticking a task gives the XP once and deletes it, so ask first unless the person turned that off. */
   function completeTask(tk) {
-    const go = () => { Audio2.pop(); vanish(tk.id, 140, () => nook.invoke('tasks:complete', { id: tk.id }), true); };
+    const go = () => { Audio2.done(); vanish(tk.id, 140, () => nook.invoke('tasks:complete', { id: tk.id }), true); };
     if (d.settings.confirmTaskDone === false) return go();
     const never = N.el('input', { type: 'checkbox', id: 'task-never' });
     const body = N.el('div', {}, N.el('p', { class: 'small', text: t('tasks.confirm.d') }),

@@ -32,3 +32,25 @@ suite('sounds · bundled ambience', () => {
     expect(/BUNDLED_SOUNDS_DIR = app\.isPackaged \? path\.join\(process\.resourcesPath, 'sounds'\) : null/.test(main)).toBe(true);
   });
 });
+
+suite('sounds · reward recordings', () => {
+  const audio = read('app/ui/js/audio.js');
+  const files = [...audio.matchAll(/file: '([a-z-]+)'/g)].map((m) => m[1]);
+  test('achievement, level-up and stage-up each have a small MP3 in app/ui/sfx', () => {
+    expect(files.sort().join()).toBe('achievement,levelup,stageup');
+    let total = 0;
+    for (const f of files) {
+      const b = fs.readFileSync(path.join(ROOT, 'app', 'ui', 'sfx', f + '.mp3'));
+      expect(b.slice(0, 3).toString() === 'ID3' || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)).toBe(true);
+      total += b.length;
+    }
+    expect(total < 512 * 1024).toBe(true);
+  });
+  test('no file in app/ui/sfx is left unused', () => {
+    for (const f of fs.readdirSync(path.join(ROOT, 'app', 'ui', 'sfx'))) expect(files.includes(f.replace(/\.mp3$/, ''))).toBe(true);
+  });
+  test('the other one-shots are synthesized, and there is no purr', () => {
+    expect(/function (click|chime|chimeSoft|begin|pop)\(/.test(audio)).toBe(true);
+    expect(/purr/.test(audio)).toBe(false);
+  });
+});

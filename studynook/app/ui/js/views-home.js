@@ -115,7 +115,13 @@ Views.home = function (c) {
   const stage = NookProgress.PET_STAGES[d.pet.stage] || NookProgress.PET_STAGES[0];
   const next = NookProgress.PET_STAGES[d.pet.stage + 1];
   const box = N.el('button', { class: 'mochi-box', type: 'button', title: t('home.companion.pet', { name: d.pet.name }), 'aria-label': t('home.companion.pet', { name: d.pet.name }), html: Mochi.build(d.pet.stage, App.mood()) });
-  box.addEventListener('click', () => { nook.invoke('pet:pet'); Audio2.purr(); });
+  box.addEventListener('click', (e) => {
+    // no sound: a few hearts float up from where Mochi was touched (keyboard: from the middle)
+    const r = box.getBoundingClientRect();
+    const fromPointer = e.detail > 0 && e.clientX > 0;
+    Mochi.hearts(fromPointer ? e.clientX : r.left + r.width / 2, fromPointer ? e.clientY : r.top + r.height * 0.4);
+    nook.invoke('pet:pet');
+  });
   const pct = next ? Math.min(1, (d.pet.totalFocusMin - stage.min) / (next.min - stage.min)) : 1;
   comp.appendChild(N.el('div', { class: 'companion' }, box,
     N.el('div', { class: 'grow' },
