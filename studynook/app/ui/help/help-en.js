@@ -49,8 +49,8 @@
         { ul: [
           'The app guard closes blocked apps instantly and cannot be paused.',
           'Website blocking cannot be switched off.',
-          'App lists can only grow: you can block more apps, but not remove, disable or allow any.',
-          'Website lists can only grow too: you can block more sites, but not remove any or allow more.',
+          'Blocking more apps or websites is instant. Removing or turning off a blocked app or site, or allowing one, first asks **Are you sure?** (you can tick **Don’t ask again**) and then a 60-second countdown. Removing an allowed app or site is instant.',
+          'The countdown is the same 60-second wait as ending early; you can turn the question back on in **Settings → Focus timer → Ask before loosening Iron**.',
           'Ending early requires a 60-second cool-down and typing a sentence exactly.',
           'StudyNook cannot be closed or quit until the session ends. If it is force-closed, it reopens and the session continues.',
           'Blocklist or allowlist stays your choice, for apps and for websites.',
@@ -72,7 +72,7 @@
           '**By name**: type a display name and the process names (find them on **Running now**).'
         ] },
         { h: 'Removing blocked apps and sites' },
-        { p: 'Adding and removing are free outside Iron: you can add, remove, turn off or allow apps and sites at any time, even during a normal focus. While the Iron lock runs, the lists can only grow. A full 2-hour focus session (every round done, not ended early) opens them for 30 minutes, but never during an Iron focus.' },
+        { p: 'Adding and removing are free outside Iron: you can add, remove, turn off or allow apps and sites at any time, even during a normal focus. While Iron is on (an Iron focus or the Iron lock), blocking more is instant, but removing or turning off a blocked app or site, or allowing a new one, asks you to confirm and wait 60 seconds. A full 2-hour focus session (every round done, not ended early) lets you remove without the wait for 30 minutes, but never during an Iron focus.' },
         { h: 'Blocklist or allowlist' },
         { table: { head: ['Mode', 'What gets closed'], rows: [
           ['Blocklist', 'Only the apps on your **Blocked** list.'],

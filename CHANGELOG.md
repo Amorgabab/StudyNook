@@ -9,6 +9,12 @@ the readable version of it.
 
 ## Unreleased
 
+- **Iron no longer locks your app and website lists; it asks you to wait instead.** During Iron,
+  blocking more apps or sites and removing allowed ones stay instant. Removing or turning off a
+  blocked app or site, or allowing a new one, now asks "Are you sure?" (with a "Don't ask again"
+  box, like ticking a task) and then counts down 60 seconds, the same wait as ending an Iron session
+  early. The question can be turned back on in Settings → Focus timer → "Ask before loosening Iron".
+  The extension's popup still cannot loosen the lists during Iron, since it has no countdown.
 - **Normal sessions are gentle again; the hard locks are Iron only.** During a normal session you can
   close StudyNook (it hides to the tray and keeps timing), quit from the tray (which ends the session),
   switch the app guard or website blocking off, and add, remove, turn off or allow apps and sites. The

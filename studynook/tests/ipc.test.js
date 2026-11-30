@@ -138,7 +138,7 @@ suite('ipc · handlers', () => {
     expect([r.store.data.settings.guardian.mode, r.store.data.settings.guardian.enabled]).toEqual(['allow', false]);
     r.session.stop({});
   });
-  test('an Iron focus freezes the lists but still lets you switch blocklist and allowlist', async () => {
+  test('an Iron focus guards the lists but still lets you switch blocklist and allowlist', async () => {
     const r = rig();
     r.store.data.apps.block.push({ id: 'a1', label: 'Game', procs: ['game.exe'], enabled: true });
     r.store.data.sites.block = ['tiktok.com']; r.store.data.sites.enabled = true; r.store.data.sites.mode = 'block';
@@ -154,6 +154,57 @@ suite('ipc · handlers', () => {
     await r.call('settings:set', { section: 'guardian', values: { mode: 'block' } });
     expect(r.store.data.settings.guardian.mode).toBe('block');
     r.session.stop({});
+  });
+  test('Iron: tightening is instant, loosening needs the 60-second wait, and a grant is used once', async () => {
+    const r = rig();
+    r.store.data.apps.block.push({ id: 'a1', label: 'Game', procs: ['game.exe'], enabled: true });
+    r.store.data.apps.allow.push({ id: 'w1', label: 'Word', procs: ['word.exe'], enabled: true });
+    r.store.data.sites.block = ['tiktok.com']; r.store.data.sites.allow = ['wikipedia.org']; r.store.data.sites.enabled = true;
+    r.store.data.settings.timer.iron = true;
+    r.session.start({ mode: 'free', freeMin: 5 });
+    const realNow = Date.now; let now = realNow();
+    Date.now = () => now;
+    try {
+      // free and instant: block more, allow less
+      expect(!!(await r.call('apps:add', { list: 'block', label: 'Chat', procs: ['chat.exe'] }))).toBe(true);
+      expect(await r.call('apps:toggle', { list: 'allow', id: 'w1' })).toBe(true);    // allowed app off
+      expect(await r.call('apps:remove', { list: 'allow', id: 'w1' })).toBe(true);
+      await r.call('sites:set', { patch: { block: ['tiktok.com', 'reddit.com'], allow: [] } });
+      expect([r.store.data.sites.block, r.store.data.sites.allow]).toEqual([['tiktok.com', 'reddit.com'], []]);
+      // loosening without a grant is refused
+      expect(await r.call('apps:remove', { list: 'block', id: 'a1' })).toBe(false);
+      expect(await r.call('apps:add', { list: 'allow', label: 'Steam', procs: ['steam.exe'] })).toBe(null);
+      await r.call('sites:set', { patch: { block: ['reddit.com'] } });
+      expect(r.store.data.sites.block).toEqual(['tiktok.com', 'reddit.com']);
+      expect(r.sent.filter((x) => x[0] === 'list-frozen').length).toBe(3);
+      // a grant before the wait is over is refused; after it, it works once
+      const g = await r.call('lists:loosenStart');
+      expect(g.sec).toBe(60);
+      now += 30 * 1000;
+      expect(await r.call('apps:remove', { list: 'block', id: 'a1', grant: g.token })).toBe(false);
+      now += 31 * 1000;
+      expect(await r.call('apps:remove', { list: 'block', id: 'a1', grant: 'wrong' })).toBe(false);
+      expect(await r.call('apps:remove', { list: 'block', id: 'a1', grant: g.token })).toBe(true);
+      expect(r.store.data.apps.block.some((e) => e.id === 'a1')).toBe(false);
+      expect(await r.call('apps:toggle', { list: 'block', id: r.store.data.apps.block[0].id, grant: g.token })).toBe(false);   // used up
+      // a stale grant (waited too long) is refused
+      const g2 = await r.call('lists:loosenStart');
+      now += (60 + 121) * 1000;
+      expect(await r.call('apps:add', { list: 'allow', label: 'Steam', procs: ['steam.exe'], grant: g2.token })).toBe(null);
+      // websites: remove a blocked site and allow one, each after its own wait; blocking stays on
+      const g3 = await r.call('lists:loosenStart'); now += 60 * 1000;
+      await r.call('sites:set', { patch: { block: ['reddit.com'], enabled: false }, grant: g3.token });
+      expect([r.store.data.sites.block, r.store.data.sites.enabled]).toEqual([['reddit.com'], true]);
+      const g4 = await r.call('lists:loosenStart'); now += 60 * 1000;
+      await r.call('sites:set', { patch: { allow: ['wikipedia.org'] }, grant: g4.token });
+      expect(r.store.data.sites.allow).toEqual(['wikipedia.org']);
+    } finally { Date.now = realNow; r.session.stop({}); }
+  });
+  test('the "Ask before loosening Iron" setting is a boolean with a default', async () => {
+    const r = rig();
+    expect(r.store.data.settings.confirmIronLoosen).toBe(true);
+    await r.call('settings:set', { section: 'confirmIronLoosen', values: 0 });
+    expect(r.store.data.settings.confirmIronLoosen).toBe(false);
   });
   test('closing the idle window quits, unless something must keep running', async () => {
     const r = rig(); let quit = 0, hid = 0;

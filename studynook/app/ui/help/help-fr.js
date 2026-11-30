@@ -47,8 +47,8 @@
         { ul: [
           'La garde ferme les applis bloquées immédiatement et ne peut pas être mise en pause.',
           'Le blocage des sites ne peut pas être désactivé.',
-          'Les listes d’applis ne peuvent que s’allonger : vous pouvez bloquer d’autres applis, mais pas en retirer, en désactiver ni en autoriser.',
-          'Les listes de sites ne peuvent aussi que s’allonger : vous pouvez bloquer d’autres sites, mais pas en retirer ni en autoriser.',
+          'Bloquer d’autres applis ou sites est immédiat. Retirer ou désactiver une appli ou un site bloqué, ou en autoriser un, demande d’abord **Vous êtes sûr ?** (vous pouvez cocher **Ne plus demander**), puis un compte à rebours de 60 secondes. Retirer une appli ou un site autorisé est immédiat.',
+          'Le compte à rebours est la même attente de 60 secondes que pour arrêter plus tôt ; vous pouvez réactiver la question dans **Paramètres → Minuteur → Demander avant d’assouplir Iron**.',
           'Arrêter plus tôt demande une attente de 60 secondes et la saisie exacte d’une phrase.',
           'StudyNook ne peut pas être fermé ni quitté avant la fin de la session. S’il est fermé de force, il se rouvre et la session continue.',
           'Liste de blocage ou liste autorisée reste votre choix, pour les applis comme pour les sites.',
@@ -70,7 +70,7 @@
           '**Par nom** : saisissez un nom et les noms de processus (trouvez-les dans **En cours**).'
         ] },
         { h: 'Supprimer des applis et sites bloqués' },
-        { p: 'Ajouter et retirer sont libres en dehors d’Iron : vous pouvez ajouter, retirer, désactiver ou autoriser des applis et des sites à tout moment, même pendant une concentration normale. Pendant le verrou Iron, les listes ne peuvent que s’allonger. Une session de concentration complète de 2 heures (tous les tours terminés, sans arrêt anticipé) les ouvre pendant 30 minutes, mais jamais pendant une concentration Iron.' },
+        { p: 'Ajouter et retirer sont libres en dehors d’Iron : vous pouvez ajouter, retirer, désactiver ou autoriser des applis et des sites à tout moment, même pendant une concentration normale. Quand Iron est actif (concentration Iron ou verrou Iron), bloquer davantage est immédiat, mais retirer ou désactiver une appli ou un site bloqué, ou en autoriser un nouveau, demande une confirmation et une attente de 60 secondes. Une session complète de 2 heures (tous les tours terminés, sans arrêt anticipé) permet de retirer sans attente pendant 30 minutes, mais jamais pendant une concentration Iron.' },
         { h: 'Liste de blocage ou d’autorisation' },
         { table: { head: ['Mode', 'Ce qui est fermé'], rows: [
           ['Liste de blocage', 'Uniquement les applis de votre liste **Bloquées**.'],

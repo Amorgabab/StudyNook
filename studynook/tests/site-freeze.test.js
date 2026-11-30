@@ -1,6 +1,7 @@
 'use strict';
-/* Iron freezes the WEBSITE lists too: a blocked site (tiktok.com) can be added but not removed, and the
-   allowed list cannot change, from the app window and from the extension's popup. */
+/* Iron guards the WEBSITE lists too: blocking more and allowing less is free, but removing a blocked site
+   (tiktok.com) or allowing a new one needs the 60-second wait. A write without it (from the app window, or
+   any write from the extension's popup) keeps the loosening part out. */
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -9,7 +10,7 @@ const Iron = require('../app/shared/iron.js');
 const { SyncServer } = require('../app/main/sync-server.js');
 const I18n = require('../app/shared/i18n.js');
 
-suite('iron · website lists are frozen', () => {
+suite('iron · website lists are guarded', () => {
   const cur = { block: ['tiktok.com', 'youtube.com'], allow: ['wikipedia.org'] };
   test('a blocked site cannot be removed', () => {
     const r = Iron.freezeSites(cur, { block: ['youtube.com'], allow: ['wikipedia.org'] });
@@ -19,14 +20,17 @@ suite('iron · website lists are frozen', () => {
     const r = Iron.freezeSites(cur, { block: ['tiktok.com', 'youtube.com', 'instagram.com'], allow: ['wikipedia.org'] });
     expect(r.block).toEqual(['tiktok.com', 'youtube.com', 'instagram.com']);
   });
-  test('the allowed list cannot change: nothing added, nothing removed', () => {
+  test('no site can be added to the allowed list, but allowed sites can be removed', () => {
     expect(Iron.freezeSites(cur, { block: cur.block, allow: ['wikipedia.org', 'tiktok.com'] }).allow).toEqual(['wikipedia.org']);
-    expect(Iron.freezeSites(cur, { block: cur.block, allow: [] }).allow).toEqual(['wikipedia.org']);
+    expect(Iron.freezeSites(cur, { block: cur.block, allow: [] }).allow).toEqual([]);
   });
-  test('wiping both lists changes nothing', () => {
+  test('a write that leaves the allowed list out keeps it', () => {
+    expect(Iron.freezeSites(cur, { block: cur.block }).allow).toEqual(['wikipedia.org']);
+  });
+  test('wiping both lists keeps every blocked site', () => {
     const r = Iron.freezeSites(cur, { block: [], allow: [] });
     expect(r.block).toEqual(['tiktok.com', 'youtube.com']);
-    expect(r.allow).toEqual(['wikipedia.org']);
+    expect(r.allow).toEqual([]);
   });
   test('other fields (mode, enabled) pass through untouched', () => {
     const r = Iron.freezeSites(cur, { block: [], allow: [], mode: 'allow', enabled: true });
@@ -73,18 +77,18 @@ suite('sync server · extension edits respect the Iron freeze', () => {
 
 suite('iron · every way to edit the website lists is guarded', () => {
   test('the app window and the extension bridge both apply freezeSites', () => {
-    expect(/listsFrozenNow\(\)\) Object\.assign\(d\.sites, Iron\.freezeSites\(before, d\.sites, /.test(read('app/main/ipc.js'))).toBe(true);
+    expect(/if \(listsFrozenNow\(\)\) \{[\s\S]{0,300}if \(loosens && mayLoosen\(p\)\)[\s\S]{0,160}else \{ Object\.assign\(d\.sites, Iron\.freezeSites\(before, d\.sites, /.test(read('app/main/ipc.js'))).toBe(true);
     expect(/_listsFrozen\(d\)\) Object\.assign\(d\.sites, Iron\.freezeSites\(before, d\.sites, /.test(read('app/main/sync-server.js'))).toBe(true);
   });
-  test('the Websites page hides remove buttons and disables adding to the allowed list while frozen', () => {
+  test('the Websites page sends removing a blocked site and allowing a site through the wait', () => {
     const v = read('app/ui/js/views-manage.js');
     expect(/const frozen = App\.listsFrozen\(\)/.test(v)).toBe(true);
-    expect(/frozen \? null : N\.el\('button'/.test(v)).toBe(true);
-    expect(/canAdd = !\(frozen && key === 'allow'\)/.test(v)).toBe(true);
+    expect(/if \(key === 'block'\) App\.loosen\(/.test(v)).toBe(true);
+    expect(/if \(key === 'allow'\) App\.loosen\(/.test(v)).toBe(true);
   });
-  test('the frozen notice exists in every language', () => {
+  test('the notice and the prompt exist in every language', () => {
     for (const l of ['en', 'ar', 'fr', 'es']) {
-      expect(!!I18n.DICTS[l]['sites.frozen'] && !!I18n.DICTS[l]['sites.frozen.short']).toBe(true);
+      for (const k of ['sites.frozen', 'apps.frozen', 'loosen.ask.t', 'loosen.wait.t', 'set.t.ironAsk']) expect(!!I18n.DICTS[l][k]).toBe(true);
     }
   });
 });

@@ -191,8 +191,9 @@ window.App = (function () {
     if (!(ses.active && ses.phase === 'focus')) return false;
     return Iron.isLocked(tm.ironLockedUntil, Date.now()) || !!ses.iron;
   };
-  /** Only Iron freezes the block lists (an Iron focus, or the self-lock outside its removal window).
-      A normal session leaves them free. Same rule as ipc.js listsFrozenNow. */
+  /** Only Iron guards the block lists (an Iron focus, or the self-lock outside its removal window):
+      loosening one then goes through App.loosen. A normal session leaves them free. Same rule as
+      ipc.js listsFrozenNow. */
   App.listsFrozen = function () {
     const tm = App.state.data.settings.timer;
     return Iron.listsFrozenState(App.ironFocusOn(), Iron.isLocked(tm.ironLockedUntil, Date.now()), App.state.data.listsUnlockUntil || 0, Date.now());
@@ -220,7 +221,6 @@ window.App = (function () {
   };
 
   /* ---------------- Iron removal window (blocked apps and sites) ---------------- */
-  App.canRemove = function () { return !App.listsFrozen(); };
   /** The self-lock runs but a finished 2-hour session opened it for a while. */
   function unlockOpen() {
     const tm = App.state.data.settings.timer;
@@ -344,6 +344,48 @@ window.App = (function () {
     iv = setInterval(() => { left = Math.max(0, left - 1); cd.textContent = String(left); check(); }, 1000);
     inp.addEventListener('input', check);
     inp.focus();
+  };
+
+  /* ---------------- Iron list guard: confirm, then the 60-second wait ---------------- */
+  /** Run a change that LOOSENS a list (remove or turn off a blocked app or site, add or turn on an
+      allowed one). Outside Iron it runs at once. While Iron guards the lists it first asks "Are you
+      sure?" (unless the person ticked "Don't ask again"), then counts down Iron.LOOSEN_SEC seconds,
+      the same wait as ending an Iron session, and only then calls go(grant). The main process checks
+      the grant, so the wait cannot be skipped. Tightening never comes through here. */
+  App.loosen = function (what, go) {
+    if (!App.listsFrozen()) return go(undefined);
+    if (App.state.data.settings.confirmIronLoosen === false) return countdown();
+    const never = N.el('input', { type: 'checkbox', id: 'loosen-never' });
+    const body = N.el('div', {}, N.el('p', { class: 'small', text: what + ' ' + t('loosen.ask.d') }),
+      N.el('label', { class: 'row small', style: 'margin-top:var(--s-4);gap:var(--s-2)' }, never, N.el('span', { text: t('tasks.confirm.never') })));
+    App.modal(t('loosen.ask.t'), body, [
+      { label: t('common.cancel'), cls: 'btn-ghost', fn: () => { App.closeModal(); App.render(); } },
+      { label: t('loosen.ask.yes'), cls: 'btn-primary', fn: () => {
+        if (never.checked) nook.invoke('settings:set', { section: 'confirmIronLoosen', values: false });
+        countdown();
+      } }
+    ]);
+    function countdown() {
+      nook.invoke('lists:loosenStart').then((g) => {
+        let left = (g && g.sec) || Iron.LOOSEN_SEC || 60;
+        const cd = N.el('div', { class: 'gate-count', role: 'timer', text: String(left) });
+        const body2 = N.el('div', {}, N.el('p', { class: 'small', text: what + ' ' + t('loosen.wait.d') }), cd);
+        let iv = null;
+        const stop = () => { if (iv) clearInterval(iv); iv = null; };
+        const m = App.modal(t('loosen.wait.t'), body2, [
+          { label: t('loosen.wait.keep'), cls: 'btn-primary', fn: () => { stop(); App.closeModal(); App.render(); } },
+          { label: t('loosen.wait.go'), cls: 'btn-danger', fn: () => { stop(); App.closeModal(); go(g && g.token); } }
+        ]);
+        const goBtn = m.querySelector('.modal-actions .btn:last-child');
+        goBtn.disabled = true;
+        iv = setInterval(() => {
+          if (!document.body.contains(cd)) { stop(); App.render(); return; }   // closed with Escape or a click outside
+          left = Math.max(0, left - 1);
+          cd.textContent = String(left);
+          if (left <= 0) { stop(); goBtn.disabled = false; goBtn.focus(); }
+        }, 1000);
+      });
+    }
   };
 
   /* ---------------- welcome tour ---------------- */

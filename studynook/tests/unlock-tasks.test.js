@@ -83,7 +83,8 @@ suite('removal window · every writer checks it', () => {
   test('the app window and the bridge pass the removal window into the freeze rule', () => {
     expect(/listsFrozenState\(session\.isIronFocus\(\), [^\n]*store\.data\.listsUnlockUntil/.test(ipc)).toBe(true);
     expect(/listsFrozenState\(this\._ironFocus\(\), [^\n]*d\.listsUnlockUntil/.test(bridge)).toBe(true);
-    expect(/H\('apps:remove'[\s\S]{0,120}listsFrozenNow\(\)/.test(ipc)).toBe(true);
+    expect(/const mayLoosen = \(p\) => \{\s*if \(!listsFrozenNow\(\)\) return true;/.test(ipc)).toBe(true);
+    expect(/H\('apps:remove'[\s\S]{0,160}!mayLoosen\(p\)/.test(ipc)).toBe(true);
   });
   test('main opens the window only for UNLOCK_SESSION_MIN+ sessions', () => {
     expect(/onSessionComplete[\s\S]{0,120}focusMin < Iron\.UNLOCK_SESSION_MIN\) return/.test(main)).toBe(true);
