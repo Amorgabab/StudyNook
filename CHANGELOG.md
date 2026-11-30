@@ -7,6 +7,18 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## Unreleased
+
+- **New interface sounds.** Clicks, task pops and chimes are now short recordings from the free
+  Modern UI Vol. 1 pack by Romain Raynal, picked for a calm study app and level-matched, in place
+  of the synthesized beeps: a soft bubble click for buttons, a pop when you add a task, smooth
+  blips when you finish one, a gentle tone when a focus starts, a warm chime when it ends, a softer
+  one when a break ends, and short cues for achievements, level-ups and Mochi growing.
+- **Mochi has a new look.** The companion is drawn from a hand-made sprite sheet: six stages (egg,
+  hatchling, kitten, scarf cat, scholar, crowned legend), each with idle, reading, sleeping, happy
+  and sad poses that follow what you are doing.
+- **Touching Mochi sends up hearts** instead of playing a purr.
+
 ## 1.5.17
 
 - **Removing a blocked app or website now has to be earned.** Adding is always allowed, but removing

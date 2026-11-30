@@ -9,6 +9,7 @@ as those licenses require. The installer carries a copy of this file in its `res
 | [Electron](https://www.electronjs.org) | App runtime (includes Chromium and Node.js) | MIT |
 | [Lucide](https://lucide.dev) icons | Interface icons (generated into `app/shared/icons.js`) | ISC (portions MIT, from Feather) |
 | [Inter](https://github.com/rsms/inter) typeface | Interface font, bundled as `.woff2` | SIL Open Font License 1.1 |
+| Modern UI Vol. 1 by Romain Raynal ([Open Sounds](https://romainraynal.fr/opensounds)) | Interface sounds in `app/ui/sfx/` (trimmed and level-matched) | Open Sounds license (free use in apps; the files may not be shared on their own) |
 
 Development tools that are not shipped to users (electron-builder, ESLint and their
 dependencies) keep their own licenses and are not covered here.
@@ -88,3 +89,14 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1. The
 text is in [`studynook/app/ui/fonts/OFL-Inter.txt`](studynook/app/ui/fonts/OFL-Inter.txt) and is
 bundled with the app next to the font files. It is also available with a FAQ at
 https://openfontlicense.org.
+
+---
+
+## Modern UI Vol. 1 — Open Sounds license
+
+Sounds by Romain Raynal (https://romainraynal.fr/opensounds). The interface sounds in
+`studynook/app/ui/sfx/` are edited (trimmed, mixed to mono, level-matched) versions of files from
+the free Modern UI Vol. 1 pack. The pack's license allows their use and editing inside apps
+and games. It does not allow redistributing, sharing or selling the files on their own or as
+part of a sound library, registering them with a content identification system, or using them to
+train or feed AI or machine learning models. All files remain the property of Romain Raynal.

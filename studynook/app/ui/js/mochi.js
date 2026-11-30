@@ -53,7 +53,7 @@ window.Mochi = (function () {
       h.innerHTML = HEART;
       const size = 14 + Math.round(Math.random() * 10);
       h.style.left = (x + (Math.random() - 0.5) * 56) + 'px';
-      h.style.top = (y + (Math.random() - 0.5) * 20) + 'px';
+      h.style.top = (y - 18 + (Math.random() - 0.5) * 20) + 'px';   // start a little above the touch so the face stays visible
       h.style.width = h.style.height = size + 'px';
       h.style.setProperty('--drift', Math.round((Math.random() - 0.5) * 40) + 'px');
       h.style.setProperty('--tilt', Math.round((Math.random() - 0.5) * 40) + 'deg');

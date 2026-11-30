@@ -271,9 +271,9 @@ window.App = (function () {
     renderView();
   }
   function onReward(ev) {
-    if (ev.kind === 'achievement') { Audio2.pop(); App.toast(t('toast.achievement', { name: t('ach.' + ev.id + '.name') }), t('ach.' + ev.id + '.desc'), { kind: 'success', icon: 'trophy' }); }
-    else if (ev.kind === 'levelup') { Audio2.chimeSoft(); App.toast(t('toast.levelup', { n: ev.level }), App.levelTitle(ev.level), { kind: 'success', icon: 'award' }); }
-    else if (ev.kind === 'stageup') { Audio2.chime(); App.moodOverride = { mood: 'celebrate', until: Date.now() + 12000 }; App.toast(App.stageName(ev.stage.id), t('stage.' + ev.stage.id + '.blurb'), { kind: 'success', icon: App.STAGE_ICONS[ev.stage.id] }); }
+    if (ev.kind === 'achievement') { Audio2.achievement(); App.toast(t('toast.achievement', { name: t('ach.' + ev.id + '.name') }), t('ach.' + ev.id + '.desc'), { kind: 'success', icon: 'trophy' }); }
+    else if (ev.kind === 'levelup') { Audio2.levelUp(); App.toast(t('toast.levelup', { n: ev.level }), App.levelTitle(ev.level), { kind: 'success', icon: 'award' }); }
+    else if (ev.kind === 'stageup') { Audio2.stageUp(); App.moodOverride = { mood: 'celebrate', until: Date.now() + 12000 }; App.toast(App.stageName(ev.stage.id), t('stage.' + ev.stage.id + '.blurb'), { kind: 'success', icon: App.STAGE_ICONS[ev.stage.id] }); }
     renderView();
   }
   function onGuard(ev) {

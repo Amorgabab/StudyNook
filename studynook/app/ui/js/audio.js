@@ -3,7 +3,8 @@
    Ambience prefers REAL recordings: if the app folder contains
    assets/sounds/<name>.mp3 (rain / waves / fire / cafe) it loops
    them gaplessly through WebAudio. Otherwise it falls back to
-   synthesized noise beds. One-shots (clicks, bells) are synthetic.
+   synthesized noise beds. One-shots (clicks, chimes) are short
+   recordings in app/ui/sfx/.
    ============================================================ */
 'use strict';
 window.Audio2 = (function () {
@@ -13,7 +14,7 @@ window.Audio2 = (function () {
   function ac() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();   // chimes and clicks: fixed level
+      master = ctx.createGain();   // ambience output
       master.gain.value = 0.6;
       master.connect(ctx.destination);
       ambBus = ctx.createGain();   // ambience only: the volume slider drives this
@@ -149,51 +150,46 @@ window.Audio2 = (function () {
     return true;
   }
 
-  /* ---------- one-shot sounds ---------- */
-  function tone(freq, t0, dur, type = 'sine', vol = 0.16, attack = 0.015) {
-    const c = ac();
-    const o = c.createOscillator(); o.type = type; o.frequency.value = freq;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(master);
-    o.start(t0); o.stop(t0 + dur + 0.05);
+  /* ---------- one-shot sounds ----------
+     Short recordings from Modern UI Vol. 1 by Romain Raynal, trimmed and
+     level-matched into app/ui/sfx/ (see THIRD-PARTY-NOTICES.md). Each one
+     is preloaded once and cloned per play, so quick repeats can overlap. */
+  const SFX = {
+    click: { file: 'click', vol: 0.25, kind: 'ui' },          // any button
+    add: { file: 'add', vol: 0.35, kind: 'ui' },              // a task is added
+    done: { file: 'done', vol: 0.5, kind: 'ui' },             // a task is ticked off
+    achievement: { file: 'achievement', vol: 0.55, kind: 'ui' },
+    begin: { file: 'begin', vol: 0.55, kind: 'chimes' },      // a focus session starts
+    focusDone: { file: 'focus-done', vol: 0.6, kind: 'chimes' },
+    breakDone: { file: 'break-done', vol: 0.6, kind: 'chimes' },
+    levelUp: { file: 'levelup', vol: 0.55, kind: 'chimes' },
+    stageUp: { file: 'stageup', vol: 0.6, kind: 'chimes' },   // Mochi grows
+  };
+  const cache = {};
+  function play(id) {
+    const s = SFX[id];
+    if (!s || !enabled[s.kind]) return;
+    try {
+      let base = cache[id];
+      if (!base) { base = cache[id] = new window.Audio('sfx/' + s.file + '.wav'); base.preload = 'auto'; }
+      const a = base.cloneNode();
+      a.volume = s.vol;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* no audio device: stay silent */ }
   }
-  function bell(freq, t0, dur, vol) {
-    tone(freq, t0, dur, 'sine', vol, 0.01);
-    tone(freq * 2.756, t0, dur * 0.4, 'sine', vol * 0.22, 0.005);
-    tone(freq * 5.4, t0, dur * 0.18, 'sine', vol * 0.08, 0.005);
-  }
-  function click() { if (!enabled.ui) return; tone(1500, ac().currentTime, 0.035, 'sine', 0.028, 0.002); }
-  function chime() {
-    if (!enabled.chimes) return;
-    const t = ac().currentTime;
-    bell(523.25, t, 1.5, 0.11);
-    bell(659.25, t + 0.18, 1.5, 0.11);
-    bell(783.99, t + 0.36, 1.7, 0.11);
-    bell(1046.5, t + 0.6, 2.0, 0.08);
-  }
-  function chimeSoft() {
-    if (!enabled.chimes) return;
-    const t = ac().currentTime;
-    bell(659.25, t, 1.2, 0.09);
-    bell(880, t + 0.22, 1.4, 0.08);
-  }
-  function begin() {
-    if (!enabled.chimes) return;
-    const t = ac().currentTime;
-    bell(392, t, 0.9, 0.08);
-    bell(523.25, t + 0.16, 1.2, 0.09);
-  }
-  function pop() {
-    if (!enabled.ui) return;
-    const t = ac().currentTime;
-    tone(587.33, t, 0.1, 'triangle', 0.1, 0.004);
-    tone(880, t + 0.07, 0.14, 'triangle', 0.08, 0.004);
-  }
+  const click = () => play('click');
+  const added = () => play('add');
+  const done = () => play('done');
+  const achievement = () => play('achievement');
+  const begin = () => play('begin');
+  const chime = () => play('focusDone');
+  const chimeSoft = () => play('breakDone');
+  const levelUp = () => play('levelUp');
+  const stageUp = () => play('stageUp');
+
   const enabled = { ui: true, chimes: true };
   function setEnabled(u) { enabled.ui = !!u.ui; enabled.chimes = !!u.chimes; }
 
-  return { startAmbience, stopAmbience, setVolume, click, chime, chimeSoft, begin, pop, setEnabled, resume: ac };
+  return { startAmbience, stopAmbience, setVolume, click, added, done, achievement, begin, chime, chimeSoft, levelUp, stageUp, SFX, setEnabled, resume: ac };
 })();

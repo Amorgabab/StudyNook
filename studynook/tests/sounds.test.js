@@ -32,3 +32,29 @@ suite('sounds · bundled ambience', () => {
     expect(/BUNDLED_SOUNDS_DIR = app\.isPackaged \? path\.join\(process\.resourcesPath, 'sounds'\) : null/.test(main)).toBe(true);
   });
 });
+
+suite('sounds · UI one-shots', () => {
+  const audio = read('app/ui/js/audio.js');
+  const files = [...audio.matchAll(/file: '([a-z-]+)'/g)].map((m) => m[1]);
+  test('every one-shot has a small WAV in app/ui/sfx', () => {
+    expect(files.length >= 9).toBe(true);
+    let total = 0;
+    for (const f of files) {
+      const p = path.join(ROOT, 'app', 'ui', 'sfx', f + '.wav');
+      expect(fs.existsSync(p)).toBe(true);
+      const b = fs.readFileSync(p);
+      expect(b.slice(0, 4).toString() + b.slice(8, 12).toString()).toBe('RIFFWAVE');
+      total += b.length;
+    }
+    expect(total < 1024 * 1024).toBe(true);
+  });
+  test('no file in app/ui/sfx is left unused', () => {
+    for (const f of fs.readdirSync(path.join(ROOT, 'app', 'ui', 'sfx'))) expect(files.includes(f.replace(/\.wav$/, ''))).toBe(true);
+  });
+  test('the old synthesized purr, pop and bells are gone', () => {
+    expect(/function (purr|pop|bell|tone)\b/.test(audio)).toBe(false);
+  });
+  test('the sound pack is credited', () => {
+    expect(/Modern UI Vol\. 1/.test(fs.readFileSync(path.join(ROOT, '..', 'THIRD-PARTY-NOTICES.md'), 'utf8'))).toBe(true);
+  });
+});
