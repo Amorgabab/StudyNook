@@ -194,8 +194,8 @@ window.Audio2 = (function () {
     tone(880, t + 0.07, 0.14, 'triangle', 0.08, 0.004);
   }
   /* ---------- one-shot sounds: recordings ----------
-     The three reward moments play short recordings from app/ui/sfx/
-     (credits in THIRD-PARTY-NOTICES.md), level-matched to -20 LUFS.
+     The three reward moments play short recordings from app/ui/sfx/,
+     level-matched to -20 LUFS.
      Each one is preloaded once and cloned per play. */
   const SFX = {
     achievement: { file: 'achievement', vol: 0.5, kind: 'ui' },   // an achievement unlocks

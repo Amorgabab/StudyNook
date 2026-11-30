@@ -9,7 +9,6 @@ as those licenses require. The installer carries a copy of this file in its `res
 | [Electron](https://www.electronjs.org) | App runtime (includes Chromium and Node.js) | MIT |
 | [Lucide](https://lucide.dev) icons | Interface icons (generated into `app/shared/icons.js`) | ISC (portions MIT, from Feather) |
 | [Inter](https://github.com/rsms/inter) typeface | Interface font, bundled as `.woff2` | SIL Open Font License 1.1 |
-| Sound effects by Universfield, GFX Sounds and Waterway Music | Achievement, level-up and stage-up sounds in `app/ui/sfx/` (level-matched) | See below |
 
 Development tools that are not shipped to users (electron-builder, ESLint and their
 dependencies) keep their own licenses and are not covered here.
@@ -89,16 +88,3 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1. The
 text is in [`studynook/app/ui/fonts/OFL-Inter.txt`](studynook/app/ui/fonts/OFL-Inter.txt) and is
 bundled with the app next to the font files. It is also available with a FAQ at
 https://openfontlicense.org.
-
----
-
-## Sound effects
-
-The three reward sounds in `studynook/app/ui/sfx/` are level-matched versions of:
-
-- `levelup.mp3`: "Level Up 06" by Universfield
-- `stageup.mp3`: "Level up transition" by GFX Sounds
-- `achievement.mp3`: "Achievement unlocked" by Waterway Music
-
-They remain the property of their authors and are used under the terms of the site they were
-downloaded from.

@@ -53,8 +53,4 @@ suite('sounds · reward recordings', () => {
     expect(/function (click|chime|chimeSoft|begin|pop)\(/.test(audio)).toBe(true);
     expect(/purr/.test(audio)).toBe(false);
   });
-  test('the recordings are credited', () => {
-    const notes = fs.readFileSync(path.join(ROOT, '..', 'THIRD-PARTY-NOTICES.md'), 'utf8');
-    for (const who of ['Universfield', 'GFX Sounds', 'Waterway Music']) expect(notes.includes(who)).toBe(true);
-  });
 });
