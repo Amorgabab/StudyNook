@@ -29,8 +29,8 @@ Most blockers only cover one thing, and they are easy to switch off in a weak mo
 | **Focus timer** | Pomodoro rounds with breaks, or one free-focus block of any length (up to 10 hours). Keeps running from the tray, with an optional always-on-top mini timer. |
 | **App guard** | Closes the programs you list while you focus. Blocklist or allowlist mode, with a warning countdown, instant close, or reminder-only. System processes are never touched, and in allowlist mode only programs with a visible window are closed (background and tray programs are left alone). |
 | **Website blocking** | A Chrome, Edge or Brave extension blocks distracting sites, including single paths such as `youtube.com/shorts`. If StudyNook is closed mid-session the extension keeps blocking until the session would have ended. |
-| **Iron sessions** | A promise to yourself: no unpausing the blockers, lists can only grow, ending early needs a 60-second cool-down and a typed sentence, and the switch stays locked for days you choose. If the extension disappears, the browser is closed after about 90 seconds. |
-| **Crash recovery** | If the app is closed or killed during a session, a small background helper reopens it and the session continues where it left off. |
+| **Normal and Iron sessions** | A normal session is gentle: you can edit your lists, switch blocking off, end the session or close the app whenever you like. An Iron session is a promise to yourself: the blockers can't be paused or switched off, lists can only grow, StudyNook can't be closed until the session ends, ending early needs a 60-second cool-down and a typed sentence, and the switch stays locked for days you choose. If the extension disappears, the browser is closed after about 90 seconds. Blocklist or allowlist is your choice in both. |
+| **Crash recovery** | In an Iron session, if the app is killed a small background helper reopens it and the session continues where it left off. After a crash in a normal session, the session continues the next time you open StudyNook. |
 | **Tasks and notes** | Tasks with subjects, estimates, planned time and study links. Plain-text notes that save as you type. |
 | **Progress** | XP, levels, streaks, a daily focus goal, a 13-week activity map, 24 achievements and a companion that grows with your focus time. |
 | **Made for everyone** | Light, dark, system or automatic theme. English, Arabic (full right-to-left layout), French and Spanish. Labelled controls and a visible keyboard focus. |
@@ -95,7 +95,7 @@ Everything is stored as readable JSON in `studynook/data/` (or your user-data fo
 ## Good to know
 
 - Browsers never let an app stop you from removing or turning off an extension. StudyNook warns you if the extension stops responding during a focus, and in an Iron session it closes the browser. It cannot do more than that.
-- Force-closing StudyNook during a session is a speed bump, not a lock. It is relaunched, but ending every StudyNook process at once (including the hidden helper) defeats it. With no session running, nothing relaunches the app.
+- Force-closing StudyNook during an Iron session is a speed bump, not a lock. It is relaunched, but ending every StudyNook process at once (including the hidden helper) defeats it. A normal session, or no session, is never relaunched.
 - Iron mode protects a session that exists. It cannot start one for you, and it only holds while a session is running or paused.
 - If StudyNook is closed while a focus is running, the extension keeps blocking until the session would have ended. A paused Iron focus keeps sites blocked for up to 12 hours after the last sync.
 - Attached note PDFs are stored in the data folder but are not included in Export data or the automatic backups.

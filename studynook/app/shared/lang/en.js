@@ -21,7 +21,7 @@
   'status.ext': 'Extension', 'status.ext.on': 'Connected', 'status.ext.off': 'Not connected', 'status.ext.error': 'Bridge error',
 
   /* toasts */
-  'toast.closeBlocked.t': 'A session is running', 'toast.closeBlocked.d': 'Finish or end the session to close StudyNook. Pausing stops the clock but does not unlock closing.',
+  'toast.closeBlocked.t': 'An Iron session is running', 'toast.closeBlocked.d': 'Iron keeps StudyNook open until the session ends. Pausing stops the clock but does not unlock closing.',
   'toast.dataBlocked.t': 'Data is locked during a session', 'toast.dataBlocked.d': 'Reset and import are available again when the session ends.',
   'toast.listFrozen.t': 'Lists are locked during Iron focus', 'toast.listFrozen.d': 'You can add more blockers, but nothing can be removed, disabled or allowed until the session ends.',
   'toast.hidden.t': 'StudyNook is still running', 'toast.hidden.d': 'The timer and blockers keep working. Open it again from the tray icon.',
@@ -63,8 +63,7 @@
   /* tasks */
   'tasks.title': 'Tasks', 'tasks.sub': 'Plan what to study, then pick a task when you start the timer.',
   'tasks.new': 'New task', 'tasks.placeholder': 'For example: Chemistry chapter 4 notes',
-  'tasks.field.task': 'Task', 'tasks.field.subject': 'Subject', 'tasks.field.planned': 'Planned time', 'tasks.field.estimate': 'Estimate',
-  'lists.removeLocked': 'Removing unlocks for 30 minutes after you finish a 2-hour session.', 'lists.unlocked': 'Removal unlocked · {time} left', 'tasks.kind': 'Task type', 'tasks.kind.free': 'Free time', 'tasks.kind.pomodoro': 'Pomodoro', 'tasks.confirm.t': 'Mark as done?', 'tasks.confirm.d': 'This gives +5 XP and deletes the task.', 'tasks.confirm.never': 'Don’t ask again', 'tasks.confirm.yes': 'Done', 'set.confirmTask': 'Ask before completing a task', 'set.confirmTask.desc': 'Show a confirmation before a task is marked as done, since that deletes it.', 'home.ambience.toggle': 'Play ambience', 'main.feed.unlocked': '2-hour session finished: you can remove blocked apps and sites for the next 30 minutes.',
+  'tasks.field.task': 'Task', 'tasks.field.subject': 'Subject', 'tasks.field.planned': 'Planned time', 'tasks.field.estimate': 'Estimate', 'lists.unlocked': 'Removal unlocked · {time} left', 'tasks.kind': 'Task type', 'tasks.kind.free': 'Free time', 'tasks.kind.pomodoro': 'Pomodoro', 'tasks.confirm.t': 'Mark as done?', 'tasks.confirm.d': 'This gives +5 XP and deletes the task.', 'tasks.confirm.never': 'Don’t ask again', 'tasks.confirm.yes': 'Done', 'set.confirmTask': 'Ask before completing a task', 'set.confirmTask.desc': 'Show a confirmation before a task is marked as done, since that deletes it.', 'home.ambience.toggle': 'Play ambience', 'main.feed.unlocked': '2-hour session finished: the Iron lock lets you remove blocked apps and sites for the next 30 minutes.',
   'tasks.subject.none': 'No subject', 'tasks.pomodoro.one': '{n} Pomodoro', 'tasks.pomodoro.many': '{n} Pomodoros',
   'tasks.add': 'Add task', 'tasks.addFailed.t': 'The task could not be added', 'tasks.addFailed.d': 'Check the name and try again.',
   'tasks.filter': 'Show', 'tasks.filter.open': 'Open · {n}', 'tasks.filter.done': 'Done · {n}',
@@ -95,11 +94,6 @@
   'apps.preview': 'Preview', 'apps.preview.title': 'What allowlist mode would close now', 'apps.preview.none': 'Nothing would be closed right now.', 'apps.preview.procs': '{n} processes',
   'apps.tab.blocked': 'Blocked', 'apps.tab.allowed': 'Allowed', 'apps.tab.library': 'Library', 'apps.tab.running': 'Running now',
   'apps.frozen': 'Iron lock is active: you can add apps to block, but nothing can be removed, disabled or allowed until the lock ends.',
-  // the same lock notices for a normal (non-Iron) focus round
-  'apps.frozen.focus': 'Locked during focus: you can add apps to block, but nothing can be removed, disabled or allowed until this focus round ends.',
-  'apps.frozen.short.focus': 'Locked during focus',
-  'sites.frozen.focus': 'Locked during focus: you can block more websites, but none can be removed or allowed until this focus round ends.', 'sites.frozen.short.focus': 'Locked during focus',
-  'toast.listFrozen.t.focus': 'Lists are locked during focus', 'toast.listFrozen.d.focus': 'You can add more blockers, but nothing can be removed, disabled or allowed until this focus round ends.',
   'apps.frozen.short':'Locked during Iron focus',
   'apps.empty.block.t': 'No blocked apps', 'apps.empty.allow.t': 'No allowed apps', 'apps.empty.d': 'Add apps from the Library or Running now tabs, or by name below.',
   'apps.entry.toggle': 'Enable {app}', 'apps.entry.remove': 'Remove {app}',
@@ -207,6 +201,7 @@
   'set.t.iron.confirm.t': 'Turn on Iron sessions?', 'set.t.iron.confirm.d': 'This switch then stays locked for {n} days, so you cannot turn it off in a weak moment.',
   'set.t.iron.confirm.yes': 'Turn on', 'set.t.ironDays': 'Iron lock length', 'set.t.ironDays.desc': 'How long the Iron switch stays locked after you turn it on.',
   'set.b.ironNote': 'An Iron focus is running, so blocking is held at its strictest until it ends.',
+  'set.b.ironNote.lock': 'Iron is on, so the app guard stays on and closes blocked apps at once until the Iron lock ends. Blocklist or allowlist is still your choice.', 'set.b.ironLocked': 'Locked by Iron', 'set.b.action.iron': 'Iron closes blocked apps immediately. Your own choice comes back when Iron ends.', 'main.n.tray.t': 'StudyNook is still running', 'main.n.tray.d': 'Your session keeps going in the tray. Use the tray icon to open StudyNook, end the session or quit.', 'main.n.ironStop.d': 'This is an Iron session. End it early from the Focus page.',
   'set.b.when': 'App guard runs', 'set.b.when.desc': 'When distracting apps are closed.', 'set.b.during': 'During focus', 'set.b.always': 'Always',
   'set.b.mode': 'App guard mode', 'set.b.mode.desc': 'Blocklist closes listed apps. Allowlist closes everything that is not allowed.',
   'set.b.blocklist': 'Blocklist', 'set.b.allowlist': 'Allowlist',
@@ -271,7 +266,7 @@
   /* main process: tray, notifications, activity */
   'tray.open': 'Open StudyNook', 'tray.start': 'Start or resume focus', 'tray.pause': 'Pause', 'tray.stop': 'End session',
   'tray.breathe': 'Pause app guard for 5 minutes', 'tray.quit': 'Quit StudyNook',
-  'main.n.running.t': 'A session is running', 'main.n.running.d': 'Finish or end your focus session before quitting StudyNook.',
+  'main.n.running.t': 'A session is running', 'main.n.running.d': 'An Iron session is running. Finish it, or end it early from the Focus page, before quitting StudyNook.',
   'main.n.focusDone.t': 'Focus complete', 'main.n.focusDone.d': '{min} of focused work. Time for a break.',
   'main.n.breakDone.t': 'Break over', 'main.n.breakDone.d': 'Start the next round when you are ready.',
   'main.n.extGone.t': 'Website blocking stopped', 'main.n.extGone.d': 'StudyNook lost contact with the browser extension, so websites are not being blocked. {hint}',

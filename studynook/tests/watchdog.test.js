@@ -7,7 +7,7 @@ const WD = require('../app/main/watchdog.js');
 
 /* ---------- decision logic, with every effect faked ---------- */
 function make(over) {
-  const t = { now: 1_800_000_000_000, session: { active: true, savedAt: 1_800_000_000_000 - 5000 }, alive: new Set([100]), history: [], logs: [], relaunches: 0, nextPid: 200 };
+  const t = { now: 1_800_000_000_000, session: { active: true, iron: true, savedAt: 1_800_000_000_000 - 5000 }, alive: new Set([100]), history: [], logs: [], relaunches: 0, nextPid: 200 };
   const wd = new WD.Watchdog(Object.assign({
     mainPid: 100,
     now: () => t.now,
@@ -32,6 +32,13 @@ suite('watchdog · decisions', () => {
     expect(wd.tick()).toBe('alive');
     expect(wd.tick()).toBe('idle-exit');
   });
+  test('a normal (non-Iron) session is never watched: the leftover watchdog retires, a kill is not relaunched', () => {
+    const { wd, t } = make(); t.session = { active: true, iron: false, savedAt: t.now - 5000 };
+    expect(wd.tick()).toBe('alive');
+    t.alive.clear();
+    expect(wd.tick()).toBe('clean-exit');
+    expect(t.relaunches).toBe(0);
+  });
   test('app gone and NO session → normal quit, no relaunch', () => {
     const { wd, t } = make(); t.alive.clear(); t.session = null;
     expect(wd.tick()).toBe('clean-exit');
@@ -47,7 +54,7 @@ suite('watchdog · decisions', () => {
     expect(wd.tick()).toBe('alive');          // watching the new process now
   });
   test('a session.json older than 12 h is not resurrected', () => {
-    const { wd, t } = make(); t.alive.clear(); t.session = { active: true, savedAt: t.now - WD.STALE_MS - 1000 };
+    const { wd, t } = make(); t.alive.clear(); t.session = { active: true, iron: true, savedAt: t.now - WD.STALE_MS - 1000 };
     expect(wd.tick()).toBe('clean-exit');
     expect(t.relaunches).toBe(0);
   });
@@ -90,7 +97,7 @@ suite('watchdog · real processes', () => {
       "fs.writeFileSync(path.join(dir,'marker.txt'), process.argv.slice(3).join(' ')+'|ERAN='+(process.env.ELECTRON_RUN_AS_NODE||'unset'));",
       "setInterval(()=>{ if(!fs.existsSync(path.join(dir,'session.json'))) process.exit(0); }, 300);"
     ].join('\n'));
-    fs.writeFileSync(sessionFile, JSON.stringify({ active: true, savedAt: Date.now() }));
+    fs.writeFileSync(sessionFile, JSON.stringify({ active: true, iron: true, savedAt: Date.now() }));
 
     const app = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
     const logFile = path.join(dir, 'lifecycle.log');

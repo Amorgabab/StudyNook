@@ -89,10 +89,18 @@ Views.settings = function (c) {
 
   if (cur === 'blocking') {
     const g = s.guardian;
-    if (App.ironFocusOn()) card.appendChild(N.callout('warning', 'lock', t('set.b.ironNote')));
+    const ironOn = App.ironOn();
+    if (ironOn) card.appendChild(N.callout('warning', 'lock', t(App.ironFocusOn() ? 'set.b.ironNote' : 'set.b.ironNote.lock')));
     card.appendChild(row(t('set.b.when'), t('set.b.when.desc'), N.seg([['session', t('set.b.during'), 'timer'], ['always', t('set.b.always'), 'infinity']], g.onlyDuringSessions ? 'session' : 'always', (v) => setG({ onlyDuringSessions: v === 'session' }), { label: t('set.b.when') })));
-    card.appendChild(row(t('set.b.mode'), t('set.b.mode.desc'), N.seg([['block', t('set.b.blocklist'), 'ban'], ['allow', t('set.b.allowlist'), 'circle-check']], g.mode, (v) => { setG({ mode: v }); if (v === 'allow') setTimeout(Views.showAllowPreview, 300); }, { label: t('set.b.mode') })));
-    card.appendChild(row(t('set.b.action'), t('set.b.action.desc'), N.seg([['gentle', t('set.b.gentle'), 'bell-ring'], ['instant', t('set.b.instant'), 'zap'], ['remind', t('set.b.remind'), 'bell']], g.action, (v) => setG({ action: v }), { label: t('set.b.action') })));
+    card.appendChild(row(t('set.b.mode'), t('set.b.mode.desc'), N.seg([['block', t('set.b.blocklist'), 'ban'], ['allow', t('set.b.allowlist'), 'circle-check']], g.mode, (v) => {
+      /* Free in every mode, Iron too. The preview only opens once allowlist mode is really saved, and
+         switching back to blocklist closes it. */
+      App.guardModeWanted = v;
+      if (v !== 'allow') Views.closeAllowPreview();
+      setG({ mode: v }).then(() => { if (v === 'allow') setTimeout(() => { if (App.guardModeWanted === 'allow') Views.showAllowPreview(); }, 150); });
+    }, { label: t('set.b.mode') })));
+    // Iron always closes blocked apps at once: show that choice locked instead of a switch that springs back.
+    card.appendChild(row(t('set.b.action'), ironOn ? t('set.b.action.iron') : t('set.b.action.desc'), N.seg([['gentle', t('set.b.gentle'), 'bell-ring'], ['instant', t('set.b.instant'), 'zap'], ['remind', t('set.b.remind'), 'bell']], ironOn ? 'instant' : g.action, (v) => setG({ action: v }), { label: t('set.b.action'), disabled: ironOn, title: t('set.b.ironLocked') })));
     card.appendChild(row(t('set.b.grace'), t('set.b.grace.desc'), num(g.graceSec, 5, 300, (v) => setG({ graceSec: v }), t('unit.sec'), 5, t('set.b.grace'))));
     card.appendChild(row(t('set.b.scan'), t('set.b.scan.desc'), num(g.scanSec, 1, 30, (v) => setG({ scanSec: v }), t('unit.sec'), 1, t('set.b.scan'))));
     card.appendChild(row(t('set.b.sites'), t('set.b.sites.desc'), N.seg([['session', t('set.b.during'), 'timer'], ['always', t('set.b.always'), 'infinity']], d.sites.when, (v) => nook.invoke('sites:set', { patch: { when: v } }), { label: t('set.b.sites') })));

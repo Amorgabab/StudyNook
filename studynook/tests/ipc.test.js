@@ -101,11 +101,58 @@ suite('ipc · handlers', () => {
     const r = rig();
     expect(await r.call('get-snapshot')).toEqual({ ok: 'snapshot' });
   });
-  test('closing the window is refused while a session exists', async () => {
+  test('closing the window is refused while an Iron session exists', async () => {
     const r = rig();
+    r.store.data.settings.timer.iron = true;
     r.session.start({ mode: 'free', freeMin: 5 });
     expect(await r.call('win:close')).toBe(false);
     expect(r.sent.some((s) => s[0] === 'close-blocked')).toBe(true);
+    r.session.pause();
+    expect(await r.call('win:close')).toBe(false);   // paused is still a session
+    r.session.stop({});
+  });
+  test('a normal session closes freely: the window hides to the tray and the timer keeps going', async () => {
+    const r = rig(); let quit = 0, hid = 0, hinted = 0;
+    r.ctx.quitApp = () => { quit++; }; r.ctx.win = () => ({ hide: () => { hid++; } }); r.ctx.trayHint = () => { hinted++; };
+    r.session.start({ mode: 'free', freeMin: 5 });
+    expect(await r.call('win:close')).toBe(true);
+    expect([quit, hid, hinted]).toEqual([0, 1, 1]);
+    expect(r.sent.some((s) => s[0] === 'close-blocked')).toBe(false);
+    expect(r.session.isActive()).toBe(true);
+    r.session.stop({});
+  });
+  test('a normal focus round leaves the lists, the guard and both list modes free', async () => {
+    const r = rig();
+    r.store.data.apps.block.push({ id: 'a1', label: 'Game', procs: ['game.exe'], enabled: true });
+    r.store.data.sites.block = ['tiktok.com']; r.store.data.sites.enabled = true; r.store.data.sites.mode = 'block';
+    r.store.data.settings.guardian.enabled = true; r.store.data.settings.guardian.mode = 'block';
+    r.session.start({ mode: 'free', freeMin: 5 });
+    expect(await r.call('apps:toggle', { list: 'block', id: 'a1' })).toBe(true);
+    expect(await r.call('apps:remove', { list: 'block', id: 'a1' })).toBe(true);
+    expect(r.store.data.apps.block.length).toBe(0);
+    await r.call('apps:add', { list: 'allow', label: 'Notes', procs: ['notes.exe'] });
+    expect(r.store.data.apps.allow.length).toBe(1);
+    await r.call('sites:set', { patch: { block: [], mode: 'allow', enabled: false } });
+    expect([r.store.data.sites.block.length, r.store.data.sites.mode, r.store.data.sites.enabled]).toEqual([0, 'allow', false]);
+    await r.call('settings:set', { section: 'guardian', values: { mode: 'allow', enabled: false } });
+    expect([r.store.data.settings.guardian.mode, r.store.data.settings.guardian.enabled]).toEqual(['allow', false]);
+    r.session.stop({});
+  });
+  test('an Iron focus freezes the lists but still lets you switch blocklist and allowlist', async () => {
+    const r = rig();
+    r.store.data.apps.block.push({ id: 'a1', label: 'Game', procs: ['game.exe'], enabled: true });
+    r.store.data.sites.block = ['tiktok.com']; r.store.data.sites.enabled = true; r.store.data.sites.mode = 'block';
+    r.store.data.settings.guardian.enabled = true; r.store.data.settings.guardian.mode = 'block';
+    r.store.data.settings.timer.iron = true;
+    r.session.start({ mode: 'free', freeMin: 5 });
+    expect(await r.call('apps:remove', { list: 'block', id: 'a1' })).toBe(false);
+    expect(await r.call('apps:toggle', { list: 'block', id: 'a1' })).toBe(false);
+    await r.call('sites:set', { patch: { block: [], mode: 'allow', enabled: false } });
+    expect([r.store.data.sites.block, r.store.data.sites.mode, r.store.data.sites.enabled]).toEqual([['tiktok.com'], 'allow', true]);
+    await r.call('settings:set', { section: 'guardian', values: { mode: 'allow', enabled: false } });
+    expect([r.store.data.settings.guardian.mode, r.store.data.settings.guardian.enabled]).toEqual(['allow', true]);
+    await r.call('settings:set', { section: 'guardian', values: { mode: 'block' } });
+    expect(r.store.data.settings.guardian.mode).toBe('block');
     r.session.stop({});
   });
   test('closing the idle window quits, unless something must keep running', async () => {

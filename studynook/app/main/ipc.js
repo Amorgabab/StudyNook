@@ -135,12 +135,10 @@ function registerIpc(ctx) {
          (store.enforceIron re-asserts this on every write anyway; filtering
          here keeps the returned/stored value honest). The list MODE
          (blocklist/allowlist) and `when` (during focus / always) stay free will. */
-      /* Any focus round (Iron or not): the app guard cannot be switched off or flipped to the other
-         list mode until the round is over; otherwise it is a one-click way to free a blocked app. */
-      if (guardBefore && session.isFocusPhase()) {
-        if (guardBefore.enabled) d.settings.guardian.enabled = true;
-        if (guardBefore.mode) d.settings.guardian.mode = guardBefore.mode;
-      }
+      /* An Iron focus round: the app guard cannot be switched off (effectiveGuard below holds it on while
+         the Iron switch is on as well). A normal session leaves the guard free, and the list MODE
+         (blocklist/allowlist) is free in every mode. */
+      if (guardBefore && guardBefore.enabled && session.isIronFocus()) d.settings.guardian.enabled = true;
       if (Iron.resolveIron(d.settings.timer.iron, d.settings.timer.ironLockedUntil, Date.now())) {
         if (p.section === 'guardian') Object.assign(d.settings.guardian, Iron.effectiveGuard(d.settings.guardian, true));
         if (p.section === 'timer') Object.assign(d.settings.timer, Iron.effectiveTimer(d.settings.timer, true));
@@ -261,12 +259,13 @@ function registerIpc(ctx) {
 
   /* ---- apps (blocklists / allowlists) ---- */
   /* Iron list-freeze gate: while an iron focus EXISTS (running OR paused) or
-     the multi-day self-lock runs, the lists are part of the promise — you may
-     ADD distractions to the block side, but nothing can be removed, disabled,
-     or exempted mid-promise. Both the UI buttons and these IPC handlers check
-     the same authority (shared/iron.js listsFrozenState), so what's greyed
-     out is exactly what the backend refuses anyway. */
-  const listsFrozenNow = () => Iron.listsFrozenState(session.isFocusPhase(),Iron.isLocked(store.data.settings.timer.ironLockedUntil, Date.now()));
+     the multi-day self-lock runs (outside its removal window), the lists are
+     part of the promise — you may ADD distractions to the block side, but
+     nothing can be removed, disabled, or exempted mid-promise. A normal
+     session never freezes them. Both the UI buttons and these IPC handlers
+     check the same authority (shared/iron.js listsFrozenState), so what's
+     greyed out is exactly what the backend refuses anyway. */
+  const listsFrozenNow = () => Iron.listsFrozenState(session.isIronFocus(), Iron.isLocked(store.data.settings.timer.ironLockedUntil, Date.now()), store.data.listsUnlockUntil, Date.now());
   H('apps:add', (p) => {
     if (listsFrozenNow() && p.list === 'allow') { pushSnapshot(); return null; }   // new exemption refused mid-promise
     const list = p.list === 'allow' ? 'allow' : 'block';
@@ -291,21 +290,17 @@ function registerIpc(ctx) {
     pushSnapshot();
     return entry;
   });
-  /* Removing or disabling a BLOCKED app is allowed only in the window after a 2h+ finished session
-     (Iron.canRemove). The allow list keeps its own rules. */
-  const blockRemovalLocked = () => !Iron.canRemove(store.data.listsUnlockUntil, Date.now(), listsFrozenNow());
   H('apps:remove', (p) => {
     if (listsFrozenNow()) { broadcast('list-frozen', {}); return false; }   // removals are part of the promise
-    if (p.list !== 'allow' && blockRemovalLocked()) { broadcast('list-frozen', {}); return false; }
     store.mutate((d) => { const l = p.list === 'allow' ? 'allow' : 'block'; d.apps[l] = d.apps[l].filter((e) => e.id !== p.id); });
     pushSnapshot();
     return true;
   });
   H('apps:toggle', (p) => {
-    if (listsFrozenNow()) { broadcast('list-frozen', {}); return false; }   // disabling is part of the promise
-    if (p.list !== 'allow') {
-      const e = store.data.apps.block.find((x) => x.id === p.id);
-      if (e && e.enabled !== false && blockRemovalLocked()) { broadcast('list-frozen', {}); return false; }   // turning ON is always fine
+    if (listsFrozenNow()) {
+      // Turning a blocked app back ON only adds blocking, so it is fine even mid-promise.
+      const e = p.list !== 'allow' && store.data.apps.block.find((x) => x.id === p.id);
+      if (!(e && e.enabled === false)) { broadcast('list-frozen', {}); return false; }   // disabling is part of the promise
     }
     store.mutate((d) => { const l = p.list === 'allow' ? 'allow' : 'block'; const e = d.apps[l].find((e) => e.id === p.id); if (e) e.enabled = !e.enabled; });
     pushSnapshot();
@@ -352,9 +347,9 @@ function registerIpc(ctx) {
          path softens it. */
       Object.assign(d.sites, Iron.effectiveSites(d.sites, Iron.isLocked(d.settings.timer.ironLockedUntil, Date.now())));
       /* Iron list-freeze (same rule as the app lists): while an Iron focus exists or the self-lock runs,
-         blocked sites can be added but never removed, and the allowed list cannot change. */
-      if (listsFrozenNow()) Object.assign(d.sites, Iron.freezeSites(before, d.sites, session.isFocusPhase()));
-      else if (!Iron.canRemove(d.listsUnlockUntil, Date.now(), false)) Object.assign(d.sites, Iron.keepBlocked(before, d.sites));
+         blocked sites can be added but never removed, and the allowed list cannot change. A normal
+         session leaves the lists free. */
+      if (listsFrozenNow()) Object.assign(d.sites, Iron.freezeSites(before, d.sites, session.isIronFocus()));
     });
     pushSnapshot();
     return true;
@@ -521,12 +516,11 @@ function registerIpc(ctx) {
   /* ---- windows ---- */
   H('win:min', () => { const w = ctx.win(); if (w) w.minimize(); return true; });
   H('win:close', () => {
-    // isActive() covers PAUSED sessions too — the window only closes (to
-    // tray) when no session exists at all. During an IRON focus even that
-    // isn't free: closing must go through the typed gate first, so the X
-    // button raises the gate instead of hiding straight to the tray.
-    if (session && session.isActive()) { broadcast('close-blocked', {}); return false; }
-    if (session && session.isIronFocus() && !ctx.gateCleared) { broadcast('iron-gate', {}); return false; }
+    // Only an IRON session (running or paused, focus or break) keeps the
+    // window open. A normal session is free: the X hides StudyNook to the
+    // tray, where the timer and blocking keep running.
+    if (session && session.isIronSession()) { broadcast('close-blocked', {}); return false; }
+    if (session && session.isActive()) { const w = ctx.win(); if (w) w.hide(); if (ctx.trayHint) ctx.trayHint(); return true; }
     // Nothing left to protect → really quit, so no process lingers in Task Manager.
     // The guard or website blocking set to "always", or the student's own choice, keep the tray.
     const st = store.data, g = st.settings.guardian || {};

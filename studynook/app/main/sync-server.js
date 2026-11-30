@@ -57,11 +57,13 @@ class SyncServer {
       never hears the session ended and blocks on. True when the extension was last told "blocking on" but
       it is off now, so quitting should wait for one more poll. */
   /** Are the block lists frozen by an Iron focus or the multi-day self-lock right now? (same rule as ipc.js) */
-  _listsFrozen(d) {
+  _ironFocus() {
     const s = this.hooks.session;
-    const focus = !!(s && ((typeof s.isFocusPhase === 'function' && s.isFocusPhase()) || (typeof s.isIronFocus === 'function' && s.isIronFocus())));
+    return !!(s && typeof s.isIronFocus === 'function' && s.isIronFocus());
+  }
+  _listsFrozen(d) {
     const t = (d && d.settings && d.settings.timer) || {};
-    return Iron.listsFrozenState(focus, Iron.isLocked(t.ironLockedUntil, Date.now()));
+    return Iron.listsFrozenState(this._ironFocus(), Iron.isLocked(t.ironLockedUntil, Date.now()), d && d.listsUnlockUntil, Date.now());
   }
 
   staleBlockingForExt(blockingNow) {
@@ -246,9 +248,8 @@ class SyncServer {
         if (body.when === 'session' || body.when === 'always') d.sites.when = body.when;
         if (typeof body.enabled === 'boolean') d.sites.enabled = body.enabled;
         // Iron list-freeze: the extension's popup cannot remove a blocked site or loosen the allowed list either
-        if (this._listsFrozen(d)) Object.assign(d.sites, Iron.freezeSites(before, d.sites, !!(this.hooks.session && typeof this.hooks.session.isFocusPhase === 'function' && this.hooks.session.isFocusPhase())));
-        // outside a focus round a blocked site still can't be removed except right after a 2h+ finished session
-        else if (!Iron.canRemove(d.listsUnlockUntil, Date.now(), false)) Object.assign(d.sites, Iron.keepBlocked(before, d.sites));
+        // (a normal session leaves the lists free)
+        if (this._listsFrozen(d)) Object.assign(d.sites, Iron.freezeSites(before, d.sites, this._ironFocus()));
       });
       return this._json(res, 200, { ok: true }, req);
     }

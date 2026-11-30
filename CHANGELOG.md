@@ -9,6 +9,17 @@ the readable version of it.
 
 ## Unreleased
 
+- **Normal sessions are gentle again; the hard locks are Iron only.** During a normal session you can
+  close StudyNook (it hides to the tray and keeps timing), quit from the tray (which ends the session),
+  switch the app guard or website blocking off, and add, remove, turn off or allow apps and sites. The
+  background helper that reopens a killed app now runs only for Iron sessions. The "remove only after
+  a 2-hour session" rule from 1.5.17 now applies only while the Iron lock runs.
+- **Blocklist or allowlist is your choice in every mode**, Iron included, for apps and websites.
+- **Iron fixes:** the allowlist preview no longer pops up after switching back to blocklist, and the
+  "When a blocked app opens" choice is shown locked to "Close immediately" while Iron is on, instead
+  of moving and springing back. The app guard and website blocking switches are shown locked too.
+  "End session" in the tray menu no longer skips the Iron gate; it opens the Focus page instead.
+
 - **New reward sounds.** Unlocking an achievement, reaching a new level and Mochi growing a stage
   now play short recorded jingles instead of synthesized beeps.
 - **Touching Mochi sends up hearts** instead of playing a purr.

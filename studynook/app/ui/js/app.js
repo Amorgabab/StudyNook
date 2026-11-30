@@ -39,7 +39,7 @@ window.App = (function () {
     nook.on('iron-gate', () => App.ironGate(() => nook.invoke('win:close')));
     nook.on('close-blocked', () => App.toast(t('toast.closeBlocked.t'), t('toast.closeBlocked.d'), { kind: 'warning' }));
     nook.on('data-blocked', () => App.toast(t('toast.dataBlocked.t'), t('toast.dataBlocked.d'), { kind: 'warning' }));
-    nook.on('list-frozen', () => { const fz = App.frozenSuffix(); App.toast(t('toast.listFrozen.t' + fz), t('toast.listFrozen.d' + fz), { kind: 'warning' }); });
+    nook.on('list-frozen', () => App.toast(t('toast.listFrozen.t'), t('toast.listFrozen.d'), { kind: 'warning' }));
     nook.on('toast', (p) => { if (p && p.title) App.toast(String(p.title), p.msg ? String(p.msg) : '', { ms: 12000, kind: 'warning' }); });
     const snap = await nook.invoke('get-snapshot');
     App.state = snap;
@@ -191,16 +191,18 @@ window.App = (function () {
     if (!(ses.active && ses.phase === 'focus')) return false;
     return Iron.isLocked(tm.ironLockedUntil, Date.now()) || !!ses.iron;
   };
+  /** Only Iron freezes the block lists (an Iron focus, or the self-lock outside its removal window).
+      A normal session leaves them free. Same rule as ipc.js listsFrozenNow. */
   App.listsFrozen = function () {
-    const ses = App.state.session || {}, tm = App.state.data.settings.timer;
-    return Iron.listsFrozenState(!!(ses.active && ses.phase === 'focus'), Iron.isLocked(tm.ironLockedUntil, Date.now()));
+    const tm = App.state.data.settings.timer;
+    return Iron.listsFrozenState(App.ironFocusOn(), Iron.isLocked(tm.ironLockedUntil, Date.now()), App.state.data.listsUnlockUntil || 0, Date.now());
   };
-  /* Which words explain the lock: '' = Iron's own (an Iron focus or the self-lock), '.focus' = the neutral
-     "locked during focus" ones for a normal focus round. Appended to the *.frozen i18n keys. */
-  App.frozenSuffix = function () {
-    const ses = App.state.session || {}, tm = App.state.data.settings.timer;
-    const byIron = Iron.isLocked(tm.ironLockedUntil, Date.now()) || !!(ses.active && ses.phase === 'focus' && ses.iron);
-    return byIron ? '' : '.focus';
+  /** Iron is in force (the switch is on, its self-lock runs, or an Iron focus exists): the app guard stays
+      on and closes blocked apps at once, and website blocking stays on. The controls for those are shown
+      locked instead of letting a switch move and spring back. */
+  App.ironOn = function () {
+    const tm = App.state.data.settings.timer;
+    return App.ironFocusOn() || Iron.resolveIron(tm.iron, tm.ironLockedUntil, Date.now());
   };
   App.levelTitle = function (level) {
     const idx = Math.min(NookProgress.TITLES.length - 1, Math.floor((level - 1) / 3));
@@ -217,10 +219,13 @@ window.App = (function () {
     return s.phase === 'focus' ? 'focus' : 'break';
   };
 
-  /* ---------------- removal window (blocked apps and sites) ---------------- */
-  App.canRemove = function () {
-    return Iron.canRemove(App.state.data.listsUnlockUntil || 0, Date.now(), App.listsFrozen());
-  };
+  /* ---------------- Iron removal window (blocked apps and sites) ---------------- */
+  App.canRemove = function () { return !App.listsFrozen(); };
+  /** The self-lock runs but a finished 2-hour session opened it for a while. */
+  function unlockOpen() {
+    const tm = App.state.data.settings.timer;
+    return Iron.isLocked(tm.ironLockedUntil, Date.now()) && !App.ironFocusOn() && Iron.canRemove(App.state.data.listsUnlockUntil || 0, Date.now(), false);
+  }
   /** True while the Iron promise or an Iron focus is on: the 5-minute pause must not be offered. */
   App.pauseHidden = function () {
     const tm = App.state.data.settings.timer;
@@ -232,7 +237,7 @@ window.App = (function () {
   }
   /** Small info callout while removal is unlocked (null otherwise). Its text is refreshed every second. */
   App.unlockCallout = function () {
-    if (!App.canRemove()) return null;
+    if (!unlockOpen()) return null;
     const c = N.callout('info', 'info', unlockText());
     c.id = 'unlock-callout';
     return c;

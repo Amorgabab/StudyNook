@@ -22,7 +22,7 @@
         ] },
         { h: 'Where the timer lives' },
         { p: 'Closing the window quits StudyNook when nothing needs to keep running. It hides to the tray (bottom-right of the taskbar) if a session is running, if the guard or website blocking is set to run all the time, or if you turn on Settings → General → Keep running in the tray. While a session runs, a small **mini timer** stays on top of other windows; click it to bring StudyNook back.' },
-        { note: 'You cannot close or quit StudyNook while a session exists, even when it is paused. End the session first.', kind: 'info' }
+        { note: 'During a normal session you can close or quit StudyNook at any time: closing hides it to the tray and the timer keeps going, and **Quit** in the tray menu ends the session. Only an Iron session keeps StudyNook open until it ends.', kind: 'info' }
       ]
     },
     {
@@ -52,6 +52,8 @@
           'App lists can only grow: you can block more apps, but not remove, disable or allow any.',
           'Website lists can only grow too: you can block more sites, but not remove any or allow more.',
           'Ending early requires a 60-second cool-down and typing a sentence exactly.',
+          'StudyNook cannot be closed or quit until the session ends. If it is force-closed, it reopens and the session continues.',
+          'Blocklist or allowlist stays your choice, for apps and for websites.',
           'If the browser extension disappears, StudyNook closes the browser after about 90 seconds.'
         ] },
         { note: 'Turning Iron on locks the switch for the number of days set in **Iron lock length** (default 4). Choose a length you are comfortable with before you turn it on.', kind: 'warning' },
@@ -70,7 +72,7 @@
           '**By name**: type a display name and the process names (find them on **Running now**).'
         ] },
         { h: 'Removing blocked apps and sites' },
-        { p: 'Adding is always allowed. Removing or turning off a blocked app, or removing a blocked site, is locked. It unlocks for 30 minutes after you finish a full 2-hour focus session (every round done, not ended early). It stays locked during a focus round and while the Iron lock runs.' },
+        { p: 'Adding and removing are free outside Iron: you can add, remove, turn off or allow apps and sites at any time, even during a normal focus. While the Iron lock runs, the lists can only grow. A full 2-hour focus session (every round done, not ended early) opens them for 30 minutes, but never during an Iron focus.' },
         { h: 'Blocklist or allowlist' },
         { table: { head: ['Mode', 'What gets closed'], rows: [
           ['Blocklist', 'Only the apps on your **Blocked** list.'],

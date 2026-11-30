@@ -153,13 +153,15 @@
     // from the FULL frozen list — anything missing from `wanted` survives.
     return { ok: true, list: out };
   }
-  /** The single authority on whether the app LISTS are frozen right now:
-      either an iron focus exists (running or paused — the promise covers the
-      whole session) or the multi-day self-lock runs. Both main.js (IPC guard)
-      and the renderer (disabled buttons) derive this the same way so the UI
-      never offers a toggle the backend would refuse anyway. */
-  function listsFrozenState(sessionIronFocus, locked) {
-    return listsFrozen(!!sessionIronFocus, !!locked);
+  /** The single authority on whether the block LISTS are frozen right now. Only Iron freezes them; a
+      normal session leaves every list, switch and mode free. Frozen = an Iron focus exists (running or
+      paused), or the multi-day self-lock runs. The self-lock opens for UNLOCK_MIN minutes after a
+      finished session of UNLOCK_SESSION_MIN+ focused minutes (pass that end time as unlockUntil), but
+      an Iron focus round always stays frozen. main.js (IPC guard), the bridge and the renderer all
+      derive it the same way, so the UI never offers a toggle the backend would refuse. */
+  function listsFrozenState(ironFocus, locked, unlockUntil, now) {
+    if (ironFocus) return true;
+    return !!locked && !(Number(unlockUntil) > (now || Date.now()));
   }
   /** Iron list-freeze for WEBSITES (the app lists use filterFrozenList above). While the lists are
       frozen you may add sites to the blocked list, but nothing already on it can be removed, and the
@@ -171,29 +173,20 @@
     const block = arr(cur.block).slice();
     for (const x of arr(want.block)) if (!block.includes(x)) block.push(x);
     const out = Object.assign({}, want, { block, allow: arr(cur.allow).slice() });
-    /* During a focus round the two switches that would loosen blocking are frozen as well: blocking
-       cannot be turned off and the list mode (block vs allow) cannot be flipped. */
-    if (focusRound) {
-      if (cur.enabled !== false) out.enabled = true;
-      if (cur.mode === 'block' || cur.mode === 'allow') out.mode = cur.mode;
-    }
+    /* During an Iron focus round blocking cannot be turned off either. The list mode (block vs allow)
+       stays the user's choice in every mode. */
+    if (focusRound && cur.enabled !== false) out.enabled = true;
     return out;
   }
-  /* ---------- removing blocked items: only right after a long finished session ----------
-     Blocked apps and sites can be ADDED any time, but removing (or disabling) one is allowed only during
-     the UNLOCK_MIN minutes after a session of at least UNLOCK_SESSION_MIN focused minutes ran to its end,
-     and never while the lists are frozen (a focus round or the Iron promise). */
+  /* ---------- the Iron removal window ----------
+     While the Iron self-lock runs, blocked apps and sites can be ADDED any time, but removing (or
+     disabling) one is allowed only during the UNLOCK_MIN minutes after a session of at least
+     UNLOCK_SESSION_MIN focused minutes ran to its end, and never during an Iron focus round.
+     Outside Iron the lists are always free. canRemove() is true only while that window is open. */
   const UNLOCK_SESSION_MIN = 120;
   const UNLOCK_MIN = 30;
   function canRemove(unlockUntil, now, frozen) {
     return !frozen && Number(unlockUntil) > (now || Date.now());
-  }
-  /** Sites write guard when removal is locked: every blocked entry that existed stays (new ones are welcome). */
-  function keepBlocked(before, after) {
-    const arr = (a) => (Array.isArray(a) ? a : []);
-    const block = arr(after && after.block).slice();
-    for (const x of arr(before && before.block)) if (!block.includes(x)) block.push(x);
-    return Object.assign({}, after, { block });
   }
 
   function objTimer(d) {
@@ -202,5 +195,5 @@
     return s.timer;
   }
   return { SENTENCE, COOLDOWN_SEC, LOCK_DAYS_DEFAULT, normalize, matches, lockDays, makeLock, isLocked, remainingHms, resolveIron, applyIron, normalizeFields, effectiveGuard, effectiveSites, effectiveTimer, listsFrozen, listsFrozenState, filterFrozenList, freezeSites,
-    UNLOCK_SESSION_MIN, UNLOCK_MIN, canRemove, keepBlocked };
+    UNLOCK_SESSION_MIN, UNLOCK_MIN, canRemove };
 });

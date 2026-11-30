@@ -311,7 +311,7 @@ Views.apps = function (c) {
     paused ? N.btn(t('apps.resume'), { cls: 'btn-sm', icon: 'play', onclick: () => nook.invoke('guardian:pause', { min: 0 }) })
       : g.enabled && !App.pauseHidden() ? N.btn(t('apps.pause5'), { cls: 'btn-sm btn-ghost', icon: 'pause', onclick: () => nook.invoke('guardian:pause', { min: 5 }) }) : null,
     N.btn(t('apps.fineTune'), { cls: 'btn-sm btn-ghost', icon: 'sliders-horizontal', onclick: () => App.go('settings', { section: 'blocking' }) }),
-    N.toggle(g.enabled, (v) => nook.invoke('settings:set', { section: 'guardian', values: { enabled: v } }), { label: t('apps.toggle') })));
+    N.toggle(g.enabled, (v) => nook.invoke('settings:set', { section: 'guardian', values: { enabled: v } }), { label: t('apps.toggle'), disabled: App.ironOn(), title: App.ironOn() ? t('set.b.ironLocked') : null })));
   if (g.mode === 'allow') {
     const cw = N.callout('warning', 'triangle-alert', t('apps.allowWarn'), t('apps.allowWarn.t'));
     cw.appendChild(N.btn(t('apps.preview'), { cls: 'btn-sm', onclick: () => Views.showAllowPreview() }));
@@ -330,18 +330,17 @@ Views.apps = function (c) {
       N.icon(ico, 16), N.el('span', { text: lbl }), count !== undefined ? N.el('span', { class: 'count', text: String(count) }) : null));
   }
   lists.appendChild(tabs);
-  const frozen = App.listsFrozen();
-  const fz = App.frozenSuffix();   // Iron wording, or the neutral "locked during focus" one
-  const canRm = App.canRemove();
+  const frozen = App.listsFrozen();   // only Iron freezes the lists; a normal session leaves them free
+  const canRm = !frozen;
   function trashBtn(e, ok) {
     const b = N.iconBtn('trash', t('apps.entry.remove', { app: e.label }), () => nook.invoke('apps:remove', { list: App.appsTab || 'block', id: e.id }), 'danger');
     if (!ok) { b.disabled = true; b.title = rmTip; b.onclick = null; }
     return b;
   }
-  const rmTip = t(frozen ? 'apps.frozen.short' + fz : 'lists.removeLocked');
+  const rmTip = t('apps.frozen.short');
 
   if (tab === 'block' || tab === 'allow') {
-    if (frozen) lists.appendChild(N.callout('warning', 'lock', t('apps.frozen' + fz)));
+    if (frozen) lists.appendChild(N.callout('warning', 'lock', t('apps.frozen')));
     const uc = tab === 'block' ? App.unlockCallout() : null;
     if (uc) { uc.style.marginBottom = 'var(--s-4)'; lists.appendChild(uc); }
     const entries = d.apps[tab];
@@ -352,7 +351,7 @@ Views.apps = function (c) {
         N.el('span', { class: 'item-icon' }, N.icon(APP_ICON[e.catalogId] || 'app-window', 18)),
         N.el('div', { class: 'grow' }, N.el('div', { class: 'item-title', text: e.label }), N.el('div', { class: 'row wrap', style: 'margin-top:4px;gap:4px' }, ...e.procs.map((p) => N.el('span', { class: 'mono', text: p })))),
         N.toggle(e.enabled !== false, () => nook.invoke('apps:toggle', { list: tab, id: e.id }), tab === 'allow'
-          ? { label: t('apps.entry.toggle', { app: e.label }), disabled: frozen, title: frozen ? t('apps.frozen.short' + fz) : null }
+          ? { label: t('apps.entry.toggle', { app: e.label }), disabled: frozen, title: frozen ? rmTip : null }
           : { label: t('apps.entry.toggle', { app: e.label }), disabled: e.enabled !== false && !canRm, title: e.enabled !== false && !canRm ? rmTip : null }),
         tab === 'allow' ? (frozen ? null : trashBtn(e, true)) : trashBtn(e, canRm)));
     }
@@ -361,7 +360,7 @@ Views.apps = function (c) {
     const procs = N.el('input', { class: 'input', placeholder: t('apps.add.procs'), title: t('apps.add.procs.tip'), 'aria-label': t('apps.add.procs'), 'data-draft': 'apps:procs:' + tab });
     const canAdd = !(frozen && tab === 'allow');
     lists.appendChild(N.el('div', { class: 'add-row' }, lbl, procs,
-      N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', disabled: !canAdd, title: canAdd ? null : t('apps.frozen.short' + fz),
+      N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', disabled: !canAdd, title: canAdd ? null : rmTip,
         onclick: () => { if (lbl.value.trim() && procs.value.trim()) { nook.invoke('apps:add', { list: tab, label: lbl.value, procs: procs.value.split(',').map((s) => s.trim()).filter(Boolean) }); lbl.value = ''; procs.value = ''; } } })));
   }
 
@@ -378,7 +377,7 @@ Views.apps = function (c) {
           : inAllow ? N.el('span', { class: 'badge success', text: t('apps.lib.allowed') })
             : N.el('span', { class: 'row', style: 'gap:4px' },
               N.btn(t('apps.lib.block'), { cls: 'btn-sm', onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'block' }) }),
-              N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', disabled: frozen, title: frozen ? t('apps.frozen.short' + fz) : null, onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'allow' }) }))));
+              N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', disabled: frozen, title: frozen ? rmTip : null, onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'allow' }) }))));
     }
     lists.appendChild(grid);
   }
@@ -413,11 +412,19 @@ Views.apps = function (c) {
 /** Preview of what allowlist mode would close right now (also used from Settings). */
 Views.showAllowPreview = function () {
   nook.invoke('apps:previewAllow').then((groups) => {
+    // The mode may have been switched back to blocklist while the preview was loading.
+    if ((App.guardModeWanted || App.state.data.settings.guardian.mode) !== 'allow') return;
     const body = N.el('div', { class: 'list' });
     if (!groups.length) body.appendChild(N.empty('circle-check', t('apps.preview.none')));
     for (const gr of groups) body.appendChild(N.el('div', { class: 'item' }, N.el('span', { class: 'item-icon' }, N.icon('app-window', 18)), N.el('div', { class: 'grow item-title', text: gr.label }), N.el('span', { class: 'badge', text: t('apps.preview.procs', { n: gr.count }) })));
     App.modal(t('apps.preview.title'), body, [{ label: t('common.done'), cls: 'btn-primary', fn: () => App.closeModal() }]);
+    const m = document.querySelector('#modal-root .modal');
+    if (m) m.classList.add('allow-preview');
   });
+};
+/** Allowlist mode was switched off: an open allowlist preview no longer applies, so close it. */
+Views.closeAllowPreview = function () {
+  if (document.querySelector('#modal-root .modal.allow-preview')) App.closeModal();
 };
 
 /* ============================= WEBSITES ============================= */
@@ -429,20 +436,20 @@ Views.sites = function (c) {
   /* --- status --- */
   const ses = S.session || {};
   const focusing = ses.active && ses.phase === 'focus' && (ses.running || ses.blockActive);
+  // Iron holds website blocking on (the self-lock, or an Iron focus round): show the switch locked.
+  const sitesLocked = (s.enabled && App.ironFocusOn()) || NookIron.isLocked(d.settings.timer.ironLockedUntil, Date.now());
   const armedTxt = !s.enabled ? t('sites.state.offSub') : s.when === 'always' ? t('sites.state.always') : focusing ? t('sites.state.active') : t('sites.state.waiting');
   const st = N.card();
   st.appendChild(N.el('div', { class: 'status-card' },
     N.el('span', { class: 'item-icon' }, N.icon(s.enabled ? 'shield-check' : 'shield-off', 20)),
     N.el('div', { class: 'grow' }, N.el('b', { text: s.enabled ? t('sites.state.on') : t('sites.state.off') }), N.el('span', { class: 'small', text: armedTxt })),
     N.seg([['block', t('sites.mode.block'), 'ban'], ['allow', t('sites.mode.allow'), 'circle-check']], s.mode, (v) => setS({ mode: v }), { label: t('sites.mode'), titles: { block: t('sites.mode.block.tip'), allow: t('sites.mode.allow.tip') } }),
-    N.toggle(s.enabled, (v) => setS({ enabled: v }), { label: t('sites.toggle') })));
+    N.toggle(s.enabled, (v) => setS({ enabled: v }), { label: t('sites.toggle'), disabled: sitesLocked, title: sitesLocked ? t('set.b.ironLocked') : null })));
   c.appendChild(st);
 
   /* --- lists --- */
-  const frozen = App.listsFrozen();   // a focus round or the Iron lock: sites can be added to the blocked list, never removed
-  const fz = App.frozenSuffix();
-  const canRm = App.canRemove();
-  if (frozen) { const fc = N.callout('warning', 'lock', t('sites.frozen' + fz)); fc.style.marginTop = 'var(--s-6)'; c.appendChild(fc); }
+  const frozen = App.listsFrozen();   // Iron only: sites can be added to the blocked list, never removed
+  if (frozen) { const fc = N.callout('warning', 'lock', t('sites.frozen')); fc.style.marginTop = 'var(--s-6)'; c.appendChild(fc); }
   const uc = App.unlockCallout();
   if (uc) { uc.style.marginTop = 'var(--s-6)'; c.appendChild(uc); }
   const grid = N.el('div', { class: 'grid-2', style: 'margin-top:var(--s-6)' });
@@ -479,7 +486,7 @@ Views.sites = function (c) {
     const chips = N.el('div', { class: 'chips' });
     for (const dom of arr) {
       chips.appendChild(N.el('span', { class: 'chip', title: dom }, N.el('span', { text: dom }),
-        frozen ? null : N.el('button', { type: 'button', 'aria-label': t('sites.remove', { site: dom }), disabled: key === 'block' && !canRm, title: key === 'block' && !canRm ? t('lists.removeLocked') : null, onclick: () => setS({ [key]: arr.filter((x) => x !== dom) }) }, N.icon('x', 14))));
+        frozen ? null : N.el('button', { type: 'button', 'aria-label': t('sites.remove', { site: dom }), onclick: () => setS({ [key]: arr.filter((x) => x !== dom) }) }, N.icon('x', 14))));
     }
     if (!arr.length) chips.appendChild(N.el('span', { class: 'small', text: t('sites.empty') }));
     card.appendChild(chips);
@@ -488,7 +495,7 @@ Views.sites = function (c) {
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addIt(); });
     const canAdd = !(frozen && key === 'allow');   // an extra allowed site would loosen the promise
     inp.disabled = !canAdd;
-    card.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-5)' }, inp, N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', disabled: !canAdd, title: canAdd ? null : t('sites.frozen.short' + fz), onclick: addIt })));
+    card.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-5)' }, inp, N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', disabled: !canAdd, title: canAdd ? null : t('sites.frozen.short'), onclick: addIt })));
     const seeds = canAdd ? (key === 'block' ? NookCatalog.SEED_BLOCK_SITES : NookCatalog.SEED_ALLOW_SITES).filter((x) => !arr.includes(x)).slice(0, 6) : [];
     if (seeds.length) {
       card.appendChild(N.el('div', { class: 'overline', style: 'margin:var(--s-4) 0 var(--s-2)', text: t('sites.suggestions') }));

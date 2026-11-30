@@ -57,12 +57,13 @@ function createWatch(ctx) {
     finally { enforcing = false; }
   }
 
-  /* Auto-recovery: while a session exists keep a background watchdog alive that
-     relaunches the app if it is closed or killed mid-session (see watchdog.js).
+  /* Auto-recovery: while an IRON session exists keep a background watchdog alive
+     that relaunches the app if it is closed or killed mid-session (see watchdog.js).
+     A normal session is free to close, so it gets no watchdog.
      Checked every ~10 s; cheap when one is already running. */
   let lastWatchdogCheck = 0;
   function ensureWatchdog(force) {
-    if (process.env.NOOK_SMOKE || !session || !session.isActive()) return;
+    if (process.env.NOOK_SMOKE || !session || !session.isIronSession()) return;
     const now = Date.now();
     if (!force && now - lastWatchdogCheck < 10000) return;
     lastWatchdogCheck = now;

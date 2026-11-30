@@ -33,11 +33,11 @@ suite('iron · website lists are frozen', () => {
     expect(r.mode).toBe('allow');
     expect(r.enabled).toBe(true);
   });
-  test('during a focus round blocking cannot be switched off and the mode cannot be flipped', () => {
+  test('during an Iron focus round blocking cannot be switched off, but the mode stays free', () => {
     const c = Object.assign({ enabled: true, mode: 'block' }, cur);
     const r = Iron.freezeSites(c, { block: [], allow: [], enabled: false, mode: 'allow' }, true);
     expect(r.enabled).toBe(true);
-    expect(r.mode).toBe('block');
+    expect(r.mode).toBe('allow');
   });
   test('missing or odd input does not throw', () => {
     expect(Iron.freezeSites(undefined, undefined).block).toEqual([]);
@@ -53,9 +53,14 @@ suite('sync server · extension edits respect the Iron freeze', () => {
   test('frozen while the multi-day self-lock runs, even with no session', () => {
     expect(mk(false)._listsFrozen({ settings: { timer: { ironLockedUntil: Date.now() + 3600 * 1000 } } })).toBe(true);
   });
-  test('frozen during any focus round, Iron or not', () => {
+  test('a normal focus round leaves the lists free', () => {
     const s = new SyncServer({ store: { data: {} }, session: { isFocusPhase: () => true, isIronFocus: () => false } });
-    expect(s._listsFrozen({ settings: { timer: {} } })).toBe(true);
+    expect(s._listsFrozen({ settings: { timer: {} } })).toBe(false);
+  });
+  test('the self-lock opens during the removal window, an Iron focus never does', () => {
+    const lock = { settings: { timer: { ironLockedUntil: Date.now() + 3600 * 1000 } }, listsUnlockUntil: Date.now() + 60000 };
+    expect(mk(false)._listsFrozen(lock)).toBe(false);
+    expect(mk(true)._listsFrozen(lock)).toBe(true);
   });
   test('not frozen outside Iron', () => {
     expect(mk(false)._listsFrozen({ settings: { timer: {} } })).toBe(false);

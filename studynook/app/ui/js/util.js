@@ -65,7 +65,7 @@ window.N = (function () {
       opts.onSlide(value) runs at click time, before the delayed onPick. */
   function seg(options, current, onPick, opts) {
     opts = opts || {};
-    const s = el('div', { class: 'seg seg-ind' + (opts.full ? ' full' : ''), role: 'group', 'aria-label': opts.label });
+    const s = el('div', { class: 'seg seg-ind' + (opts.full ? ' full' : '') + (opts.disabled ? ' seg-disabled' : ''), role: 'group', 'aria-label': opts.label, title: opts.disabled && opts.title ? opts.title : null });
     const pill = el('span', { class: 'seg-pill', 'aria-hidden': 'true' });
     s.appendChild(pill);
     const place = (b) => {
@@ -78,9 +78,10 @@ window.N = (function () {
     };
     const btns = [];
     for (const [v, lbl, ico] of options) {
-      const b = el('button', { type: 'button', 'aria-pressed': current === v ? 'true' : 'false', title: opts.titles ? opts.titles[v] : null });
+      const b = el('button', { type: 'button', 'aria-pressed': current === v ? 'true' : 'false', title: opts.titles ? opts.titles[v] : null, disabled: !!opts.disabled });
       b.onclick = () => {
-        if (v === current) return;
+        if (v === current || opts.disabled) return;
+        current = v;   // a quick second click (back to the old value) must count before the redraw lands
         btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
         place(b);
         if (opts.onSlide) opts.onSlide(v);

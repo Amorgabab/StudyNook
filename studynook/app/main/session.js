@@ -97,6 +97,10 @@ class SessionEngine {
       as an iron one — RUNNING OR PAUSED. The app guard uses this so that
       pausing the timer in iron mode stops the CLOCK but never the blocking. */
   isIronFocus() { return !!(this.s && this.s.phase === 'focus' && this.s.iron); }
+  /** The whole session (focus OR break, running OR paused) was started as Iron. The session-wide locks
+      key off this: the window cannot be closed, the app cannot be quit and the watchdog relaunches it.
+      A normal session has none of these. */
+  isIronSession() { return !!(this.s && this.s.iron); }
 
   start({ mode = 'pomodoro', freeMin = 0, taskId = null, label = '' } = {}) {
     const t = this.hooks.getSettings();

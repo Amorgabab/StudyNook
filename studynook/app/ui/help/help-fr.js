@@ -20,7 +20,7 @@
         ] },
         { h: 'Où se trouve le minuteur' },
         { p: 'Fermer la fenêtre quitte StudyNook quand rien n’a besoin de continuer. Il se masque dans la barre des tâches (en bas à droite) si une session est en cours, si le garde ou le blocage de sites fonctionne en permanence, ou si vous activez Réglages → Général → Rester dans la barre des tâches. Pendant une session, un petit **mini minuteur** reste au-dessus des autres fenêtres ; cliquez dessus pour rouvrir StudyNook.' },
-        { note: 'Vous ne pouvez pas fermer ni quitter StudyNook tant qu’une session existe, même en pause. Arrêtez d’abord la session.', kind: 'info' }
+        { note: 'Pendant une session normale, vous pouvez fermer ou quitter StudyNook à tout moment : fermer le cache dans la zone de notification et le chrono continue, et **Quitter** dans le menu de l’icône termine la session. Seule une session Iron garde StudyNook ouvert jusqu’à la fin.', kind: 'info' }
       ]
     },
     {
@@ -50,6 +50,8 @@
           'Les listes d’applis ne peuvent que s’allonger : vous pouvez bloquer d’autres applis, mais pas en retirer, en désactiver ni en autoriser.',
           'Les listes de sites ne peuvent aussi que s’allonger : vous pouvez bloquer d’autres sites, mais pas en retirer ni en autoriser.',
           'Arrêter plus tôt demande une attente de 60 secondes et la saisie exacte d’une phrase.',
+          'StudyNook ne peut pas être fermé ni quitté avant la fin de la session. S’il est fermé de force, il se rouvre et la session continue.',
+          'Liste de blocage ou liste autorisée reste votre choix, pour les applis comme pour les sites.',
           'Si l’extension disparaît, StudyNook ferme le navigateur après environ 90 secondes.'
         ] },
         { note: 'Activer Iron verrouille l’interrupteur pendant le nombre de jours défini dans **Durée du verrouillage Iron** (4 par défaut). Choisissez une durée qui vous convient avant de l’activer.', kind: 'warning' },
@@ -68,7 +70,7 @@
           '**Par nom** : saisissez un nom et les noms de processus (trouvez-les dans **En cours**).'
         ] },
         { h: 'Supprimer des applis et sites bloqués' },
-        { p: 'Ajouter est toujours permis. Supprimer ou désactiver une appli bloquée, ou supprimer un site bloqué, est verrouillé. Cela se débloque 30 minutes après une session de concentration complète de 2 heures (tous les tours terminés, sans arrêt anticipé). Cela reste verrouillé pendant un tour de concentration et pendant le verrou Iron.' },
+        { p: 'Ajouter et retirer sont libres en dehors d’Iron : vous pouvez ajouter, retirer, désactiver ou autoriser des applis et des sites à tout moment, même pendant une concentration normale. Pendant le verrou Iron, les listes ne peuvent que s’allonger. Une session de concentration complète de 2 heures (tous les tours terminés, sans arrêt anticipé) les ouvre pendant 30 minutes, mais jamais pendant une concentration Iron.' },
         { h: 'Liste de blocage ou d’autorisation' },
         { table: { head: ['Mode', 'Ce qui est fermé'], rows: [
           ['Liste de blocage', 'Uniquement les applis de votre liste **Bloquées**.'],
