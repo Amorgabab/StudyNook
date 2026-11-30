@@ -33,28 +33,28 @@ suite('sounds · bundled ambience', () => {
   });
 });
 
-suite('sounds · UI one-shots', () => {
+suite('sounds · reward recordings', () => {
   const audio = read('app/ui/js/audio.js');
   const files = [...audio.matchAll(/file: '([a-z-]+)'/g)].map((m) => m[1]);
-  test('every one-shot has a small WAV in app/ui/sfx', () => {
-    expect(files.length >= 9).toBe(true);
+  test('achievement, level-up and stage-up each have a small MP3 in app/ui/sfx', () => {
+    expect(files.sort().join()).toBe('achievement,levelup,stageup');
     let total = 0;
     for (const f of files) {
-      const p = path.join(ROOT, 'app', 'ui', 'sfx', f + '.wav');
-      expect(fs.existsSync(p)).toBe(true);
-      const b = fs.readFileSync(p);
-      expect(b.slice(0, 4).toString() + b.slice(8, 12).toString()).toBe('RIFFWAVE');
+      const b = fs.readFileSync(path.join(ROOT, 'app', 'ui', 'sfx', f + '.mp3'));
+      expect(b.slice(0, 3).toString() === 'ID3' || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)).toBe(true);
       total += b.length;
     }
-    expect(total < 1024 * 1024).toBe(true);
+    expect(total < 512 * 1024).toBe(true);
   });
   test('no file in app/ui/sfx is left unused', () => {
-    for (const f of fs.readdirSync(path.join(ROOT, 'app', 'ui', 'sfx'))) expect(files.includes(f.replace(/\.wav$/, ''))).toBe(true);
+    for (const f of fs.readdirSync(path.join(ROOT, 'app', 'ui', 'sfx'))) expect(files.includes(f.replace(/\.mp3$/, ''))).toBe(true);
   });
-  test('the old synthesized purr, pop and bells are gone', () => {
-    expect(/function (purr|pop|bell|tone)\b/.test(audio)).toBe(false);
+  test('the other one-shots are synthesized, and there is no purr', () => {
+    expect(/function (click|chime|chimeSoft|begin|pop)\(/.test(audio)).toBe(true);
+    expect(/purr/.test(audio)).toBe(false);
   });
-  test('the sound pack is credited', () => {
-    expect(/Modern UI Vol\. 1/.test(fs.readFileSync(path.join(ROOT, '..', 'THIRD-PARTY-NOTICES.md'), 'utf8'))).toBe(true);
+  test('the recordings are credited', () => {
+    const notes = fs.readFileSync(path.join(ROOT, '..', 'THIRD-PARTY-NOTICES.md'), 'utf8');
+    for (const who of ['Universfield', 'GFX Sounds', 'Waterway Music']) expect(notes.includes(who)).toBe(true);
   });
 });

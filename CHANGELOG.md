@@ -9,11 +9,8 @@ the readable version of it.
 
 ## Unreleased
 
-- **New interface sounds.** Clicks, task pops and chimes are now short recordings from the free
-  Modern UI Vol. 1 pack by Romain Raynal, picked for a calm study app and level-matched, in place
-  of the synthesized beeps: a soft bubble click for buttons, a pop when you add a task, smooth
-  blips when you finish one, a gentle tone when a focus starts, a warm chime when it ends, a softer
-  one when a break ends, and short cues for achievements, level-ups and Mochi growing.
+- **New reward sounds.** Unlocking an achievement, reaching a new level and Mochi growing a stage
+  now play short recorded jingles instead of synthesized beeps.
 - **Touching Mochi sends up hearts** instead of playing a purr.
 
 ## 1.5.17
