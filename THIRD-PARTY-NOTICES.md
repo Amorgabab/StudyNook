@@ -92,13 +92,3 @@ https://openfontlicense.org.
 
 ---
 
-## Sound effects
-
-The three reward sounds in `studynook/app/ui/sfx/` are level-matched versions of:
-
-- `levelup.mp3`: "Level Up 06" by Universfield
-- `stageup.mp3`: "Level up transition" by GFX Sounds
-- `achievement.mp3`: "Achievement unlocked" by Waterway Music
-
-They remain the property of their authors and are used under the terms of the site they were
-downloaded from.
