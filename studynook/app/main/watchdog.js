@@ -7,7 +7,7 @@
    a crash. This is that something.
 
    How it works
-   • While a session exists, main.js calls ensure(), which launches a
+   • While an IRON session exists, main.js calls ensure(), which launches a
      tiny background copy of THIS file (the app's own runtime in plain
      Node mode via ELECTRON_RUN_AS_NODE — nothing extra to install).
    • It launches in two hops (--stage1 spawns the real watchdog and
@@ -66,9 +66,11 @@ class Watchdog {
    */
   constructor(o) { this.o = o; this.pid = o.mainPid; this.idle = 0; }
 
+  /** An active IRON session: only Iron relaunches the app. A normal session may be closed freely,
+      so a watchdog left over from an earlier Iron session retires when it sees one. */
   sessionActive() {
     const s = this.o.readSession();
-    return !!(s && s.active && Number(s.savedAt) > 0 && this.o.now() - Number(s.savedAt) <= STALE_MS);
+    return !!(s && s.active && s.iron && Number(s.savedAt) > 0 && this.o.now() - Number(s.savedAt) <= STALE_MS);
   }
 
   /** One poll. Returns: alive | idle-exit | clean-exit | relaunched | relaunch-failed | gave-up */

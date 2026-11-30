@@ -18,7 +18,7 @@
   'status.guard': 'Garde des applis', 'status.guard.armed': 'Active', 'status.guard.paused': 'En pause {n} min', 'status.guard.idle': 'En attente', 'status.guard.off': 'Désactivée',
   'status.ext': 'Extension', 'status.ext.on': 'Connectée', 'status.ext.off': 'Non connectée', 'status.ext.error': 'Erreur de liaison',
 
-  'toast.closeBlocked.t': 'Une session est en cours', 'toast.closeBlocked.d': 'Terminez ou arrêtez la session pour fermer StudyNook. La pause arrête le chrono mais ne débloque pas la fermeture.',
+  'toast.closeBlocked.t': 'Une session Iron est en cours', 'toast.closeBlocked.d': 'Iron garde StudyNook ouvert jusqu’à la fin de la session. La pause arrête le chrono mais ne débloque pas la fermeture.',
   'toast.dataBlocked.t': 'Les données sont verrouillées pendant une session', 'toast.dataBlocked.d': 'La réinitialisation et l’import seront de nouveau disponibles à la fin de la session.',
   'toast.listFrozen.t': 'Listes verrouillées en mode Iron', 'toast.listFrozen.d': 'Vous pouvez bloquer d’autres applis, mais rien ne peut être retiré, désactivé ni autorisé avant la fin de la session.',
   'toast.hidden.t': 'StudyNook est toujours ouvert', 'toast.hidden.d': 'Le chrono et les blocages continuent. Rouvrez-le depuis l’icône de la barre des tâches.',
@@ -57,8 +57,7 @@
 
   'tasks.title': 'Tâches', 'tasks.sub': 'Planifiez ce que vous allez étudier, puis choisissez une tâche en lançant le minuteur.',
   'tasks.new': 'Nouvelle tâche', 'tasks.placeholder': 'Par exemple : notes du chapitre 4 de chimie',
-  'tasks.field.task': 'Tâche', 'tasks.field.subject': 'Matière', 'tasks.field.planned': 'Temps prévu', 'tasks.field.estimate': 'Estimation',
-  'lists.removeLocked': 'La suppression se débloque 30 minutes après une session de 2 heures terminée.', 'lists.unlocked': 'Suppression débloquée · {time} restantes', 'tasks.kind': 'Type de tâche', 'tasks.kind.free': 'Temps libre', 'tasks.kind.pomodoro': 'Pomodoro', 'tasks.confirm.t': 'Marquer comme terminée ?', 'tasks.confirm.d': 'Cela donne +5 XP et supprime la tâche.', 'tasks.confirm.never': 'Ne plus demander', 'tasks.confirm.yes': 'Terminé', 'set.confirmTask': 'Demander avant de terminer une tâche', 'set.confirmTask.desc': 'Afficher une confirmation avant de marquer une tâche comme terminée, car cela la supprime.', 'home.ambience.toggle': 'Lancer l’ambiance', 'main.feed.unlocked': 'Session de 2 heures terminée : vous pouvez supprimer les applications et sites bloqués pendant 30 minutes.',
+  'tasks.field.task': 'Tâche', 'tasks.field.subject': 'Matière', 'tasks.field.planned': 'Temps prévu', 'tasks.field.estimate': 'Estimation', 'lists.unlocked': 'Suppression débloquée · {time} restantes', 'tasks.kind': 'Type de tâche', 'tasks.kind.free': 'Temps libre', 'tasks.kind.pomodoro': 'Pomodoro', 'tasks.confirm.t': 'Marquer comme terminée ?', 'tasks.confirm.d': 'Cela donne +5 XP et supprime la tâche.', 'tasks.confirm.never': 'Ne plus demander', 'tasks.confirm.yes': 'Terminé', 'set.confirmTask': 'Demander avant de terminer une tâche', 'set.confirmTask.desc': 'Afficher une confirmation avant de marquer une tâche comme terminée, car cela la supprime.', 'home.ambience.toggle': 'Lancer l’ambiance', 'main.feed.unlocked': 'Session de 2 heures terminée : le verrou Iron vous laisse supprimer les applications et sites bloqués pendant 30 minutes.',
   'tasks.subject.none': 'Aucune matière', 'tasks.pomodoro.one': '{n} Pomodoro', 'tasks.pomodoro.many': '{n} Pomodoros',
   'tasks.add': 'Ajouter la tâche', 'tasks.addFailed.t': 'La tâche n’a pas pu être ajoutée', 'tasks.addFailed.d': 'Vérifiez le nom et réessayez.',
   'tasks.filter': 'Afficher', 'tasks.filter.open': 'À faire · {n}', 'tasks.filter.done': 'Terminées · {n}',
@@ -89,11 +88,6 @@
   'apps.preview': 'Aperçu', 'apps.preview.title': 'Ce que le mode liste d’autorisation fermerait maintenant', 'apps.preview.none': 'Rien ne serait fermé pour l’instant.', 'apps.preview.procs': '{n} processus',
   'apps.tab.blocked': 'Bloquées', 'apps.tab.allowed': 'Autorisées', 'apps.tab.library': 'Bibliothèque', 'apps.tab.running': 'En cours',
   'apps.frozen': 'Le verrou Iron est actif : vous pouvez bloquer d’autres applis, mais rien ne peut être retiré, désactivé ni autorisé avant la fin du verrou.',
-  // the same lock notices for a normal (non-Iron) focus round
-  'apps.frozen.focus': 'Verrouillé pendant la concentration : vous pouvez bloquer d’autres applis, mais rien ne peut être retiré, désactivé ni autorisé avant la fin de cette période de concentration.',
-  'apps.frozen.short.focus': 'Verrouillé pendant la concentration',
-  'sites.frozen.focus': 'Verrouillé pendant la concentration : vous pouvez bloquer d’autres sites, mais aucun ne peut être retiré ni autorisé avant la fin de cette période de concentration.', 'sites.frozen.short.focus': 'Verrouillé pendant la concentration',
-  'toast.listFrozen.t.focus': 'Listes verrouillées pendant la concentration', 'toast.listFrozen.d.focus': 'Vous pouvez bloquer d’autres applis, mais rien ne peut être retiré, désactivé ni autorisé avant la fin de cette période de concentration.',
   'apps.frozen.short':'Verrouillé pendant la concentration Iron',
   'apps.empty.block.t': 'Aucune appli bloquée', 'apps.empty.allow.t': 'Aucune appli autorisée', 'apps.empty.d': 'Ajoutez des applis depuis les onglets Bibliothèque ou En cours, ou par leur nom ci-dessous.',
   'apps.entry.toggle': 'Activer {app}', 'apps.entry.remove': 'Retirer {app}',
@@ -198,6 +192,7 @@
   'set.t.iron.confirm.t': 'Activer les sessions Iron ?', 'set.t.iron.confirm.d': 'Cet interrupteur restera verrouillé pendant {n} jours, pour que vous ne puissiez pas le désactiver dans un moment de faiblesse.',
   'set.t.iron.confirm.yes': 'Activer', 'set.t.ironDays': 'Durée du verrouillage Iron', 'set.t.ironDays.desc': 'Combien de temps l’interrupteur Iron reste verrouillé après activation.',
   'set.b.ironNote': 'Une concentration Iron est en cours : le blocage reste à son niveau le plus strict jusqu’à la fin.',
+  'set.b.ironNote.lock': 'Iron est activé : le garde des applis reste actif et ferme les applis bloquées immédiatement jusqu’à la fin du verrou Iron. Liste de blocage ou liste autorisée, c’est toujours votre choix.', 'set.b.ironLocked': 'Verrouillé par Iron', 'set.b.action.iron': 'Iron ferme immédiatement les applis bloquées. Votre choix revient à la fin d’Iron.', 'main.n.tray.t': 'StudyNook fonctionne toujours', 'main.n.tray.d': 'Votre session continue dans la zone de notification. Utilisez son icône pour ouvrir StudyNook, terminer la session ou quitter.', 'main.n.ironStop.d': 'C’est une session Iron. Arrêtez-la plus tôt depuis la page Concentration.',
   'set.b.when': 'La garde des applis fonctionne', 'set.b.when.desc': 'Quand les applis qui distraient sont fermées.', 'set.b.during': 'Pendant la concentration', 'set.b.always': 'Toujours',
   'set.b.mode': 'Mode de la garde', 'set.b.mode.desc': 'La liste de blocage ferme les applis listées. La liste d’autorisation ferme tout ce qui n’est pas autorisé.',
   'set.b.blocklist': 'Liste de blocage', 'set.b.allowlist': 'Liste d’autorisation',
@@ -257,7 +252,7 @@
 
   'tray.open': 'Ouvrir StudyNook', 'tray.start': 'Commencer ou reprendre', 'tray.pause': 'Pause', 'tray.stop': 'Arrêter la session',
   'tray.breathe': 'Mettre la garde en pause 5 minutes', 'tray.quit': 'Quitter StudyNook',
-  'main.n.running.t': 'Une session est en cours', 'main.n.running.d': 'Terminez ou arrêtez votre session avant de quitter StudyNook.',
+  'main.n.running.t': 'Une session est en cours', 'main.n.running.d': 'Une session Iron est en cours. Terminez-la, ou arrêtez-la plus tôt depuis la page Concentration, avant de quitter StudyNook.',
   'main.n.focusDone.t': 'Concentration terminée', 'main.n.focusDone.d': '{min} de travail concentré. C’est l’heure de la pause.',
   'main.n.breakDone.t': 'Pause terminée', 'main.n.breakDone.d': 'Lancez le prochain tour quand vous êtes prêt.',
   'main.n.extGone.t': 'Le blocage des sites s’est arrêté', 'main.n.extGone.d': 'StudyNook a perdu le contact avec l’extension : les sites ne sont plus bloqués. {hint}',

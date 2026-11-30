@@ -173,6 +173,7 @@ const ctx = {
   gateCleared: false,      // iron session: window-close gate passed?
   T, notify, broadcast, pushSnapshot, addFeed, lifeLog, snapshotFor,
   grantXp, sendRewardEvents, grantAchievements, writeBackup, applyLoginItem, buildTrayMenu, hideReminderWindow, quitApp: () => app.quit(),
+  trayHint: () => trayHint(),
   win: () => win
 };
 
@@ -188,7 +189,8 @@ if (!gotLock) { app.quit(); }
 function startWatchdogEarly() {
   try {
     const s = readSessionFile();
-    if (!(s && s.active && Number(s.savedAt) > 0 && Date.now() - Number(s.savedAt) <= Watchdog.STALE_MS)) return;
+    // Only an Iron session is relaunched; a normal session may be closed freely.
+    if (!(s && s.active && s.iron && Number(s.savedAt) > 0 && Date.now() - Number(s.savedAt) <= Watchdog.STALE_MS)) return;
     const started = Watchdog.ensure({
       execPath: process.execPath, scriptPath: path.join(__dirname, 'watchdog.js'), mainPid: process.pid,
       dataDir: DATA_DIR, launch: [process.execPath].concat(app.isPackaged ? [] : [app.getAppPath()])
@@ -234,10 +236,11 @@ app.whenReady().then(() => {
     onSleepSkipped: (sec) => lifeLog('sleep-skipped', { sec }),   // the PC slept: the timer did not count it
     onState: () => {
       pushSnapshot();
-      // A session just started: bring the relaunch helper up at once instead of on the next 2 s tick.
-      const on = !!(session && session.isActive());
+      // An Iron session just started: bring the relaunch helper up at once instead of on the next 2 s tick.
+      const on = !!(session && session.isIronSession());
       if (on && !watchdogAsked) { watchdogAsked = true; if (ctx.ensureWatchdog) ctx.ensureWatchdog(true); }
       if (!on) watchdogAsked = false;
+      if (!(session && session.isActive())) trayHinted = false;
     },
     onPhaseEnd: (info) => handlePhaseEnd(info),
     /* A long session that ran to its end opens a short window to remove blocked apps and sites. */
@@ -373,11 +376,10 @@ function createMainWindow() {
     setTimeout(() => { if (win && !win.isDestroyed()) win.reload(); }, 500);
   });
   // Iron session: Alt+F4 / OS close during focus → open the gate instead.
-  // Any running session: the window is unclosable (nook stays open).
-  // Any existing session (RUNNING OR PAUSED) makes the window unclosable —
-  // pausing only stops the clock, it must never let you bail out of the
-  // nook mid-promise. Iron focus additionally routes through the typed
-  // good-bye gate (iron.js) before an early end is allowed.
+  // An Iron session (RUNNING OR PAUSED, focus or break) makes the window
+  // unclosable — pausing only stops the clock, it must never let you bail
+  // out mid-promise. A NORMAL session is free: closing hides StudyNook to
+  // the tray, where the timer and blocking keep running.
   win.on('close', (e) => {
     if (!store) return;
     if (session && session.isIronFocus() && !ctx.gateCleared) {
@@ -385,9 +387,15 @@ function createMainWindow() {
       broadcast('iron-gate', {});
       return;
     }
-    if (session && session.isActive()) {
+    if (session && session.isIronSession()) {
       e.preventDefault();
       broadcast('close-blocked', {});
+      return;
+    }
+    if (session && session.isActive()) {
+      e.preventDefault();
+      win.hide();
+      trayHint();
     }
   });
   if (global.__slog) {
@@ -467,6 +475,13 @@ function createTray() {
   tray.on('click', () => { win && (win.show(), win.focus()); });
   buildTrayMenu();
 }
+/** Closing the window during a normal session hides it to the tray: say so once per session. */
+let trayHinted = false;
+function trayHint() {
+  if (trayHinted) return;
+  trayHinted = true;
+  notify(T('main.n.tray.t'), T('main.n.tray.d'));
+}
 /** (Re)built on start and whenever the language changes. */
 function buildTrayMenu() {
   if (!tray) return;
@@ -474,14 +489,19 @@ function buildTrayMenu() {
     { label: T('tray.open'), click: () => { win && (win.show(), win.focus()); } },
     { label: T('tray.start'), click: () => { session.isActive() ? session.resume() : session.start({ mode: 'pomodoro' }); } },
     { label: T('tray.pause'), click: () => session.pause() },
-    { label: T('tray.stop'), click: () => session.stop({ abandon: false }) },
+    { label: T('tray.stop'), click: () => {
+      // Ending an Iron session early goes through the typed gate on the Focus page, never one tray click.
+      if (session.isIronSession()) { if (win) { win.show(); win.focus(); } notify(T('main.n.running.t'), T('main.n.ironStop.d')); return; }
+      session.stop({ abandon: false });
+    } },
     { type: 'separator' },
     { label: T('tray.breathe'), click: () => { guardian.pauseFor(5); pushSnapshot(); } },
     { type: 'separator' },
     { label: T('tray.quit'), click: () => {
-      // isActive() — a PAUSED session is still a session. Quitting (or the
-      // window-close gate it relies on) must wait until the focus truly ends.
-      if (session && session.isActive()) { notify(T('main.n.running.t'), T('main.n.running.d')); return; }
+      // An Iron session (even a PAUSED one) must end through the gate before
+      // StudyNook can quit. A normal session simply ends here, then the app quits.
+      if (session && session.isIronSession()) { notify(T('main.n.running.t'), T('main.n.running.d')); return; }
+      if (session && session.isActive()) session.stop({ abandon: false });
       app.quit();
     } }
   ]));

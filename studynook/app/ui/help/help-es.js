@@ -20,7 +20,7 @@
         ] },
         { h: 'Dónde está el temporizador' },
         { p: 'Al cerrar la ventana, StudyNook se cierra cuando nada necesita seguir activo. Se oculta en la bandeja (abajo a la derecha de la barra de tareas) si hay una sesión en curso, si el guardián o el bloqueo de sitios funcionan todo el tiempo, o si activas Ajustes → General → Seguir en la bandeja. Durante una sesión, un pequeño **minitemporizador** queda por encima de las demás ventanas; haz clic en él para volver a StudyNook.' },
-        { note: 'No puedes cerrar ni salir de StudyNook mientras exista una sesión, aunque esté en pausa. Termina primero la sesión.', kind: 'info' }
+        { note: 'Durante una sesión normal puedes cerrar o salir de StudyNook cuando quieras: cerrar lo oculta en la bandeja y el temporizador sigue, y **Salir** en el menú de la bandeja termina la sesión. Solo una sesión Iron mantiene StudyNook abierto hasta que termina.', kind: 'info' }
       ]
     },
     {
@@ -50,6 +50,8 @@
           'Las listas de apps solo pueden crecer: puedes bloquear más apps, pero no quitar, desactivar ni permitir ninguna.',
           'Las listas de sitios también solo pueden crecer: puedes bloquear más sitios, pero no quitar ni permitir ninguno.',
           'Terminar antes requiere esperar 60 segundos y escribir una frase exactamente.',
+          'StudyNook no se puede cerrar ni salir de él hasta que termine la sesión. Si se cierra a la fuerza, se vuelve a abrir y la sesión continúa.',
+          'Lista de bloqueo o lista permitida sigue siendo tu elección, para apps y para sitios.',
           'Si la extensión desaparece, StudyNook cierra el navegador tras unos 90 segundos.'
         ] },
         { note: 'Al activar Iron, el interruptor queda bloqueado durante los días indicados en **Duración del bloqueo Iron** (4 por defecto). Elige una duración con la que te sientas cómodo antes de activarlo.', kind: 'warning' },
@@ -68,7 +70,7 @@
           '**Por nombre**: escribe un nombre y los nombres de proceso (búscalos en **En ejecución**).'
         ] },
         { h: 'Quitar apps y sitios bloqueados' },
-        { p: 'Añadir siempre está permitido. Quitar o desactivar una app bloqueada, o quitar un sitio bloqueado, está bloqueado. Se desbloquea durante 30 minutos tras terminar una sesión de concentración completa de 2 horas (todas las rondas, sin terminar antes). Sigue bloqueado durante una ronda de concentración y mientras dura el bloqueo Iron.' },
+        { p: 'Añadir y quitar es libre fuera de Iron: puedes añadir, quitar, desactivar o permitir apps y sitios en cualquier momento, incluso durante una concentración normal. Mientras dura el bloqueo Iron, las listas solo pueden crecer. Una sesión de concentración completa de 2 horas (todas las rondas, sin terminar antes) las abre durante 30 minutos, pero nunca durante una concentración Iron.' },
         { h: 'Lista de bloqueo o de permitidas' },
         { table: { head: ['Modo', 'Qué se cierra'], rows: [
           ['Lista de bloqueo', 'Solo las apps de tu lista **Bloqueadas**.'],

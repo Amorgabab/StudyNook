@@ -18,7 +18,7 @@
   'status.guard': 'حارس التطبيقات', 'status.guard.armed': 'نشط', 'status.guard.paused': 'متوقف {n} د', 'status.guard.idle': 'في الانتظار', 'status.guard.off': 'متوقف',
   'status.ext': 'الإضافة', 'status.ext.on': 'متصلة', 'status.ext.off': 'غير متصلة', 'status.ext.error': 'خطأ في الاتصال',
 
-  'toast.closeBlocked.t': 'هناك جلسة قيد التشغيل', 'toast.closeBlocked.d': 'أنهِ الجلسة أو أوقفها لإغلاق StudyNook. الإيقاف المؤقت يوقف العدّاد لكنه لا يسمح بالإغلاق.',
+  'toast.closeBlocked.t': 'هناك جلسة Iron قيد التشغيل', 'toast.closeBlocked.d': 'يبقي وضع Iron برنامج StudyNook مفتوحًا حتى تنتهي الجلسة. الإيقاف المؤقت يوقف العدّاد لكنه لا يسمح بالإغلاق.',
   'toast.dataBlocked.t': 'البيانات مقفلة أثناء الجلسة', 'toast.dataBlocked.d': 'يمكنك إعادة الضبط والاستيراد مرة أخرى عند انتهاء الجلسة.',
   'toast.listFrozen.t': 'القوائم مقفلة أثناء تركيز Iron', 'toast.listFrozen.d': 'يمكنك حظر المزيد من التطبيقات، لكن لا يمكن إزالة شيء أو تعطيله أو السماح به حتى تنتهي الجلسة.',
   'toast.hidden.t': 'ما زال StudyNook يعمل', 'toast.hidden.d': 'يستمر العدّاد والحظر في العمل. افتحه مجددًا من أيقونة شريط المهام.',
@@ -57,8 +57,7 @@
 
   'tasks.title': 'المهام', 'tasks.sub': 'خطّط لما ستدرسه، ثم اختر مهمة عند بدء المؤقّت.',
   'tasks.new': 'مهمة جديدة', 'tasks.placeholder': 'مثال: ملاحظات الفصل الرابع في الكيمياء',
-  'tasks.field.task': 'المهمة', 'tasks.field.subject': 'المادة', 'tasks.field.planned': 'الوقت المخطط', 'tasks.field.estimate': 'التقدير',
-  'lists.removeLocked': 'تُفتح إمكانية الإزالة لمدة 30 دقيقة بعد إنهاء جلسة مدتها ساعتان.', 'lists.unlocked': 'الإزالة متاحة · متبقٍ {time}', 'tasks.kind': 'نوع المهمة', 'tasks.kind.free': 'وقت حر', 'tasks.kind.pomodoro': 'بومودورو', 'tasks.confirm.t': 'وضع علامة مكتملة؟', 'tasks.confirm.d': 'سيمنحك هذا +5 نقاط وتُحذف المهمة.', 'tasks.confirm.never': 'لا تسألني مرة أخرى', 'tasks.confirm.yes': 'تم', 'set.confirmTask': 'اسألني قبل إكمال مهمة', 'set.confirmTask.desc': 'اعرض تأكيدًا قبل وضع علامة مكتملة على المهمة، لأن ذلك يحذفها.', 'home.ambience.toggle': 'تشغيل الأجواء', 'main.feed.unlocked': 'انتهت جلسة الساعتين: يمكنك إزالة التطبيقات والمواقع المحظورة خلال الـ 30 دقيقة القادمة.',
+  'tasks.field.task': 'المهمة', 'tasks.field.subject': 'المادة', 'tasks.field.planned': 'الوقت المخطط', 'tasks.field.estimate': 'التقدير', 'lists.unlocked': 'الإزالة متاحة · متبقٍ {time}', 'tasks.kind': 'نوع المهمة', 'tasks.kind.free': 'وقت حر', 'tasks.kind.pomodoro': 'بومودورو', 'tasks.confirm.t': 'وضع علامة مكتملة؟', 'tasks.confirm.d': 'سيمنحك هذا +5 نقاط وتُحذف المهمة.', 'tasks.confirm.never': 'لا تسألني مرة أخرى', 'tasks.confirm.yes': 'تم', 'set.confirmTask': 'اسألني قبل إكمال مهمة', 'set.confirmTask.desc': 'اعرض تأكيدًا قبل وضع علامة مكتملة على المهمة، لأن ذلك يحذفها.', 'home.ambience.toggle': 'تشغيل الأجواء', 'main.feed.unlocked': 'انتهت جلسة الساعتين: يسمح لك قفل Iron بإزالة التطبيقات والمواقع المحظورة خلال الـ 30 دقيقة القادمة.',
   'tasks.subject.none': 'بدون مادة', 'tasks.pomodoro.one': '{n} بومودورو', 'tasks.pomodoro.many': '{n} بومودورو',
   'tasks.add': 'إضافة المهمة', 'tasks.addFailed.t': 'تعذرت إضافة المهمة', 'tasks.addFailed.d': 'تحقق من الاسم وحاول مرة أخرى.',
   'tasks.filter': 'عرض', 'tasks.filter.open': 'مفتوحة · {n}', 'tasks.filter.done': 'مكتملة · {n}',
@@ -89,11 +88,6 @@
   'apps.preview': 'معاينة', 'apps.preview.title': 'ما الذي سيغلقه وضع قائمة السماح الآن', 'apps.preview.none': 'لن يُغلق أي شيء الآن.', 'apps.preview.procs': '{n} عمليات',
   'apps.tab.blocked': 'المحظورة', 'apps.tab.allowed': 'المسموح بها', 'apps.tab.library': 'المكتبة', 'apps.tab.running': 'قيد التشغيل',
   'apps.frozen': 'قفل Iron مفعّل: يمكنك حظر المزيد من التطبيقات، لكن لا يمكن إزالة شيء أو تعطيله أو السماح به حتى ينتهي القفل.',
-  // the same lock notices for a normal (non-Iron) focus round
-  'apps.frozen.focus': 'مقفل أثناء التركيز: يمكنك حظر المزيد من التطبيقات، لكن لا يمكن إزالة شيء أو تعطيله أو السماح به حتى تنتهي جولة التركيز هذه.',
-  'apps.frozen.short.focus': 'مقفل أثناء التركيز',
-  'sites.frozen.focus': 'مقفل أثناء التركيز: يمكنك حظر مواقع إضافية، لكن لا يمكن إزالة أي موقع أو السماح به حتى تنتهي جولة التركيز هذه.', 'sites.frozen.short.focus': 'مقفل أثناء التركيز',
-  'toast.listFrozen.t.focus': 'القوائم مقفلة أثناء التركيز', 'toast.listFrozen.d.focus': 'يمكنك حظر المزيد من التطبيقات، لكن لا يمكن إزالة شيء أو تعطيله أو السماح به حتى تنتهي جولة التركيز هذه.',
   'apps.frozen.short':'مقفل أثناء تركيز Iron',
   'apps.empty.block.t': 'لا توجد تطبيقات محظورة', 'apps.empty.allow.t': 'لا توجد تطبيقات مسموح بها', 'apps.empty.d': 'أضف تطبيقات من تبويب المكتبة أو قيد التشغيل، أو بالاسم أدناه.',
   'apps.entry.toggle': 'تفعيل {app}', 'apps.entry.remove': 'إزالة {app}',
@@ -198,6 +192,7 @@
   'set.t.iron.confirm.t': 'تفعيل جلسات Iron؟', 'set.t.iron.confirm.d': 'سيبقى هذا المفتاح مقفلًا لمدة {n} أيام، حتى لا تتمكن من إيقافه في لحظة ضعف.',
   'set.t.iron.confirm.yes': 'تفعيل', 'set.t.ironDays': 'مدة قفل Iron', 'set.t.ironDays.desc': 'المدة التي يبقى فيها مفتاح Iron مقفلًا بعد تفعيله.',
   'set.b.ironNote': 'هناك تركيز Iron جارٍ، لذا يبقى الحظر في أشد مستوياته حتى ينتهي.',
+  'set.b.ironNote.lock': 'وضع Iron مفعّل، لذا يبقى حارس التطبيقات قيد التشغيل ويغلق التطبيقات المحظورة فورًا حتى ينتهي قفل Iron. يبقى الاختيار بين قائمة الحظر وقائمة السماح لك.', 'set.b.ironLocked': 'مقفل بواسطة Iron', 'set.b.action.iron': 'يغلق وضع Iron التطبيقات المحظورة فورًا. يعود اختيارك عندما ينتهي Iron.', 'main.n.tray.t': 'لا يزال StudyNook يعمل', 'main.n.tray.d': 'تستمر جلستك في علبة النظام. استخدم أيقونة العلبة لفتح StudyNook أو إنهاء الجلسة أو الخروج.', 'main.n.ironStop.d': 'هذه جلسة Iron. أنهِها مبكرًا من صفحة التركيز.',
   'set.b.when': 'يعمل حارس التطبيقات', 'set.b.when.desc': 'متى تُغلق التطبيقات المشتّتة.', 'set.b.during': 'أثناء التركيز', 'set.b.always': 'دائمًا',
   'set.b.mode': 'وضع الحارس', 'set.b.mode.desc': 'قائمة الحظر تغلق التطبيقات المدرجة. قائمة السماح تغلق كل ما ليس مسموحًا به.',
   'set.b.blocklist': 'قائمة الحظر', 'set.b.allowlist': 'قائمة السماح',
@@ -257,7 +252,7 @@
 
   'tray.open': 'فتح StudyNook', 'tray.start': 'بدء التركيز أو استئنافه', 'tray.pause': 'إيقاف مؤقت', 'tray.stop': 'إنهاء الجلسة',
   'tray.breathe': 'إيقاف حارس التطبيقات 5 دقائق', 'tray.quit': 'الخروج من StudyNook',
-  'main.n.running.t': 'هناك جلسة قيد التشغيل', 'main.n.running.d': 'أنهِ جلسة التركيز أو أوقفها قبل الخروج من StudyNook.',
+  'main.n.running.t': 'هناك جلسة قيد التشغيل', 'main.n.running.d': 'هناك جلسة Iron قيد التشغيل. أكملها، أو أنهِها مبكرًا من صفحة التركيز، قبل الخروج من StudyNook.',
   'main.n.focusDone.t': 'اكتمل التركيز', 'main.n.focusDone.d': '{min} من العمل المركّز. حان وقت الاستراحة.',
   'main.n.breakDone.t': 'انتهت الاستراحة', 'main.n.breakDone.d': 'ابدأ الجولة التالية عندما تكون مستعدًا.',
   'main.n.extGone.t': 'توقف حظر المواقع', 'main.n.extGone.d': 'فقد StudyNook الاتصال بإضافة المتصفح، لذا لم تعد المواقع محظورة. {hint}',

@@ -1,5 +1,6 @@
 'use strict';
-/* Removing blocked apps/sites only right after a 2h+ finished session, and tasks that reward XP once. */
+/* The Iron self-lock opens for removals right after a 2h+ finished session (outside Iron the lists are free),
+   and tasks that reward XP once. */
 const fs = require('fs');
 const path = require('path');
 const Iron = require('../app/shared/iron.js');
@@ -28,11 +29,12 @@ suite('removal window · rule', () => {
     expect(Iron.canRemove(now + 60000, now, true)).toBe(false);
     expect(Iron.canRemove(now - 1, now, false)).toBe(false);
   });
-  test('keepBlocked keeps every blocked site and lets new ones in', () => {
-    const out = Iron.keepBlocked({ block: ['a.com', 'b.com'] }, { block: ['b.com', 'c.com'], allow: ['x.com'], mode: 'allow' });
-    expect(out.block.slice().sort()).toEqual(['a.com', 'b.com', 'c.com']);
-    expect(out.allow).toEqual(['x.com']);
-    expect(out.mode).toBe('allow');
+  test('lists are frozen only by Iron: an Iron focus, or the self-lock outside the window', () => {
+    const now = Date.now();
+    expect(Iron.listsFrozenState(false, false, 0, now)).toBe(false);          // normal mode: always free
+    expect(Iron.listsFrozenState(false, true, 0, now)).toBe(true);            // self-lock
+    expect(Iron.listsFrozenState(false, true, now + 60000, now)).toBe(false); // self-lock, window open
+    expect(Iron.listsFrozenState(true, true, now + 60000, now)).toBe(true);   // an Iron focus never opens
   });
   test('a hand-edited far-future unlock is cut to one window; old values clear', () => {
     const d = defaultData();
@@ -78,13 +80,10 @@ suite('removal window · every writer checks it', () => {
   const ipc = fs.readFileSync(path.join(__dirname, '../app/main/ipc.js'), 'utf8');
   const bridge = fs.readFileSync(path.join(__dirname, '../app/main/sync-server.js'), 'utf8');
   const main = fs.readFileSync(path.join(__dirname, '../app/main/main.js'), 'utf8');
-  test('apps:remove and apps:toggle (turning off) are refused outside the window', () => {
-    expect(/H\('apps:remove'[\s\S]{0,300}blockRemovalLocked\(\)/.test(ipc)).toBe(true);
-    expect(/H\('apps:toggle'[\s\S]{0,400}enabled !== false && blockRemovalLocked\(\)/.test(ipc)).toBe(true);
-  });
-  test('sites:set and POST /sites keep blocked sites outside the window', () => {
-    expect(/Iron\.canRemove\(d\.listsUnlockUntil[\s\S]{0,80}Iron\.keepBlocked\(before, d\.sites\)/.test(ipc)).toBe(true);
-    expect(/Iron\.canRemove\(d\.listsUnlockUntil[\s\S]{0,80}Iron\.keepBlocked\(before, d\.sites\)/.test(bridge)).toBe(true);
+  test('the app window and the bridge pass the removal window into the freeze rule', () => {
+    expect(/listsFrozenState\(session\.isIronFocus\(\), [^\n]*store\.data\.listsUnlockUntil/.test(ipc)).toBe(true);
+    expect(/listsFrozenState\(this\._ironFocus\(\), [^\n]*d\.listsUnlockUntil/.test(bridge)).toBe(true);
+    expect(/H\('apps:remove'[\s\S]{0,120}listsFrozenNow\(\)/.test(ipc)).toBe(true);
   });
   test('main opens the window only for UNLOCK_SESSION_MIN+ sessions', () => {
     expect(/onSessionComplete[\s\S]{0,120}focusMin < Iron\.UNLOCK_SESSION_MIN\) return/.test(main)).toBe(true);
