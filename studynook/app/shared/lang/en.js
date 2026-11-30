@@ -253,7 +253,7 @@
   'tour.2.t': 'Start a focus session', 'tour.2.d': 'Press Start focus. Pomodoro runs rounds with breaks; Free focus is one block of any length. The timer keeps running when the window is hidden.',
   'tour.3.t': 'Block apps', 'tour.3.d': 'On the Apps page, list the programs that distract you. During focus StudyNook warns you, then closes them. System processes are never touched.',
   'tour.4.t': 'Block websites', 'tour.4.d': 'On the Websites page, set your lists and pair the browser extension with this 6-letter code. Website blocking needs the extension.',
-  'tour.5.t': 'Your companion', 'tour.5.d': 'Your companion grows as your total focus time adds up. Click it to hear it purr. You can rename it in Settings.',
+  'tour.5.t': 'Your companion', 'tour.5.d': 'Your companion grows as your total focus time adds up. Click it to send up a few hearts. You can rename it in Settings.',
   'tour.6.t': 'Your streak', 'tour.6.d': 'The flame counts your days of focus in a row.',
   'tour.7.t': 'Track progress', 'tour.7.d': 'The Progress page shows your history, your level and your achievements. Help explains everything in detail.',
   'tour.8.t': 'Tasks and notes', 'tour.8.d': 'Keep your tasks and plain-text notes here. Notes save as you type, and you can attach PDFs.',

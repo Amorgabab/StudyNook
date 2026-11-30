@@ -241,7 +241,7 @@
   'tour.2.t': 'Empieza una sesión', 'tour.2.d': 'Pulsa Empezar. Pomodoro alterna rondas y descansos; la concentración libre es un solo bloque de la duración que quieras. El temporizador sigue aunque ocultes la ventana.',
   'tour.3.t': 'Bloquear apps', 'tour.3.d': 'En la página Aplicaciones, añade los programas que te distraen. Durante la concentración, StudyNook te avisa y luego los cierra. Los procesos del sistema nunca se tocan.',
   'tour.4.t': 'Bloquear sitios', 'tour.4.d': 'En la página Sitios web, configura tus listas y vincula la extensión con este código de 6 letras. El bloqueo de sitios necesita la extensión.',
-  'tour.5.t': 'Tu compañero', 'tour.5.d': 'Tu compañero crece a medida que suma tu tiempo de concentración. Haz clic en él para oírlo ronronear. Puedes cambiarle el nombre en Ajustes.',
+  'tour.5.t': 'Tu compañero', 'tour.5.d': 'Tu compañero crece a medida que suma tu tiempo de concentración. Haz clic en él para que suelte unos corazones. Puedes cambiarle el nombre en Ajustes.',
   'tour.6.t': 'Tu racha', 'tour.6.d': 'La llama cuenta tus días de concentración seguidos.',
   'tour.7.t': 'Sigue tu progreso', 'tour.7.d': 'La página Progreso muestra tu historial, tu nivel y tus logros. La Ayuda lo explica todo con detalle.',
   'tour.8.t': 'Tareas y notas', 'tour.8.d': 'Guarda aquí tus tareas y tus notas de texto. Las notas se guardan mientras escribes y puedes adjuntar PDF.',

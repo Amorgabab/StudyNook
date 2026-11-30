@@ -89,7 +89,7 @@ window.App = (function () {
     document.getElementById('btn-close').addEventListener('click', () => {
       nook.invoke('win:close').then((ok) => { if (ok) App.toast(t('toast.hidden.t'), t('toast.hidden.d')); });
     });
-    document.addEventListener('click', (e) => { if (e.target.closest('button')) Audio2.click(); }, true);
+    document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.classList.contains('mochi-box')) Audio2.click(); }, true);
   }
   App.go = function (view, opts) {
     App.view = view;

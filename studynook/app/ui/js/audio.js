@@ -192,23 +192,8 @@ window.Audio2 = (function () {
     tone(587.33, t, 0.1, 'triangle', 0.1, 0.004);
     tone(880, t + 0.07, 0.14, 'triangle', 0.08, 0.004);
   }
-  function purr() {
-    if (!enabled.ui) return;
-    const c = ac(); const t = c.currentTime;
-    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t);
-    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
-    const l = c.createOscillator(); l.frequency.value = 24;
-    const lg = c.createGain(); lg.gain.value = 0.03;
-    l.connect(lg); lg.connect(g.gain);
-    g.gain.setTargetAtTime(0.045, t, 0.05);
-    g.gain.setTargetAtTime(0.0001, t + 0.5, 0.15);
-    const lp = filter('lowpass', 300);
-    o.connect(lp); lp.connect(g); g.connect(master);
-    o.start(t); o.stop(t + 0.9); l.start(t); l.stop(t + 0.9);
-  }
-
   const enabled = { ui: true, chimes: true };
   function setEnabled(u) { enabled.ui = !!u.ui; enabled.chimes = !!u.chimes; }
 
-  return { startAmbience, stopAmbience, setVolume, click, chime, chimeSoft, begin, pop, purr, setEnabled, resume: ac };
+  return { startAmbience, stopAmbience, setVolume, click, chime, chimeSoft, begin, pop, setEnabled, resume: ac };
 })();
