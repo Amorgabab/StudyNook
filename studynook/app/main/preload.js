@@ -17,7 +17,7 @@ const INVOKE = new Set([
   'notes:attach', 'notes:attachPaths', 'notes:openAttachment', 'notes:removeAttachment',
   'data:backupNow', 'data:openBackups', 'data:openSounds', 'sound:get',
   'apps:add', 'apps:remove', 'apps:toggle', 'apps:addCatalog', 'apps:scan',
-  'apps:previewAllow', 'apps:killNow',
+  'apps:previewAllow', 'apps:killNow', 'lists:loosenStart',
   'sites:set', 'guardian:pause', 'ext:detect',
   'data:export', 'data:import', 'data:reset', 'data:openFolder',
   'ambient:minute', 'onboarding:done', 'iron:passed',

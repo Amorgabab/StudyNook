@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const Iron = require('../shared/iron.js');
 const Prefs = require('../shared/uiprefs.js');
 const progress = require('../shared/progress.js');
@@ -27,7 +28,7 @@ const SOUND_IDS = new Set(['rain', 'waves', 'fire', 'cafe']);
 
 /* settings:set sections that carry a raw value instead of an object */
 const RELEASES_URL = 'https://github.com/Amorgabab/StudyNook/releases/latest';
-const RAW_SECTIONS = ['theme', 'miniWindow', 'bridgeAllowOrigins', 'language', 'startWithWindows', 'dailyGoalMin', 'confirmTaskDone'];
+const RAW_SECTIONS = ['theme', 'miniWindow', 'bridgeAllowOrigins', 'language', 'startWithWindows', 'dailyGoalMin', 'confirmTaskDone', 'confirmIronLoosen'];
 
 function registerIpc(ctx) {
   const { ipcMain, shell, store, session, guardian, T, broadcast, pushSnapshot, addFeed, grantXp, sendRewardEvents, grantAchievements, writeBackup, applyLoginItem, buildTrayMenu, DATA_DIR, SOUNDS_DIR, BUNDLED_SOUNDS_DIR, EXT_DIR } = ctx;
@@ -119,7 +120,7 @@ function registerIpc(ctx) {
           } else if (k === 'theme') v = Prefs.THEMES.includes(v) ? v : 'system';
           else if (k === 'language') v = Prefs.normLang(v);
           else if (k === 'dailyGoalMin') v = num(v, 120, 0, 720);
-          else if (k === 'miniWindow' || k === 'bridgeAllowOrigins' || k === 'startWithWindows' || k === 'closeToTray' || k === 'confirmTaskDone') v = !!v;
+          else if (k === 'miniWindow' || k === 'bridgeAllowOrigins' || k === 'startWithWindows' || k === 'closeToTray' || k === 'confirmTaskDone' || k === 'confirmIronLoosen') v = !!v;
           clean[k] = v;
         }
         if (RAW_SECTIONS.includes(p.section)) {
@@ -258,16 +259,30 @@ function registerIpc(ctx) {
   });
 
   /* ---- apps (blocklists / allowlists) ---- */
-  /* Iron list-freeze gate: while an iron focus EXISTS (running OR paused) or
-     the multi-day self-lock runs (outside its removal window), the lists are
-     part of the promise — you may ADD distractions to the block side, but
-     nothing can be removed, disabled, or exempted mid-promise. A normal
-     session never freezes them. Both the UI buttons and these IPC handlers
-     check the same authority (shared/iron.js listsFrozenState), so what's
-     greyed out is exactly what the backend refuses anyway. */
+  /* Iron list guard: while an Iron focus EXISTS (running OR paused) or the multi-day self-lock runs
+     (outside its removal window), tightening a list is free and instant (block more, allow less), but
+     LOOSENING it (removing or turning off a blocked app or site, adding or turning on an allowed one)
+     needs a grant: the UI asks "Are you sure?", calls lists:loosenStart, waits Iron.LOOSEN_SEC seconds
+     and sends the grant with the write. A write without a ready grant is refused. A normal session
+     never guards the lists. Both the UI and these handlers check the same authority (shared/iron.js
+     listsFrozenState), so the UI asks for the wait exactly when the backend needs it. */
   const listsFrozenNow = () => Iron.listsFrozenState(session.isIronFocus(), Iron.isLocked(store.data.settings.timer.ironLockedUntil, Date.now()), store.data.listsUnlockUntil, Date.now());
+  let loosen = null;   // { token, at }: the one pending wait; a new start replaces it
+  H('lists:loosenStart', () => {
+    loosen = { token: crypto.randomBytes(12).toString('hex'), at: Date.now() };
+    return { token: loosen.token, sec: Iron.LOOSEN_SEC };
+  });
+  /** May this loosening write go through? Always outside Iron; inside, only with a ready grant, which
+      is used up. */
+  const mayLoosen = (p) => {
+    if (!listsFrozenNow()) return true;
+    if (!loosen || !p || typeof p.grant !== 'string' || p.grant !== loosen.token || !Iron.grantReady(loosen.at, Date.now())) return false;
+    loosen = null;
+    return true;
+  };
+  const refused = () => { broadcast('list-frozen', {}); pushSnapshot(); return null; };
   H('apps:add', (p) => {
-    if (listsFrozenNow() && p.list === 'allow') { pushSnapshot(); return null; }   // new exemption refused mid-promise
+    if (p.list === 'allow' && !mayLoosen(p)) return refused();   // a new allowed app loosens the guard
     const list = p.list === 'allow' ? 'allow' : 'block';
     const entry = { id: 'a' + Date.now() + Math.floor(Math.random() * 999), label: String(p.label || '').slice(0, 60), emoji: p.emoji || '📦', procs: (p.procs || []).map((x) => catalog.normalizeProcName(x)).filter(Boolean), enabled: true };
     if (!entry.label || !entry.procs.length) return null;
@@ -278,7 +293,7 @@ function registerIpc(ctx) {
   H('apps:addCatalog', (p) => {
     const c = catalog.DISTRACTION_CATALOG.find((c) => c.id === p.id);
     if (!c) return null;
-    if (listsFrozenNow() && p.list === 'allow') return null;   // new exemption refused mid-promise
+    if (p.list === 'allow' && !mayLoosen(p)) return refused();
     const plat = process.platform === 'darwin' ? 'mac' : process.platform === 'linux' ? 'linux' : 'win';
     const procs = (c.procs[plat] && c.procs[plat].length ? c.procs[plat] : c.procs.win).slice();
     const list = p.list === 'allow' ? 'allow' : 'block';
@@ -291,18 +306,19 @@ function registerIpc(ctx) {
     return entry;
   });
   H('apps:remove', (p) => {
-    if (listsFrozenNow()) { broadcast('list-frozen', {}); return false; }   // removals are part of the promise
+    // Removing a blocked app loosens the guard; removing an allowed one only tightens it.
+    if (p.list !== 'allow' && !mayLoosen(p)) { refused(); return false; }
     store.mutate((d) => { const l = p.list === 'allow' ? 'allow' : 'block'; d.apps[l] = d.apps[l].filter((e) => e.id !== p.id); });
     pushSnapshot();
     return true;
   });
   H('apps:toggle', (p) => {
-    if (listsFrozenNow()) {
-      // Turning a blocked app back ON only adds blocking, so it is fine even mid-promise.
-      const e = p.list !== 'allow' && store.data.apps.block.find((x) => x.id === p.id);
-      if (!(e && e.enabled === false)) { broadcast('list-frozen', {}); return false; }   // disabling is part of the promise
-    }
-    store.mutate((d) => { const l = p.list === 'allow' ? 'allow' : 'block'; const e = d.apps[l].find((e) => e.id === p.id); if (e) e.enabled = !e.enabled; });
+    const l = p.list === 'allow' ? 'allow' : 'block';
+    const e = store.data.apps[l].find((x) => x.id === p.id);
+    // Turning a blocked app off, or an allowed app on, loosens the guard; the other way round is free.
+    const loosens = !!e && (l === 'block' ? e.enabled !== false : e.enabled === false);
+    if (loosens && !mayLoosen(p)) { refused(); return false; }
+    store.mutate((d) => { const x = d.apps[l].find((x) => x.id === p.id); if (x) x.enabled = !x.enabled; });
     pushSnapshot();
     return true;
   });
@@ -326,6 +342,7 @@ function registerIpc(ctx) {
 
   /* ---- sites ---- */
   H('sites:set', (p) => {
+    let refusedSites = false;
     store.mutate((d) => {
       const before = { block: d.sites.block.slice(), allow: d.sites.allow.slice(), enabled: d.sites.enabled, mode: d.sites.mode };
       const patch = (p && p.patch && typeof p.patch === 'object' && !Array.isArray(p.patch)) ? p.patch : {};
@@ -346,11 +363,17 @@ function registerIpc(ctx) {
          store.enforceIron() re-asserts this on every other write too, so no
          path softens it. */
       Object.assign(d.sites, Iron.effectiveSites(d.sites, Iron.isLocked(d.settings.timer.ironLockedUntil, Date.now())));
-      /* Iron list-freeze (same rule as the app lists): while an Iron focus exists or the self-lock runs,
-         blocked sites can be added but never removed, and the allowed list cannot change. A normal
-         session leaves the lists free. */
-      if (listsFrozenNow()) Object.assign(d.sites, Iron.freezeSites(before, d.sites, session.isIronFocus()));
+      /* Iron list guard (same rule as the app lists): while an Iron focus exists or the self-lock runs,
+         blocking more sites and allowing fewer is free; removing a blocked site or allowing a new one
+         needs a ready grant (the 60-second wait). Without one the loosening part is dropped. Blocking
+         itself stays on during an Iron focus either way. A normal session leaves the lists free. */
+      if (listsFrozenNow()) {
+        const loosens = before.block.some((x) => !d.sites.block.includes(x)) || d.sites.allow.some((x) => !before.allow.includes(x));
+        if (loosens && mayLoosen(p)) { if (session.isIronFocus() && before.enabled !== false) d.sites.enabled = true; }
+        else { Object.assign(d.sites, Iron.freezeSites(before, d.sites, session.isIronFocus())); if (loosens) refusedSites = true; }
+      }
     });
+    if (refusedSites) broadcast('list-frozen', {});
     pushSnapshot();
     return true;
   });

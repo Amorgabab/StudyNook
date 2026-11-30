@@ -330,14 +330,26 @@ Views.apps = function (c) {
       N.icon(ico, 16), N.el('span', { text: lbl }), count !== undefined ? N.el('span', { class: 'count', text: String(count) }) : null));
   }
   lists.appendChild(tabs);
-  const frozen = App.listsFrozen();   // only Iron freezes the lists; a normal session leaves them free
-  const canRm = !frozen;
-  function trashBtn(e, ok) {
-    const b = N.iconBtn('trash', t('apps.entry.remove', { app: e.label }), () => nook.invoke('apps:remove', { list: App.appsTab || 'block', id: e.id }), 'danger');
-    if (!ok) { b.disabled = true; b.title = rmTip; b.onclick = null; }
-    return b;
+  const frozen = App.listsFrozen();   // Iron only: loosening a list then asks and waits 60 seconds
+  const L = (p, grant) => (grant ? Object.assign({ grant }, p) : p);
+  // Removing a blocked app loosens the guard; removing an allowed one only tightens it.
+  function trashBtn(e, list) {
+    return N.iconBtn('trash', t('apps.entry.remove', { app: e.label }), () => {
+      const rm = (grant) => nook.invoke('apps:remove', L({ list, id: e.id }, grant));
+      if (list === 'allow') rm(); else App.loosen(t('loosen.app.remove', { name: e.label }), rm);
+    }, 'danger');
   }
-  const rmTip = t('apps.frozen.short');
+  /** Turning a blocked app off, or an allowed app on, loosens the guard; the other way round is free. */
+  function toggleEntry(e, list) {
+    const on = e.enabled !== false;
+    const flip = (grant) => nook.invoke('apps:toggle', L({ list, id: e.id }, grant));
+    if ((list === 'block') === on) App.loosen(t(list === 'block' ? 'loosen.app.off' : 'loosen.app.on', { name: e.label }), flip); else flip();
+  }
+  /** Add an app: to the blocked list at once, to the allowed list after the Iron wait. */
+  function addApp(list, label, procs, after) {
+    const add = (grant) => { nook.invoke('apps:add', L({ list, label, procs }, grant)); if (after) after(); };
+    if (list === 'allow') App.loosen(t('loosen.app.allow', { name: label }), add); else add();
+  }
 
   if (tab === 'block' || tab === 'allow') {
     if (frozen) lists.appendChild(N.callout('warning', 'lock', t('apps.frozen')));
@@ -350,18 +362,15 @@ Views.apps = function (c) {
       list.appendChild(N.el('div', { class: 'item' },
         N.el('span', { class: 'item-icon' }, N.icon(APP_ICON[e.catalogId] || 'app-window', 18)),
         N.el('div', { class: 'grow' }, N.el('div', { class: 'item-title', text: e.label }), N.el('div', { class: 'row wrap', style: 'margin-top:4px;gap:4px' }, ...e.procs.map((p) => N.el('span', { class: 'mono', text: p })))),
-        N.toggle(e.enabled !== false, () => nook.invoke('apps:toggle', { list: tab, id: e.id }), tab === 'allow'
-          ? { label: t('apps.entry.toggle', { app: e.label }), disabled: frozen, title: frozen ? rmTip : null }
-          : { label: t('apps.entry.toggle', { app: e.label }), disabled: e.enabled !== false && !canRm, title: e.enabled !== false && !canRm ? rmTip : null }),
-        tab === 'allow' ? (frozen ? null : trashBtn(e, true)) : trashBtn(e, canRm)));
+        N.toggle(e.enabled !== false, () => toggleEntry(e, tab), { label: t('apps.entry.toggle', { app: e.label }) }),
+        trashBtn(e, tab)));
     }
     lists.appendChild(list);
     const lbl = N.el('input', { class: 'input', placeholder: t('apps.add.name'), 'aria-label': t('apps.add.name'), 'data-draft': 'apps:name:' + tab });
     const procs = N.el('input', { class: 'input', placeholder: t('apps.add.procs'), title: t('apps.add.procs.tip'), 'aria-label': t('apps.add.procs'), 'data-draft': 'apps:procs:' + tab });
-    const canAdd = !(frozen && tab === 'allow');
     lists.appendChild(N.el('div', { class: 'add-row' }, lbl, procs,
-      N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', disabled: !canAdd, title: canAdd ? null : rmTip,
-        onclick: () => { if (lbl.value.trim() && procs.value.trim()) { nook.invoke('apps:add', { list: tab, label: lbl.value, procs: procs.value.split(',').map((s) => s.trim()).filter(Boolean) }); lbl.value = ''; procs.value = ''; } } })));
+      N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus',
+        onclick: () => { if (lbl.value.trim() && procs.value.trim()) addApp(tab, lbl.value, procs.value.split(',').map((s) => s.trim()).filter(Boolean), () => { lbl.value = ''; procs.value = ''; }); } })));
   }
 
   if (tab === 'lib') {
@@ -377,7 +386,7 @@ Views.apps = function (c) {
           : inAllow ? N.el('span', { class: 'badge success', text: t('apps.lib.allowed') })
             : N.el('span', { class: 'row', style: 'gap:4px' },
               N.btn(t('apps.lib.block'), { cls: 'btn-sm', onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'block' }) }),
-              N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', disabled: frozen, title: frozen ? rmTip : null, onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'allow' }) }))));
+              N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', onclick: () => App.loosen(t('loosen.app.allow', { name: item.label }), (grant) => nook.invoke('apps:addCatalog', L({ id: item.id, list: 'allow' }, grant))) }))));
     }
     lists.appendChild(grid);
   }
@@ -400,8 +409,8 @@ Views.apps = function (c) {
         table.appendChild(N.el('div', { class: 'item' },
           N.el('div', { class: 'grow' }, N.el('div', { class: 'item-title', text: r.name }), N.el('div', { class: 'item-sub', text: t('apps.run.pid', { pid: r.pid }) })),
           r.listed ? N.el('span', { class: 'badge', text: t('apps.run.listed') }) : N.el('span', { class: 'row', style: 'gap:4px' },
-            N.btn(t('apps.lib.block'), { cls: 'btn-sm', onclick: () => nook.invoke('apps:add', { list: 'block', label: r.name, procs: [r.norm] }) }),
-            N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', disabled: frozen, onclick: () => nook.invoke('apps:add', { list: 'allow', label: r.name, procs: [r.norm] }) }))));
+            N.btn(t('apps.lib.block'), { cls: 'btn-sm', onclick: () => addApp('block', r.name, [r.norm]) }),
+            N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', onclick: () => addApp('allow', r.name, [r.norm]) }))));
       }
     };
     scan();
@@ -430,7 +439,7 @@ Views.closeAllowPreview = function () {
 /* ============================= WEBSITES ============================= */
 Views.sites = function (c) {
   const S = App.state, d = S.data, s = d.sites, ext = S.ext;
-  const setS = (patch) => nook.invoke('sites:set', { patch });
+  const setS = (patch, grant) => nook.invoke('sites:set', grant ? { patch, grant } : { patch });
   c.appendChild(N.pageHead(t('sites.title'), t('sites.sub')));
 
   /* --- status --- */
@@ -448,7 +457,7 @@ Views.sites = function (c) {
   c.appendChild(st);
 
   /* --- lists --- */
-  const frozen = App.listsFrozen();   // Iron only: sites can be added to the blocked list, never removed
+  const frozen = App.listsFrozen();   // Iron only: removing a blocked site or allowing one asks and waits 60 seconds
   if (frozen) { const fc = N.callout('warning', 'lock', t('sites.frozen')); fc.style.marginTop = 'var(--s-6)'; c.appendChild(fc); }
   const uc = App.unlockCallout();
   if (uc) { uc.style.marginTop = 'var(--s-6)'; c.appendChild(uc); }
@@ -486,20 +495,28 @@ Views.sites = function (c) {
     const chips = N.el('div', { class: 'chips' });
     for (const dom of arr) {
       chips.appendChild(N.el('span', { class: 'chip', title: dom }, N.el('span', { text: dom }),
-        frozen ? null : N.el('button', { type: 'button', 'aria-label': t('sites.remove', { site: dom }), onclick: () => setS({ [key]: arr.filter((x) => x !== dom) }) }, N.icon('x', 14))));
+        N.el('button', { type: 'button', 'aria-label': t('sites.remove', { site: dom }), onclick: () => {
+          // Removing a blocked site loosens the guard; removing an allowed one only tightens it.
+          const rm = (grant) => setS({ [key]: App.state.data.sites[key].filter((x) => x !== dom) }, grant);
+          if (key === 'block') App.loosen(t('loosen.site.remove', { name: dom }), rm); else rm();
+        } }, N.icon('x', 14))));
     }
     if (!arr.length) chips.appendChild(N.el('span', { class: 'small', text: t('sites.empty') }));
     card.appendChild(chips);
     const inp = N.el('input', { class: 'input grow', placeholder: ph, 'aria-label': t('sites.add.label', { list: title }), title: key === 'block' ? t('sites.add.tip') : null, 'data-draft': 'sites:add:' + key });
-    const addIt = () => { const v = NookRules.normalizeEntry(inp.value); if (!v) return; setS({ [key]: [...arr, v] }); inp.value = ''; };
+    /* Adding to the blocked list is instant; adding to the allowed list loosens the guard. The list is
+       read fresh when the write goes out, since a redraw during the wait may have changed it. */
+    const addSite = (v) => {
+      const add = (grant) => setS({ [key]: [...App.state.data.sites[key].filter((x) => x !== v), v] }, grant);
+      if (key === 'allow') App.loosen(t('loosen.site.allow', { name: v }), add); else add();
+    };
+    const addIt = () => { const v = NookRules.normalizeEntry(inp.value); if (!v) return; inp.value = ''; addSite(v); };
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addIt(); });
-    const canAdd = !(frozen && key === 'allow');   // an extra allowed site would loosen the promise
-    inp.disabled = !canAdd;
-    card.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-5)' }, inp, N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', disabled: !canAdd, title: canAdd ? null : t('sites.frozen.short'), onclick: addIt })));
-    const seeds = canAdd ? (key === 'block' ? NookCatalog.SEED_BLOCK_SITES : NookCatalog.SEED_ALLOW_SITES).filter((x) => !arr.includes(x)).slice(0, 6) : [];
+    card.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-5)' }, inp, N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', onclick: addIt })));
+    const seeds = (key === 'block' ? NookCatalog.SEED_BLOCK_SITES : NookCatalog.SEED_ALLOW_SITES).filter((x) => !arr.includes(x)).slice(0, 6);
     if (seeds.length) {
       card.appendChild(N.el('div', { class: 'overline', style: 'margin:var(--s-4) 0 var(--s-2)', text: t('sites.suggestions') }));
-      card.appendChild(N.el('div', { class: 'chips' }, ...seeds.map((sd) => N.btn(sd, { cls: 'btn-sm btn-ghost', icon: 'plus', iconSize: 14, onclick: () => setS({ [key]: [...arr, sd] }) }))));
+      card.appendChild(N.el('div', { class: 'chips' }, ...seeds.map((sd) => N.btn(sd, { cls: 'btn-sm btn-ghost', icon: 'plus', iconSize: 14, onclick: () => addSite(sd) }))));
     }
     return card;
   }

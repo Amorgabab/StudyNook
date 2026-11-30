@@ -30,6 +30,7 @@ function defaultData() {
       language: 'en',      // en | ar | fr | es
       startWithWindows: false,
       confirmTaskDone: true,     // ask "Are you sure?" before completing (and deleting) a task
+      confirmIronLoosen: true,   // Iron: ask "Are you sure?" before the 60-second wait to loosen a list
       closeToTray: false,  // false: the X quits when nothing needs to keep running
       dailyGoalMin: 120,   // 0 = no daily goal
       notify: { focusEnd: true, breakEnd: true, blocker: true },
@@ -133,6 +134,7 @@ function sanitizeData(d) {
   s.language = Prefs.normLang(s.language);
   s.startWithWindows = s.startWithWindows === true;
   s.confirmTaskDone = s.confirmTaskDone !== false;
+  s.confirmIronLoosen = s.confirmIronLoosen !== false;
   s.closeToTray = s.closeToTray === true;
   s.dailyGoalMin = num(s.dailyGoalMin, 120, 0, 720);
   s.idle = require('./idle.js').normCfg(s.idle);

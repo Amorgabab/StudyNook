@@ -47,8 +47,8 @@
         { ul: [
           'La guardia cierra las apps bloqueadas al instante y no se puede pausar.',
           'El bloqueo de sitios no se puede desactivar.',
-          'Las listas de apps solo pueden crecer: puedes bloquear más apps, pero no quitar, desactivar ni permitir ninguna.',
-          'Las listas de sitios también solo pueden crecer: puedes bloquear más sitios, pero no quitar ni permitir ninguno.',
+          'Bloquear más apps o sitios es inmediato. Quitar o desactivar una app o un sitio bloqueado, o permitir uno, primero pregunta **¿Seguro?** (puedes marcar **No volver a preguntar**) y luego hay una cuenta atrás de 60 segundos. Quitar una app o un sitio permitido es inmediato.',
+          'La cuenta atrás es la misma espera de 60 segundos que para terminar antes; puedes volver a activar la pregunta en **Ajustes → Temporizador → Preguntar antes de aflojar Iron**.',
           'Terminar antes requiere esperar 60 segundos y escribir una frase exactamente.',
           'StudyNook no se puede cerrar ni salir de él hasta que termine la sesión. Si se cierra a la fuerza, se vuelve a abrir y la sesión continúa.',
           'Lista de bloqueo o lista permitida sigue siendo tu elección, para apps y para sitios.',
@@ -70,7 +70,7 @@
           '**Por nombre**: escribe un nombre y los nombres de proceso (búscalos en **En ejecución**).'
         ] },
         { h: 'Quitar apps y sitios bloqueados' },
-        { p: 'Añadir y quitar es libre fuera de Iron: puedes añadir, quitar, desactivar o permitir apps y sitios en cualquier momento, incluso durante una concentración normal. Mientras dura el bloqueo Iron, las listas solo pueden crecer. Una sesión de concentración completa de 2 horas (todas las rondas, sin terminar antes) las abre durante 30 minutos, pero nunca durante una concentración Iron.' },
+        { p: 'Añadir y quitar es libre fuera de Iron: puedes añadir, quitar, desactivar o permitir apps y sitios en cualquier momento, incluso durante una concentración normal. Mientras Iron está activo (una concentración Iron o el bloqueo Iron), bloquear más es inmediato, pero quitar o desactivar una app o un sitio bloqueado, o permitir uno nuevo, te pide confirmar y esperar 60 segundos. Una sesión completa de 2 horas (todas las rondas terminadas, sin terminar antes) te deja quitar sin espera durante 30 minutos, pero nunca durante una concentración Iron.' },
         { h: 'Lista de bloqueo o de permitidas' },
         { table: { head: ['Modo', 'Qué se cierra'], rows: [
           ['Lista de bloqueo', 'Solo las apps de tu lista **Bloqueadas**.'],

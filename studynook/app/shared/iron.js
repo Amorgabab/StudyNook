@@ -117,71 +117,52 @@
     t.strict = true;
     return t;
   }
-  /** Iron list-freeze: while an iron FOCUS is running (or the multi-day
-      self-lock runs), the block LISTS are part of the promise too — you may
-      add distractions to the blocked side, but nothing on either list can be
-      disabled or removed mid-promise. Adding to the allow list is refused by
-      the same rule (it would disarm blocking). Outside iron everything
-      passes through untouched. */
-  function listsFrozen(ironFocusOn, locked) {
-    return !!ironFocusOn || !!locked;
-  }
-  /** Filter a proposed apps-list against the frozen one: entries that exist
-      in the frozen snapshot keep their frozen id/enabled state; new entries
-      are only kept when they belong to the BLOCK list (adding more blocking
-      is always allowed). Returns { ok, list } — ok=false when the change
-      tried to disable/remove an existing entry or touch the allow list. */
-  function filterFrozenList(frozen, wanted, listKey) {
-    const f = Array.isArray(frozen) ? frozen : [];
-    const w = Array.isArray(wanted) ? wanted : [];
-    const out = f.slice();
-    const byId = new Map(f.map((e) => [e.id, e]));
-    for (const e of w) {
-      const orig = e && byId.get(e.id);
-      if (orig) {
-        /* An existing entry must keep its FROZEN enabled state. Comparing
-           against the normalized truthy value (not `!== false`) means a
-           malformed payload can't sneak an "enabled: undefined/null" edit
-           past the gate and effectively disable the entry. */
-        if (!!e && e.enabled !== !!orig.enabled) return { ok: false, list: f }; // unblock attempt
-        continue; // existing entry — stays exactly as frozen
-      }
-      if (listKey === 'allow') return { ok: false, list: f }; // new exemption — refused
-      out.push(e); // new block entry — welcome aboard
-    }
-    // Removals of existing entries are invisible here because `out` starts
-    // from the FULL frozen list — anything missing from `wanted` survives.
-    return { ok: true, list: out };
-  }
-  /** The single authority on whether the block LISTS are frozen right now. Only Iron freezes them; a
-      normal session leaves every list, switch and mode free. Frozen = an Iron focus exists (running or
-      paused), or the multi-day self-lock runs. The self-lock opens for UNLOCK_MIN minutes after a
+  /** The single authority on whether Iron guards the block LISTS right now ("frozen"). Only Iron does;
+      a normal session leaves every list, switch and mode free. Guarded = an Iron focus exists (running
+      or paused), or the multi-day self-lock runs. Guarded lists can always be tightened, and loosened
+      only after the confirm and the 60-second wait (grantReady below). The self-lock opens for UNLOCK_MIN minutes after a
       finished session of UNLOCK_SESSION_MIN+ focused minutes (pass that end time as unlockUntil), but
       an Iron focus round always stays frozen. main.js (IPC guard), the bridge and the renderer all
-      derive it the same way, so the UI never offers a toggle the backend would refuse. */
+      derive it the same way, so the UI asks for the wait exactly when the backend needs it. */
   function listsFrozenState(ironFocus, locked, unlockUntil, now) {
     if (ironFocus) return true;
     return !!locked && !(Number(unlockUntil) > (now || Date.now()));
   }
-  /** Iron list-freeze for WEBSITES (the app lists use filterFrozenList above). While the lists are
-      frozen you may add sites to the blocked list, but nothing already on it can be removed, and the
-      allowed list cannot change at all (an extra allowed site would loosen the promise). Pure: takes
-      what is stored and what someone wants stored, returns what may be stored. */
+  /** Iron guard for the WEBSITE lists, used when a write comes WITHOUT a finished 60-second wait (a
+      plain write from the app window, or any write from the extension's popup). Tightening passes:
+      blocked sites can be added and allowed sites removed. Loosening is dropped: a blocked site is
+      never removed and no allowed site is added. Pure: takes what is stored and what someone wants
+      stored, returns what may be stored. */
   function freezeSites(current, wanted, focusRound) {
     const arr = (a) => (Array.isArray(a) ? a : []);
     const cur = current || {}, want = wanted || {};
     const block = arr(cur.block).slice();
     for (const x of arr(want.block)) if (!block.includes(x)) block.push(x);
-    const out = Object.assign({}, want, { block, allow: arr(cur.allow).slice() });
+    const wantAllow = Array.isArray(want.allow) ? want.allow : arr(cur.allow);
+    const allow = arr(cur.allow).filter((x) => wantAllow.includes(x));
+    const out = Object.assign({}, want, { block, allow });
     /* During an Iron focus round blocking cannot be turned off either. The list mode (block vs allow)
        stays the user's choice in every mode. */
     if (focusRound && cur.enabled !== false) out.enabled = true;
     return out;
   }
+  /* ---------- loosening a guarded list (Iron) ----------
+     While Iron guards the lists, LOOSENING one (removing or turning off a blocked app or site, adding
+     or turning on an allowed one) is allowed, but only after the person confirms and waits
+     LOOSEN_SEC seconds, the same countdown as ending an Iron session. The main process starts the
+     wait (lists:loosenStart) and hands out a one-time grant; a write carrying that grant is accepted
+     once the wait is over and for GRANT_TTL_SEC after it. Tightening is always free and instant. */
+  const LOOSEN_SEC = COOLDOWN_SEC;
+  const GRANT_TTL_SEC = 120;
+  function grantReady(startedAt, now) {
+    const el = (now || Date.now()) - Number(startedAt);
+    return Number(startedAt) > 0 && el >= (LOOSEN_SEC - 1) * 1000 && el <= (LOOSEN_SEC + GRANT_TTL_SEC) * 1000;
+  }
   /* ---------- the Iron removal window ----------
-     While the Iron self-lock runs, blocked apps and sites can be ADDED any time, but removing (or
-     disabling) one is allowed only during the UNLOCK_MIN minutes after a session of at least
-     UNLOCK_SESSION_MIN focused minutes ran to its end, and never during an Iron focus round.
+     While the Iron self-lock runs, blocked apps and sites can be ADDED any time, and removing (or
+     disabling) one needs the confirm and the 60-second wait, except during the UNLOCK_MIN minutes
+     after a session of at least UNLOCK_SESSION_MIN focused minutes ran to its end (never during an
+     Iron focus round), when it is instant.
      Outside Iron the lists are always free. canRemove() is true only while that window is open. */
   const UNLOCK_SESSION_MIN = 120;
   const UNLOCK_MIN = 30;
@@ -194,6 +175,6 @@
     if (!s.timer || typeof s.timer !== 'object' || Array.isArray(s.timer)) s.timer = {};
     return s.timer;
   }
-  return { SENTENCE, COOLDOWN_SEC, LOCK_DAYS_DEFAULT, normalize, matches, lockDays, makeLock, isLocked, remainingHms, resolveIron, applyIron, normalizeFields, effectiveGuard, effectiveSites, effectiveTimer, listsFrozen, listsFrozenState, filterFrozenList, freezeSites,
+  return { SENTENCE, COOLDOWN_SEC, LOCK_DAYS_DEFAULT, normalize, matches, lockDays, makeLock, isLocked, remainingHms, resolveIron, applyIron, normalizeFields, effectiveGuard, effectiveSites, effectiveTimer, listsFrozenState, freezeSites, LOOSEN_SEC, GRANT_TTL_SEC, grantReady,
     UNLOCK_SESSION_MIN, UNLOCK_MIN, canRemove };
 });
