@@ -35,7 +35,7 @@ const NAMES = [
   'heart', 'flower',
   // settings & help
   'sliders-horizontal', 'palette', 'database', 'rocket', 'wrench', 'rotate-ccw', 'download', 'upload',
-  'folder-open', 'power', 'languages', 'pilcrow-left', 'pilcrow-right', 'file-plus', 'paperclip'
+  'folder-open', 'power', 'languages', 'pilcrow-left', 'pilcrow-right', 'file-plus', 'paperclip', 'panel-left'
 ];
 
 const src = process.argv[2];

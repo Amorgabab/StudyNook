@@ -405,9 +405,12 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .src-form { display: flex; gap: var(--s-2); margin-top: var(--s-2); }
 /* notes: list pane + editor pane (all inline/logical properties, so it mirrors in right-to-left languages) */
 .page.page-flush { max-width: none; margin: 0; padding: 0; }
-.notes-app { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: calc(100vh - var(--titlebar-h)); min-height: 0; }
-.notes-side { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--border); background: var(--surface-2); }
-.notes-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-5) var(--s-4) var(--s-3) var(--s-5); }
+.notes-app { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: calc(100vh - var(--titlebar-h)); min-height: 0; background: var(--surface); }
+/* the list pane and the slim rail share the app sidebar's rounded top corner, so the two edges match */
+.notes-side, .notes-rail { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--border); background: var(--surface-2); border-start-end-radius: var(--r-l); }
+.notes-app.side-hidden { grid-template-columns: 56px minmax(0, 1fr); }
+.notes-rail { align-items: center; gap: var(--s-2); padding-top: var(--s-5); }
+.notes-side-head { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-5) var(--s-4) var(--s-3) var(--s-3); }
 .notes-h { font-size: 18px; line-height: 24px; font-weight: 650; letter-spacing: -.01em; }
 .notes-search-wrap { position: relative; display: flex; align-items: center; margin: 0 var(--s-4) var(--s-3); color: var(--text-faint); }
 .notes-search-wrap .icon { position: absolute; inset-inline-start: 11px; pointer-events: none; }
@@ -442,7 +445,12 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .note-drop-hint { display: none; position: absolute; inset: var(--s-4); align-items: center; justify-content: center; gap: var(--s-3); border: 2px dashed var(--accent); border-radius: var(--r-m); background: color-mix(in srgb, var(--accent-soft) 85%, transparent); color: var(--accent); font-weight: 600; pointer-events: none; }
 .notes-main.dropping .note-drop-hint { display: flex; }
 @media (max-width: 1100px) { .notes-app { grid-template-columns: 250px minmax(0, 1fr); } .note-editor { padding-inline: var(--s-6); } }
-@media (max-width: 720px) { .notes-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 220px minmax(0, 1fr); } .notes-side { border-inline-end: none; border-bottom: 1px solid var(--border); } }
+@media (max-width: 720px) {
+  .notes-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 220px minmax(0, 1fr); }
+  .notes-side { border-inline-end: none; border-bottom: 1px solid var(--border); }
+  .notes-app.side-hidden { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .notes-rail { flex-direction: row; padding: var(--s-2) var(--s-3); border-inline-end: none; border-bottom: 1px solid var(--border); }
+}
 
 /* ---------- 9 · apps & websites ---------- */
 .status-card { display: flex; align-items: center; gap: var(--s-4); }

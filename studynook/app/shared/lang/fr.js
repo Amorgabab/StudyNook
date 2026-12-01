@@ -75,7 +75,7 @@
 
   'notes.chars': '{n} / {max} caractères', 'notes.full': 'Cette note est pleine', 'notes.full.d': '{n} caractères n’ont pas pu être ajoutés. Une note contient jusqu’à 50 000 caractères : répartissez le texte sur deux notes.',
 
-  'notes.title': 'Notes', 'notes.sub': 'Des notes en texte brut, enregistrées sur cet ordinateur pendant que vous tapez.', 'notes.new': 'Nouvelle note',
+  'notes.title': 'Notes', 'notes.sub': 'Des notes en texte brut, enregistrées sur cet ordinateur pendant que vous tapez.', 'notes.new': 'Nouvelle note', 'notes.side.hide': 'Masquer la liste des notes', 'notes.side.show': 'Afficher la liste des notes',
   'notes.empty.t': 'Aucune note pour l’instant', 'notes.empty.d': 'Utilisez les notes pour des extraits de cours, des formules et des rappels.',
   'notes.untitled': 'Sans titre', 'notes.placeholder': 'Commencez à écrire…', 'notes.field.title': 'Titre de la note', 'notes.field.body': 'Texte de la note',
   'notes.saving': 'Enregistrement…', 'notes.saved': 'Enregistrée · {when}', 'notes.delete': 'Supprimer la note', 'notes.delete.confirm': 'Supprimer cette note ?',

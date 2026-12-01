@@ -159,7 +159,9 @@ Views.notes = function (c) {
   const sel = notes.find((n) => n.id === App.noteId) || notes[0] || null;
   if (sel) App.noteId = sel.id;
 
-  const app = N.el('div', { class: 'notes-app' });
+  if (App.notesSideHidden === undefined) { try { App.notesSideHidden = localStorage.getItem('nook.notesSide') === 'hidden'; } catch (e) { App.notesSideHidden = false; } }
+  const hidden = !!App.notesSideHidden;
+  const app = N.el('div', { class: 'notes-app' + (hidden ? ' side-hidden' : '') });
   const side = N.el('aside', { class: 'notes-side', 'aria-label': t('notes.title') });
   const main = N.el('section', { class: 'notes-main' });
   app.append(side, main);
@@ -167,6 +169,21 @@ Views.notes = function (c) {
 
   const select = (id, focusTitle) => { App.noteId = id; App.noteFocusTitle = !!focusTitle; App.render(); };
   const create = () => nook.invoke('notes:add').then((n) => { if (n) select(n.id, true); });
+  /* the panel icon at the top start hides the list; while hidden, a slim rail keeps the same icon in the same spot */
+  const sideToggle = () => {
+    const btn = N.iconBtn('panel-left', hidden ? t('notes.side.show') : t('notes.side.hide'), () => {
+      App.notesSideHidden = !hidden;
+      try { localStorage.setItem('nook.notesSide', App.notesSideHidden ? 'hidden' : 'shown'); } catch (e) { /* per-window convenience only */ }
+      App.render();
+    }, 'notes-toggle');
+    btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+    btn.querySelector('svg').classList.add('icon-flip');
+    return btn;
+  };
+  if (hidden) {
+    side.className = 'notes-rail';
+    side.append(sideToggle(), N.iconBtn('file-plus', t('notes.new'), create, 'notes-rail-new'));
+  }
 
   /* ---------- list pane ---------- */
   const search = N.el('input', { class: 'input notes-search', type: 'search', placeholder: t('notes.search'), 'aria-label': t('notes.search'), 'data-draft': 'notes:search', value: App.noteQuery || '' });
@@ -186,12 +203,14 @@ Views.notes = function (c) {
   }
   search.addEventListener('input', () => { App.noteQuery = search.value; paintList(); });
   search.addEventListener('keydown', (e) => { if (e.key === 'Escape' && search.value) { search.value = ''; App.noteQuery = ''; paintList(); } });
-  side.append(
-    N.el('div', { class: 'notes-side-head' }, N.el('h1', { class: 'notes-h', text: t('notes.title') }),
-      N.btn(t('notes.new'), { cls: 'btn-primary btn-sm', icon: 'file-plus', onclick: create })),
-    N.el('div', { class: 'notes-search-wrap' }, N.icon('search', 16), search),
-    list);
-  paintList();
+  if (!hidden) {
+    side.append(
+      N.el('div', { class: 'notes-side-head' }, sideToggle(), N.el('h1', { class: 'notes-h grow', text: t('notes.title') }),
+        N.btn(t('notes.new'), { cls: 'btn-primary btn-sm', icon: 'file-plus', onclick: create })),
+      N.el('div', { class: 'notes-search-wrap' }, N.icon('search', 16), search),
+      list);
+    paintList();
+  }
 
   /* ---------- editor pane ---------- */
   if (!sel) {

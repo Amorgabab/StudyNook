@@ -9,6 +9,11 @@ the readable version of it.
 
 ## Unreleased
 
+- **Hide the notes list.** A panel icon at the top of the Notes list hides it so the note gets the
+  whole width; a slim rail keeps the same icon (and New note) in the same spot to bring it back. The
+  choice is remembered.
+- **Matching sidebar corners.** The Notes list now has the same rounded top corner as the main
+  sidebar instead of a square one.
 - **Tasks: roomier add form.** The task name has its own row, the subject, task type and time sit on
   the row below, and Add task sits alone at the end of a third row.
 - **No more empty Done tab.** Ticking a task removes it, so the Open/Done switch now appears only
