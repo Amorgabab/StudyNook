@@ -75,7 +75,7 @@
 
   'notes.chars': '{n} / {max} caracteres', 'notes.full': 'Esta nota está llena', 'notes.full.d': '{n} caracteres no cupieron. Una nota admite hasta 50.000 caracteres: divídela en dos notas.',
 
-  'notes.title': 'Notas', 'notes.sub': 'Notas de texto sencillo que se guardan en este equipo mientras escribes.', 'notes.new': 'Nueva nota',
+  'notes.title': 'Notas', 'notes.sub': 'Notas de texto sencillo que se guardan en este equipo mientras escribes.', 'notes.new': 'Nueva nota', 'notes.side.hide': 'Ocultar la lista de notas', 'notes.side.show': 'Mostrar la lista de notas',
   'notes.empty.t': 'Aún no hay notas', 'notes.empty.d': 'Usa las notas para fragmentos de clase, fórmulas y recordatorios.',
   'notes.untitled': 'Sin título', 'notes.placeholder': 'Empieza a escribir…', 'notes.field.title': 'Título de la nota', 'notes.field.body': 'Texto de la nota',
   'notes.saving': 'Guardando…', 'notes.saved': 'Guardada · {when}', 'notes.delete': 'Eliminar nota', 'notes.delete.confirm': '¿Eliminar esta nota?',
