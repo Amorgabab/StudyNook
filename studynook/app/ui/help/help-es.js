@@ -86,7 +86,7 @@
         { p: 'En la tarjeta de aviso, **Mantener 5 min** da a esa app una excepción breve. Cambia estas opciones en **Ajustes → Bloqueo**.' },
         { h: 'Pausa de emergencia' },
         { p: 'Pausa la guardia 5, 15 o 60 minutos desde la página Aplicaciones o **Ajustes → Bloqueo**. No disponible durante una concentración Iron.' },
-        { note: 'Los procesos del sistema (Explorador de Windows, servicios del sistema y similares) nunca se cierran, digan lo que digan tus listas.', kind: 'info' }
+        { note: 'Los procesos del sistema (Explorador de Windows, servicios del sistema y similares) nunca se cierran, digan lo que digan tus listas. StudyNook tampoco puede cerrar un programa que se ejecuta como administrador: la tarjeta de aviso lo indica y lo cierras tú.', kind: 'info' }
       ]
     },
     {

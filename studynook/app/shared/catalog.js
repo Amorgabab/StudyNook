@@ -48,7 +48,7 @@
       'applicationframehost', 'systemsettings', 'audiodg', 'wudfhost', 'dllhost',
       'msdtc', 'spoolsv', 'memory compression', 'securityhealthservice',
       'securityhealthsystray', 'msmpeng', 'niservice', 'conhost', 'cmd', 'powershell',
-      'windowsterminal', 'code', 'nvvsvc', 'nvcontainer', 'nvdisplay.container',
+      'windowsterminal', 'nvvsvc', 'nvcontainer', 'nvdisplay.container',
       'nvtray', 'nvidia overlay', 'igfxem', 'igfxtray', 'igfxpers', 'amdlogmon', 'atieclxx', 'atiesrxx',
       'synaptics', 'synapticstouchpad', 'etdctrl', 'etdcctrl', 'rtkngui',
       'rtkaudioservice', 'aestsrv64', 'wacom', 'tabtips', 'tabtip', 'gamebar',

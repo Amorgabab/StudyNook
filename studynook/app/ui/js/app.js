@@ -283,6 +283,7 @@ window.App = (function () {
   }
   function onGuard(ev) {
     if (ev.type === 'kill') App.toast(t('toast.closedApp.t', { app: ev.label }), t('toast.closedApp.d', { n: ev.count }));
+    else if (ev.type === 'kill-failed') App.toast(t('toast.closeFailed.t', { app: ev.label }), t('toast.closeFailed.d'), { kind: 'warning' });
     else if (ev.type === 'warn') App.toast(t('toast.warnApp.t', { app: ev.label }), t('toast.warnApp.d'), { kind: 'warning' });
     renderView();
   }

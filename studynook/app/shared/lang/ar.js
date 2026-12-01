@@ -26,6 +26,7 @@
   'toast.breakDone.t': 'انتهت الاستراحة', 'toast.breakDone.d': 'ابدأ الجولة التالية عندما تكون مستعدًا.',
   'toast.ended.t': 'انتهت الجلسة مبكرًا', 'toast.ended.d': 'احتُسبت {min} من التركيز.', 'toast.ended.none': 'لم يُحتسب أي وقت تركيز.',
   'toast.achievement': 'إنجاز جديد: {name}', 'toast.levelup': 'وصلت إلى المستوى {n}',
+  'toast.closeFailed.t': 'تعذّر إغلاق {app}', 'toast.closeFailed.d': 'غالبًا يعمل كمسؤول. أغلقه بنفسك.',
   'toast.closedApp.t': 'أُغلق {app}', 'toast.closedApp.d': 'أُغلقت {n} عملية لتتمكن من التركيز.',
   'toast.warnApp.t': '{app} مفتوح', 'toast.warnApp.d': 'هذا التطبيق في قائمة الحظر.',
 
@@ -247,6 +248,7 @@
 
   'mini.open': 'فتح StudyNook',
   'set.idle': "أوقف المؤقت عندما أبتعد", 'set.idle.desc': "بعد فترة دون استخدام الفأرة أو لوحة المفاتيح أثناء التركيز، يتوقف المؤقت مؤقتًا ولا تُحسب تلك الدقائق. ويستأنف تلقائيًا بمجرد أن تحرّك الفأرة أو تضغط مفتاحًا. يبقى الحظر مفعّلًا.", 'set.idle.after': "أوقف بعد", 'set.idle.after.desc': "دقائق دون استخدام الفأرة أو لوحة المفاتيح.", 'main.feed.idlePaused': "أُوقف المؤقت مؤقتًا أثناء غيابك، ولم تُحسب دقائق الغياب. يبقى الحظر مفعّلًا.", 'main.feed.idleResumed': "أهلًا بعودتك: استُؤنف المؤقت.", 'main.n.idleResumed.t': "استُؤنف المؤقت", 'main.n.idleResumed.d': "لقد عدت، فاستأنف مؤقت التركيز من حيث توقف.", 'main.feed.restoredSeal': "استُعيدت جلستك من نسخة StudyNook المحمية، لأن session.json كان مفقودًا أو لا يطابقها.", 'main.feed.restoredExt': "استُعيدت جلستك من نسخة إضافة المتصفح، لأن نسخ StudyNook نفسها كانت مفقودة.",
+  'rem.stuckTitle': 'تعذّر إغلاق {app}', 'rem.stuck': 'يعمل هذا التطبيق كمسؤول، لذا لا يستطيع StudyNook إغلاقه. أغلقه بنفسك من فضلك.',
   'rem.title': '{app} مفتوح', 'rem.gentle': 'هذا التطبيق في قائمة الحظر وسيُغلق قريبًا. احفظ عملك.',
   'rem.remind': '{app} في قائمة الحظر.', 'rem.seconds': 'ثانية متبقية',
   'rem.keep': 'إبقاؤه 5 د', 'rem.close': 'إغلاق الآن', 'rem.self': 'سأغلقه بنفسي',
@@ -267,6 +269,7 @@
   'main.feed.restored': 'أُغلق StudyNook بشكل غير متوقع، واستُكملت جلسة التركيز من حيث توقفت.',
   'main.feed.focusDone': 'اكتمل {min} من التركيز', 'main.feed.focusDoneLabel': 'اكتمل {min} من التركيز · {label}',
   'main.feed.endedStrict': 'انتهت مبكرًا بعد {min}. الوضع الصارم: بلا نقاط.', 'main.feed.ended': 'انتهت مبكرًا بعد {min}. نقاط مقابل وقت التركيز.',
+  'main.feed.closeFailed': 'تعذّر إغلاق {app} (يعمل كمسؤول)',
   'main.feed.breakDone': 'انتهت الاستراحة. الجولة التالية جاهزة.', 'main.feed.closedApp': 'أُغلق {app}',
   'main.feed.achievement': 'إنجاز جديد: {name}', 'main.feed.started': 'بدأت جلسة تركيز ({mode})',
   'main.feed.startedTask': 'بدأت جلسة تركيز ({mode}) · {task}', 'main.feed.taskDone': 'اكتملت المهمة: {task}',

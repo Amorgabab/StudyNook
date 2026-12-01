@@ -88,7 +88,7 @@
         { p: 'On the warning card, **Keep open 5 min** gives that app a short exception. Change these options in **Settings → Blocking**.' },
         { h: 'Emergency pause' },
         { p: 'Pause the guard for 5, 15 or 60 minutes from the Apps page or **Settings → Blocking**. This is not available during an Iron focus.' },
-        { note: 'System processes (Windows Explorer, system services and similar) are never closed, whatever your lists say.', kind: 'info' }
+        { note: 'System processes (Windows Explorer, system services and similar) are never closed, whatever your lists say. A program running as administrator cannot be closed by StudyNook either: the warning card says so, and you close it yourself.', kind: 'info' }
       ]
     },
     {

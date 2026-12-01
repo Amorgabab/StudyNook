@@ -9,6 +9,17 @@ the readable version of it.
 
 ## Unreleased
 
+- **"Close now" tells the truth.** A program running as administrator (Bulk Crap Uninstaller, for
+  example) cannot be closed by StudyNook, but the card used to vanish and a "Closed" toast appeared
+  anyway, then the warning came back a minute later. Now the card says it could not close the program
+  and asks you to close it yourself, and StudyNook stops retrying it every scan.
+- **Closing is faster.** "Close now" hides the card at once and closes every process of the app
+  together (it used to list all running programs twice per process, one after another), and a warned
+  app is closed the moment the countdown reaches zero instead of at the next scan. An app you reopen
+  after it was closed is warned about again right away.
+- **VS Code can be blocked.** It was on the list of programs StudyNook never closes, so blocking it did
+  nothing. It is an ordinary app now (allowlist starters still include it).
+
 - **Killing StudyNook no longer changes the timer.** After a pause and resume, an "End task" in Task
   Manager could bring a round back with far more time than it had (4 minutes left came back as 21). The
   timer now comes back with exactly the time that was left.
