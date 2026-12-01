@@ -9,6 +9,12 @@ the readable version of it.
 
 ## Unreleased
 
+- **Foldable cards.** Ambience and Recent activity on the Focus page, and the Browser extension
+  card on the Websites page once the extension is connected, fold away with the arrow at the end
+  of their header (or a click on the title). A folded extension card shows a small Connected badge.
+  The choice is remembered.
+- **Copy the extension folder.** The Load unpacked step shows the extension folder on its own line
+  with a Copy path button.
 - **The app icon everywhere.** The taskbar, Start menu shortcut and notifications could show
   Electron's atom or Windows' blank file icon. The app now uses the installer's app id
   (`app.studynook.desktop`) so Windows matches it to its shortcut, the installer makes its own
