@@ -107,7 +107,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 | Page (nav label) | Icon | Content |
 |---|---|---|
 | Focus | `house` | Two columns (1.2fr / 1fr). Left: Timer card (mode tabs, ring 240 px, Start 48 px, task picker, duration chips in Free mode). Right: Today card (daily goal progress bar + 4 stats), Companion card (pet 120 px, stage, progress to next stage). Full width: Ambience card (5 sound buttons + volume), Activity card (last 8 events). |
-| Tasks | `list-checks` | Add form card (title, subject, planned minutes, estimate, Add). Segmented Open/Done. List rows: checkbox, title, meta badges, sources, delete. Empty states with one sentence + action. |
+| Tasks | `list-checks` | Add form card in three rows: the task name alone (75% wide); subject, Free/Pomodoro and planned minutes or estimate; Add on the end side. Segmented Open/Done only while finished tasks exist (ticking a task deletes it, so normally only Open shows). List rows: checkbox, title, meta badges, sources, delete. Empty states with one sentence + action. |
 | Notes | `notebook-pen` | Header action "New note". Grid of note cards (min 300 px). Autosave indicator "Saved · 2 min ago". |
 | Apps | `app-window` | Status card (guard on/off toggle, armed state, "Pause guard 5 min"). Tabs: Blocked · Allowed · Library · Running. Fine-tuning lives in Settings → Blocking. |
 | Websites | `globe` | Status card (site blocking toggle, block/allow list mode, armed state). Two list cards (Blocked / Allowed). Extension card: connection state, pairing code + copy, 4 setup steps, "Check extension" button. **"Open browser with extension" is removed.** |
