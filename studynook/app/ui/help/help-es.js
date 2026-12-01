@@ -142,7 +142,7 @@
         { h: 'Niveles y rachas' },
         { ul: [
           'Cada nivel necesita algo más de XP que el anterior; la barra de la barra de título muestra tu progreso.',
-          'Tu racha cuenta los días seguidos con al menos un minuto de concentración. Si te saltas un día, vuelve a cero.',
+          'Tu racha cuenta los días seguidos con al menos un minuto de concentración. Si te saltas un día, vuelve a cero. Los puntos de debajo muestran esta semana, de lunes a domingo: dorados para los días de racha, y una semana completa pone un dibujo de rombos en el domingo. La concentración total se divide en tiempo Normal e Iron (el tiempo Iron se cuenta desde esta actualización; el tiempo anterior aparece como Normal).',
           'Define un **objetivo diario** en **Ajustes → General** para seguirlo en la página Concentración.'
         ] },
         { h: 'Tu compañero' },

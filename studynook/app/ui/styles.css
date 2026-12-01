@@ -478,6 +478,18 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .stat-card .card-head { justify-content: center; }
 /* the three big values (level title, streak, total) sit on one line */
 .stat-card .big-num { margin-top: 0; }
+.stat-sub { margin-top: var(--s-2); }
+/* Streak card: this week's seven days */
+.week-track { display: flex; justify-content: center; gap: var(--s-2); margin-top: var(--s-3); }
+.wk-day { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); width: 20px; }
+.wk-dot { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); }
+.wk-dot.on { background: var(--streak); border-color: var(--streak); }
+.wk-dot.today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--border-strong); }
+.wk-dot.on.today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--streak); }
+.wk-dot.diamond { background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .55) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 1px, transparent 1px 4px),
+    var(--streak); }
 .streak-card .card-title .icon, .tour .item-icon.streak-icon { color: var(--streak); }
 .bars { display: flex; align-items: flex-end; gap: var(--s-3); height: 160px; }
 .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--s-2); min-width: 0; }

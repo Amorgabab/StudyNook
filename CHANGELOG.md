@@ -15,6 +15,10 @@ the readable version of it.
   (`116 / 400 XP · 1,466 XP total`). The best-streak line and the sessions / tasks / apps-closed
   counters are gone. A one-day streak reads "1 day" (proper plurals in all four languages), and
   every streak icon (title bar chip, Streak card, streak achievements, tour) is golden yellow.
+- **This week's streak dots.** Under the streak, seven small dots (Monday to Sunday) fill in gold for
+  streak days; missed and upcoming days stay grey. A full week puts a diamond pattern on Sunday's dot.
+- **Normal and Iron time.** Total focus shows `Normal: 10h 3m · Iron: 1h 10m` underneath. Iron minutes
+  are recorded per day (`daily[day].iron`) from this version on; older focus time counts as Normal.
 - **Hide the notes list.** A panel icon at the top of the Notes list hides it so the note gets the
   whole width; a slim rail keeps the same icon (and New note) in the same spot to bring it back. The
   choice is remembered.

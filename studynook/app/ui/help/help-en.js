@@ -144,7 +144,7 @@
         { h: 'Levels and streaks' },
         { ul: [
           'Each level needs a little more XP than the last; the bar in the title bar shows your progress.',
-          'Your streak counts consecutive days with at least one focused minute. Missing a day resets it.',
+          'Your streak counts consecutive days with at least one focused minute. Missing a day resets it. The dots under it show this week, Monday to Sunday: gold for streak days, and a full week puts a diamond pattern on Sunday. Total focus is split into Normal and Iron time (Iron time is counted from this update on; earlier time shows as Normal).',
           'Set a **daily focus goal** in **Settings → General** to see progress on the Focus page.'
         ] },
         { h: 'Your companion' },

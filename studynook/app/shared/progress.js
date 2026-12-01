@@ -145,6 +145,7 @@
       const day = dayStr();
       const d = data.daily[day] || (data.daily[day] = { min: 0, sessions: 0, kills: 0, tasks: 0 });
       d.min += minutes;
+      if (ctx.iron && minutes > 0) d.iron = (d.iron || 0) + minutes;   // Iron share of d.min (Progress: Normal / Iron)
       if (completed) d.sessions += 1;
       if (completed) data.counters.sessionsTotal = (data.counters.sessionsTotal || 0) + 1;
       if (minutes > 0) registerFocusDay(data, day);

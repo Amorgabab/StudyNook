@@ -13,6 +13,27 @@ const ACH_ICON = {
   level_15: 'trophy', rain_120: 'cloud-rain', garden_14: 'flower', comeback: 'sun'
 };
 
+/* This week, Monday to Sunday: a dot per day, gold while it is part of the
+   current streak. A full week puts a diamond pattern on Sunday's dot. */
+function weekTracker(streak) {
+  const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const inStreak = new Set();
+  const cur = streak.current || 0;
+  if (cur > 0 && streak.lastFocusDay) {
+    const d = new Date(streak.lastFocusDay + 'T12:00:00');
+    for (let i = 0; i < Math.min(cur, 7); i++) { inStreak.add(key(d)); d.setDate(d.getDate() - 1); }
+  }
+  const back = (new Date().getDay() + 6) % 7;              // days since Monday
+  const keys = [];
+  for (let i = back; i > back - 7; i--) keys.push(N.dayKey(i));
+  const full = keys.every((k) => inStreak.has(k));
+  const today = N.dayKey(0);
+  return N.el('div', { class: 'week-track', role: 'img', 'aria-label': t('progress.streak') + ': ' + keys.filter((k) => inStreak.has(k)).length + '/7' },
+    ...keys.map((k, i) => N.el('div', { class: 'wk-day' },
+      N.el('i', { class: 'wk-dot' + (inStreak.has(k) ? ' on' : '') + (full && i === 6 ? ' diamond' : '') + (k === today ? ' today' : ''), title: NookI18n.date(new Date(k + 'T12:00:00').getTime()) }),
+      N.el('span', { class: 'caption', text: NookI18n.date(new Date(k + 'T12:00:00').getTime(), { weekday: 'narrow' }) }))));
+}
+
 Views.garden = function (c) {
   const d = App.state.data;
   const lp = NookProgress.levelProgress(d.xp);
@@ -27,10 +48,13 @@ Views.garden = function (c) {
 
   const streak = N.card(t('progress.streak'), 'flame', null, 'stat-card streak-card');
   streak.appendChild(N.el('div', { class: 'big-num', text: NookI18n.plural('fmt.days', d.streak.current) }));
+  streak.appendChild(weekTracker(d.streak));
 
   const allMin = Object.values(d.daily).reduce((a, v) => a + (v.min || 0), 0);
   const totals = N.card(t('progress.total'), 'clock', null, 'stat-card');
+  const ironMin = Object.values(d.daily).reduce((a, v) => a + Math.min(v.min || 0, Number(v.iron) || 0), 0);
   totals.appendChild(N.el('div', { class: 'big-num', text: NookI18n.minutes(allMin) }));
+  totals.appendChild(N.el('div', { class: 'caption tnum stat-sub', text: t('progress.total.split', { normal: NookI18n.minutesShort(allMin - ironMin), iron: NookI18n.minutesShort(ironMin) }) }));
   c.appendChild(N.el('div', { class: 'grid-3' }, level, streak, totals));
 
   /* ---------- last 7 days + activity map ---------- */

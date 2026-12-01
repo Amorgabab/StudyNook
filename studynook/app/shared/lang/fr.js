@@ -132,7 +132,7 @@
   'progress.level': 'Niveau', 'progress.level.sub': '{into} / {need} XP · {total} XP au total',
   'fmt.days.zero': '{n} jours', 'fmt.days.one': '{n} jour', 'fmt.days.two': '{n} jours', 'fmt.days.few': '{n} jours', 'fmt.days.many': '{n} jours', 'fmt.days.other': '{n} jours',
   'progress.streak': 'Série',
-  'progress.total': 'Concentration totale',
+  'progress.total': 'Concentration totale', 'progress.total.split': 'Normal : {normal} · Iron : {iron}',
   'progress.week': '7 derniers jours', 'progress.map': '13 dernières semaines', 'progress.map.sub': 'Chaque case est un jour. Plus elle est foncée, plus vous vous êtes concentré.',
   'progress.map.less': 'Moins', 'progress.map.more': 'Plus',
   'progress.journey': 'Le parcours de {name}', 'progress.journey.start': 'Début',

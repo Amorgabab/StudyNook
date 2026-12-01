@@ -142,7 +142,7 @@
         { h: 'Niveaux et séries' },
         { ul: [
           'Chaque niveau demande un peu plus d’XP que le précédent ; la barre de la barre de titre montre votre progression.',
-          'Votre série compte les jours consécutifs avec au moins une minute de concentration. Manquer un jour la remet à zéro.',
+          'Votre série compte les jours consécutifs avec au moins une minute de concentration. Manquer un jour la remet à zéro. Les points en dessous montrent cette semaine, du lundi au dimanche : dorés pour les jours de la série, et une semaine complète met un motif en losanges sur le dimanche. La concentration totale est séparée en temps Normal et Iron (le temps Iron est compté à partir de cette mise à jour ; le temps plus ancien apparaît en Normal).',
           'Définissez un **objectif quotidien** dans **Réglages → Général** pour le suivre sur la page Concentration.'
         ] },
         { h: 'Votre compagnon' },

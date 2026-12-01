@@ -111,7 +111,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 | Notes | `notebook-pen` | Header action "New note". Grid of note cards (min 300 px). Autosave indicator "Saved · 2 min ago". |
 | Apps | `app-window` | Status card (guard on/off toggle, armed state, "Pause guard 5 min"). Tabs: Blocked · Allowed · Library · Running. Fine-tuning lives in Settings → Blocking. |
 | Websites | `globe` | Status card (site blocking toggle, block/allow list mode, armed state). Two list cards (Blocked / Allowed). Extension card: connection state, pairing code + copy, 4 setup steps, "Check extension" button. **"Open browser with extension" is removed.** |
-| Progress | `chart-column` | Level card (level title, XP bar; the number is in the title bar chip), streak card (golden `flame`, "1 day"/"N days"), total focus card, all centred with no extra counters; Last 7 days bar chart; 13-week activity heat-map (5 intensity steps, legend); Companion journey (6 stages); Achievements grid. |
+| Progress | `chart-column` | Level card (level title, XP bar; the number is in the title bar chip), streak card (golden `flame`, "1 day"/"N days", this week's seven dots, diamond on Sunday for a full week), total focus card (Normal / Iron split), all centred with no extra counters; Last 7 days bar chart; 13-week activity heat-map (5 intensity steps, legend); Companion journey (6 stages); Achievements grid. |
 | Settings | `settings` | See §4. |
 | Help | `circle-question-mark` | See §5. |
 

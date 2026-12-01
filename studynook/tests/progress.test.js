@@ -64,6 +64,14 @@ suite('progress · rewards & achievements', () => {
     expect(d.achievements.first_nook).toBeTruthy();
     expect(d.daily[P.dayStr()].min).toBe(25);
   });
+  test('Iron minutes are kept as a share of the day (Normal / Iron split)', () => {
+    const d = fresh();
+    P.focusRewards(d, 25, true, { kills: 0 });
+    P.focusRewards(d, 40, true, { kills: 0, iron: true });
+    const day = d.daily[P.dayStr()];
+    expect(day.min).toBe(65);
+    expect(day.iron).toBe(40);
+  });
   test('strict-style abandon still counts focused minutes but no bonus', () => {
     const d = fresh();
     const r = P.focusRewards(d, 12, false, {});

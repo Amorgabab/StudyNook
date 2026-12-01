@@ -570,7 +570,7 @@ function handlePhaseEnd(info) {
 
   if (info.phase === 'focus' && info.completed) {
     const res = store.mutate((dd) => {
-      const r = progress.focusRewards(dd, info.minutes, true, { kills: killCount(info.kills) });
+      const r = progress.focusRewards(dd, info.minutes, true, { kills: killCount(info.kills), iron: !!(session && session.ironAtStart === true) });
       dd.sessions.unshift({ id: now, start: info.startedAt, end: now, min: info.minutes, completed: true, kills: info.kills, taskId: info.taskId, label: info.label, mode: info.mode });
       if (dd.sessions.length > 500) dd.sessions.length = 500;
       const day = progress.dayStr();
@@ -594,7 +594,7 @@ function handlePhaseEnd(info) {
     const minutes = strict ? 0 : info.minutes;
     const res = store.mutate((dd) => {
       if (info.abandon) dd.counters.abandons = (dd.counters.abandons || 0) + 1;
-      const r = progress.focusRewards(dd, minutes, false, { kills: killCount(info.kills), abandoned: true });
+      const r = progress.focusRewards(dd, minutes, false, { kills: killCount(info.kills), abandoned: true, iron: !!(session && session.ironAtStart === true) });
       if (info.minutes > 0) {
         dd.sessions.unshift({ id: now, start: info.startedAt, end: now, min: info.minutes, completed: false, kills: info.kills, taskId: info.taskId, label: info.label, mode: info.mode });
         if (dd.sessions.length > 500) dd.sessions.length = 500;

@@ -140,7 +140,7 @@
   'progress.level': 'Level', 'progress.level.sub': '{into} / {need} XP · {total} XP total',
   'fmt.days.zero': '{n} days', 'fmt.days.one': '{n} day', 'fmt.days.two': '{n} days', 'fmt.days.few': '{n} days', 'fmt.days.many': '{n} days', 'fmt.days.other': '{n} days',
   'progress.streak': 'Streak',
-  'progress.total': 'Total focus',
+  'progress.total': 'Total focus', 'progress.total.split': 'Normal: {normal} · Iron: {iron}',
   'progress.week': 'Last 7 days', 'progress.map': 'Last 13 weeks', 'progress.map.sub': 'Each square is a day. Darker means more focus time.',
   'progress.map.less': 'Less', 'progress.map.more': 'More',
   'progress.journey': '{name}’s journey', 'progress.journey.start': 'Start',
