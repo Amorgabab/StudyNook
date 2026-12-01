@@ -96,7 +96,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 └───────────┴──────────────────────────────────────────────────┘
 ```
 
-* Titlebar: draggable, 44 px, `--bg`. Left: 20 px app mark (rounded square, accent, `book-open` icon) + "StudyNook" 14/600. No greeting text. Right: level chip (`Lv 4 · 62%` with 48 px progress bar), streak chip (`flame` in golden `--streak` + number), window buttons 40 × 32 (`minus`, `x`), close hover = `--danger`.
+* Titlebar: draggable, 44 px, `--bg`. Left: 24 px app icon (`app/ui/img/app-icon.png`, the same Mochi art as the exe and tray) + "StudyNook" 14/600. No greeting text. Right: level chip (`Lv 4 · 62%` with 48 px progress bar), streak chip (`flame` in golden `--streak` + number), window buttons 40 × 32 (`minus`, `x`), close hover = `--danger`.
 * Sidebar: 216 px, `--surface`, right border. Nav item 40 px high, 12 px horizontal padding, 20 px icon + 14/500 label, radius 8. Active: `--accent-soft` background, `--accent` icon + label. Bottom status block: two rows ("App guard", "Extension") each with a 8 px status dot and state text.
 * Below 980 px window width the sidebar collapses to 64 px (icons only, label in tooltip).
 * Every page starts with a **page header**: title (22/650), one-line subtitle (13, muted), optional right-aligned actions. 24 px below it.
@@ -131,7 +131,7 @@ Every emoji in the app, extension and windows is removed. Mapping:
 | Nav: Garden → Progress | 🌷 | `chart-column` |
 | Nav: Settings | ⚙️ | `settings` |
 | Nav: Help | 💡 | `circle-question-mark` |
-| App mark / title | 🪺 | `book-open` in accent square |
+| App mark / title | 🪺 | the app icon image (`img/app-icon.png`), not a glyph |
 | Streak | 🔥 | `flame` |
 | Level | 🌱 | `award` |
 | Pomodoro mode | 🍅 | `timer` |
@@ -167,7 +167,7 @@ Every emoji in the app, extension and windows is removed. Mapping:
 | Help topics | 🌱🧸🌐🐱🛟💾 | `rocket`, `timer`, `app-window`, `globe`, `chart-column`, `settings`, `database`, `wrench` |
 | Mini timer pet | stage emoji | stage icon (above) |
 | Warning card | 🕊️ | `bell-ring` |
-| Extension popup logo / sync / reload | 🪺 🔄 ⚡ | `book-open` / `refresh-cw` / `rotate-ccw` |
+| Extension popup logo / sync / reload | 🪺 🔄 ⚡ | app icon image (`icons/icon48.png`) / `refresh-cw` / `rotate-ccw` |
 | Blocked page cat / zzz / moon | 🐱 💤 | `moon` in a soft circle; decorative zzz and moon blob removed |
 
 Icons are inline SVG generated from `lucide-static` (ISC licence) into `app/shared/icons.js`
@@ -214,8 +214,7 @@ button) and is validated in the main process (`settings:set`) and on load
 | Notifications (`bell`) | Focus finished | toggle | | on | `settings.notify.focusEnd` |
 | | Break finished | toggle | | on | `settings.notify.breakEnd` |
 | | Blocker warnings | toggle | (extension gone, app closed) | on | `settings.notify.blocker` |
-| Sound (`volume-2`) | Interface sounds | toggle | | on | `settings.sound.ui` |
-| | Chimes | toggle | | on | `settings.sound.chimes` |
+| Sound (`volume-2`) | Notification sound | toggle | | on | `settings.sound.chimes` |
 | | Ambience volume | slider | 0–100 % | 60 % | `settings.sound.volume` |
 | | Ambience files | button "Open sounds folder" | — | — | (action) |
 | Data & privacy (`database`) | Back up now · Open backups folder | buttons | — | — | (action) |

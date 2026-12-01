@@ -29,6 +29,7 @@ suite('tour · structure', () => {
   test('every step uses an icon that exists', () => {
     const Icons = require('../app/shared/icons.js');
     for (const s of steps) {
+      if (/appIcon:\s*true/.test(s)) continue;   // the welcome card shows the app icon image
       const name = /icon:\s*'([^']+)'/.exec(s)[1];
       expect(Icons.has(name)).toBe(true);
     }

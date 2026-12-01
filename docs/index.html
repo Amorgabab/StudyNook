@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://amorgabab.github.io/StudyNook/">
 <meta property="og:image" content="https://amorgabab.github.io/StudyNook/assets/focus-light.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C8643F'/%3E%3Cpath d='M16 10.5C14.4 9.3 12.2 8.8 9.5 9v12c2.7-.2 4.9.3 6.5 1.5 1.6-1.2 3.8-1.7 6.5-1.5V9c-2.7-.2-4.9.3-6.5 1.5Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M16 10.5v12' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/app-icon.png">
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations")}
 :root{--bg:#F7F5F2;--surface:#fff;--surface-2:#F2EFEB;--border:#E6E1DB;--border-strong:#D4CDC5;--text:#1F1B18;--muted:#6B625B;--accent:#C8643F;--accent-hover:#B4552F;--accent-soft:#F8E9E2;--on-accent:#fff;--shadow:0 1px 2px rgba(31,27,24,.06);--shadow-lg:0 20px 50px rgba(31,27,24,.14);--ring:0 0 0 3px rgba(200,100,63,.35);color-scheme:light}
@@ -27,7 +27,7 @@ a{color:inherit}
 .skip:focus{left:8px}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650;text-decoration:none}
-.mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center}
+.mark{width:28px;height:28px;display:block;flex:0 0 auto}
 .nav ul{display:flex;gap:6px;list-style:none;align-items:center}
 .nav ul a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:500}
 .nav ul a:hover{color:var(--text);background:var(--surface-2)}
@@ -83,7 +83,7 @@ footer a{color:var(--text)}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap nav">
-  <a class="brand" href="#top" id="top"><span class="mark"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg></span>StudyNook</a>
+  <a class="brand" href="#top" id="top"><img class="mark" src="assets/app-icon.png" alt="StudyNook icon" width="28" height="28">StudyNook</a>
   <nav aria-label="Main"><ul>
     <li><a href="#features">Features</a></li><li><a href="#screens">Screenshots</a></li><li><a href="#install">Install</a></li>
     <li><a class="btn" href="https://github.com/Amorgabab/StudyNook"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>GitHub</a></li>

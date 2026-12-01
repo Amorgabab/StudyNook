@@ -18,7 +18,6 @@
   }
 
   function labels() {
-    $('mark').innerHTML = ico('book-open', 14);
     $('sync').innerHTML = ico('refresh-cw'); $('sync').title = t('pop.sync'); $('sync').setAttribute('aria-label', t('pop.sync'));
     $('stale-txt').textContent = t('pop.stale');
     $('fixstale').innerHTML = ico('rotate-ccw') + '<span>' + t('pop.reload') + '</span>';

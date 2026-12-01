@@ -1,10 +1,10 @@
 /* ============================================================
-   StudyNook · audio.js — ambience + UI sounds
+   StudyNook · audio.js — ambience + notification sound
    Ambience prefers REAL recordings: if the app folder contains
    assets/sounds/<name>.mp3 (rain / waves / fire / cafe) it loops
    them gaplessly through WebAudio. Otherwise it falls back to
-   synthesized noise beds. Clicks and chimes are synthetic; the
-   achievement, level-up and stage-up sounds are recordings in app/ui/sfx/.
+   synthesized noise beds. The only other sound is the notification
+   in app/ui/sfx/notify.mp3 (a focus round or a break ends).
    ============================================================ */
 'use strict';
 window.Audio2 = (function () {
@@ -14,7 +14,7 @@ window.Audio2 = (function () {
   function ac() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();   // chimes and clicks: fixed level
+      master = ctx.createGain();   // fixed output level
       master.gain.value = 0.6;
       master.connect(ctx.destination);
       ambBus = ctx.createGain();   // ambience only: the volume slider drives this
@@ -24,7 +24,7 @@ window.Audio2 = (function () {
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
-  /** The ambience volume (Focus page slider). Chimes and clicks keep their own level. */
+  /** The ambience volume (Focus page slider). The notification keeps its own level. */
   function setVolume(v) {
     volume = Math.max(0, Math.min(1, v));
     if (ambBus) ambBus.gain.setTargetAtTime(volume, ac().currentTime, 0.1);
@@ -150,77 +150,25 @@ window.Audio2 = (function () {
     return true;
   }
 
-  /* ---------- one-shot sounds: synthesized ---------- */
-  function tone(freq, t0, dur, type = 'sine', vol = 0.16, attack = 0.015) {
-    const c = ac();
-    const o = c.createOscillator(); o.type = type; o.frequency.value = freq;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(master);
-    o.start(t0); o.stop(t0 + dur + 0.05);
-  }
-  function bell(freq, t0, dur, vol) {
-    tone(freq, t0, dur, 'sine', vol, 0.01);
-    tone(freq * 2.756, t0, dur * 0.4, 'sine', vol * 0.22, 0.005);
-    tone(freq * 5.4, t0, dur * 0.18, 'sine', vol * 0.08, 0.005);
-  }
-  function click() { if (!enabled.ui) return; tone(1500, ac().currentTime, 0.035, 'sine', 0.028, 0.002); }
-  function chime() {
+  /* ---------- the one attention sound ----------
+     StudyNook stays quiet: no clicks, pops or reward jingles. The only
+     one-shot is a short notification (app/ui/sfx/notify.mp3) when a
+     focus round ends and the break starts, and when a break ends.
+     Settings → Sound → "Notification sound" turns it off. */
+  let notifyBase = null;
+  function notify() {
     if (!enabled.chimes) return;
-    const t = ac().currentTime;
-    bell(523.25, t, 1.5, 0.11);
-    bell(659.25, t + 0.18, 1.5, 0.11);
-    bell(783.99, t + 0.36, 1.7, 0.11);
-    bell(1046.5, t + 0.6, 2.0, 0.08);
-  }
-  function chimeSoft() {
-    if (!enabled.chimes) return;
-    const t = ac().currentTime;
-    bell(659.25, t, 1.2, 0.09);
-    bell(880, t + 0.22, 1.4, 0.08);
-  }
-  function begin() {
-    if (!enabled.chimes) return;
-    const t = ac().currentTime;
-    bell(392, t, 0.9, 0.08);
-    bell(523.25, t + 0.16, 1.2, 0.09);
-  }
-  function pop() {
-    if (!enabled.ui) return;
-    const t = ac().currentTime;
-    tone(587.33, t, 0.1, 'triangle', 0.1, 0.004);
-    tone(880, t + 0.07, 0.14, 'triangle', 0.08, 0.004);
-  }
-  /* ---------- one-shot sounds: recordings ----------
-     The three reward moments play short recordings from app/ui/sfx/,
-     level-matched to -20 LUFS.
-     Each one is preloaded once and cloned per play. */
-  const SFX = {
-    achievement: { file: 'achievement', vol: 0.5, kind: 'ui' },   // an achievement unlocks
-    levelUp: { file: 'levelup', vol: 0.5, kind: 'chimes' },       // a new level
-    stageUp: { file: 'stageup', vol: 0.5, kind: 'chimes' },       // Mochi grows a stage
-  };
-  const cache = {};
-  function play(id) {
-    const s = SFX[id];
-    if (!s || !enabled[s.kind]) return;
     try {
-      let base = cache[id];
-      if (!base) { base = cache[id] = new window.Audio('sfx/' + s.file + '.mp3'); base.preload = 'auto'; }
-      const a = base.cloneNode();
-      a.volume = s.vol;
+      if (!notifyBase) { notifyBase = new window.Audio('sfx/notify.mp3'); notifyBase.preload = 'auto'; }
+      const a = notifyBase.cloneNode();
+      a.volume = 0.8;
       const p = a.play();
       if (p && p.catch) p.catch(() => {});
     } catch (e) { /* no audio device: stay silent */ }
   }
-  const achievement = () => play('achievement');
-  const levelUp = () => play('levelUp');
-  const stageUp = () => play('stageUp');
 
-  const enabled = { ui: true, chimes: true };
-  function setEnabled(u) { enabled.ui = !!u.ui; enabled.chimes = !!u.chimes; }
+  const enabled = { chimes: true };
+  function setEnabled(u) { enabled.chimes = !!u.chimes; }
 
-  return { startAmbience, stopAmbience, setVolume, click, added: pop, done: pop, achievement, begin, chime, chimeSoft, levelUp, stageUp, SFX, setEnabled, resume: ac };
+  return { startAmbience, stopAmbience, setVolume, notify, setEnabled, resume: ac };
 })();

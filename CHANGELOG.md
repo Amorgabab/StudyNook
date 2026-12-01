@@ -9,6 +9,19 @@ the readable version of it.
 
 ## Unreleased
 
+- **The app icon everywhere.** The taskbar, Start menu shortcut and notifications could show
+  Electron's atom or Windows' blank file icon. The app now uses the installer's app id
+  (`app.studynook.desktop`) so Windows matches it to its shortcut, the installer makes its own
+  shortcuts (they carry that id), and `icon.ico` holds classic bitmap images at 16 to 64 px (plus
+  256 px) instead of PNG-only images that some parts of Windows cannot read. The window and tray
+  use the `.ico` so each spot gets a sharp size.
+- **App icon instead of the book.** The mark next to "StudyNook" in the title bar, the extension
+  popup (extension 1.4.4), the first welcome tour card and the website now show the Mochi app icon.
+- **Quieter app.** Button clicks, task pops, the session-start chime and the achievement /
+  level-up / stage-up sounds are gone. The one sound left is a short notification when a focus round
+  ends (your break starts) and when a break ends; Windows' own toast sound is muted for those two so
+  it does not ring twice. Settings → Sound now has a single "Notification sound" switch. Ambience
+  is unchanged.
 - **Readable Apps Library.** App names in Apps → Library showed as one letter and "…" because the
   Block / Allow buttons took almost the whole tile. Tiles are wider now (two per row), names are shown in
   full and wrap if needed, and the buttons move under the name only in a very narrow window.

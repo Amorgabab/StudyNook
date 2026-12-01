@@ -163,7 +163,7 @@
           ['Minuteur', 'Durées des tours et des pauses, tours avant une pause longue, démarrage automatique, mode strict, session Iron et durée du verrouillage.'],
           ['Blocage', 'Quand la garde fonctionne, liste de blocage ou d’autorisation, ce qui se passe quand une appli bloquée s’ouvre, délai d’avertissement, fréquence de vérification, quand le blocage des sites fonctionne, pause d’urgence.'],
           ['Notifications', 'Concentration terminée, pause terminée, alertes de blocage.'],
-          ['Son', 'Sons de l’interface, carillons, fichiers d’ambiance personnalisés.'],
+          ['Son', 'Son de notification, fichiers d’ambiance personnalisés.'],
           ['Données et confidentialité', 'Sauvegardes, export, import, dossier des données, réinitialisation.'],
           ['À propos', 'Version, visite guidée, aide.']
         ] } },

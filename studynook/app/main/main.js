@@ -46,6 +46,9 @@ const BUNDLED_SOUNDS_DIR = app.isPackaged ? path.join(process.resourcesPath, 'so
 const EXT_DIR = app.isPackaged ? path.join(process.resourcesPath, 'extension') : path.join(APP_ROOT, 'extension');
 const UI = (f) => path.join(__dirname, '..', 'ui', f);
 const ASSET = (f) => path.join(APP_ROOT, 'assets', f);
+const APP_ID = 'app.studynook.desktop';
+// Windows picks the right size out of the multi-size .ico (16 to 256 px) for the title bar, taskbar and tray.
+const APP_ICON = process.platform === 'win32' ? ASSET('icon.ico') : ASSET('icon-256.png');
 // Plain-text trail of boots, quits, crashes and watchdog relaunches (data/lifecycle.log).
 const lifeLog = Lifecycle.makeLogger(path.join(DATA_DIR, 'lifecycle.log'), 'app');
 
@@ -248,7 +251,9 @@ app.whenReady().then(() => {
   // A second copy must not boot at all: it would race the first for the data
   // files, session.json recovery and the bridge port while it quits.
   if (!gotLock) return;
-  if (process.platform === 'win32') app.setAppUserModelId('StudyNook');
+  // Must equal build.appId: the installer's shortcuts carry this id, and Windows takes the taskbar
+  // and notification icon from the shortcut whose id matches. Any other id left a blank icon there.
+  if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
   // Sounds are optional. A read-only folder here used to throw out of boot and
   // leave the student with no window at all.
   try { fs.mkdirSync(SOUNDS_DIR, { recursive: true }); } catch (e) { console.error('[sounds]', e.message); }
@@ -386,7 +391,7 @@ process.on('uncaughtException', (e) => {
 ------------------------------------------------------------ */
 function baseWindowOpts(extra) {
   return Object.assign({
-    icon: ASSET('icon-256.png'),
+    icon: APP_ICON,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -494,9 +499,10 @@ function showReminderWindow(payload) {
 function hideReminderWindow() { if (remindWin && !remindWin.isDestroyed() && remindWin.isVisible()) remindWin.hide(); }
 
 function createTray() {
-  const img = nativeImage.createFromPath(ASSET('icon-32.png'));
+  let img = nativeImage.createFromPath(process.platform === 'win32' ? ASSET('icon.ico') : ASSET('icon-32.png'));
+  if (img.isEmpty()) img = nativeImage.createFromPath(ASSET('icon-32.png'));
   if (img.isEmpty()) return; // assets missing → skip tray gracefully
-  tray = new Tray(img.resize({ width: 16, height: 16 }));
+  tray = new Tray(process.platform === 'win32' ? img : img.resize({ width: 16, height: 16 }));
   tray.setToolTip('StudyNook');
   tray.on('click', () => { win && (win.show(), win.focus()); });
   buildTrayMenu();
@@ -661,7 +667,10 @@ function notify(title, body, kind) {
   const prefs = (store && store.data.settings.notify) || {};
   if (kind && prefs[kind] === false) return;
   try {
-    if (Notification.isSupported()) new Notification({ title, body, icon: ASSET('icon-32.png') }).show();
+    // The window plays its own notification sound for these two (Settings → Sound), so Windows' toast
+    // sound would make it ring twice.
+    const ownSound = (kind === 'focusEnd' || kind === 'breakEnd') && !!(store && store.data.settings.sound && store.data.settings.sound.chimes);
+    if (Notification.isSupported()) new Notification({ title, body, icon: ASSET('icon-256.png'), silent: ownSound }).show();
   } catch (e) {}
 }
 

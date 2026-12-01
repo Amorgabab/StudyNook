@@ -165,7 +165,7 @@
           ['Focus timer', 'Round and break lengths, rounds before a long break, auto-start, strict mode, Iron session and its lock length.'],
           ['Blocking', 'When the app guard runs, blocklist or allowlist, what happens when a blocked app opens, warning time, check interval, when website blocking runs, emergency pause.'],
           ['Notifications', 'Focus finished, break finished, blocker warnings.'],
-          ['Sound', 'Interface sounds, chimes, custom ambience files.'],
+          ['Sound', 'Notification sound, custom ambience files.'],
           ['Data & privacy', 'Backups, export, import, data folder, reset.'],
           ['About', 'Version, welcome tour, Help.']
         ] } },

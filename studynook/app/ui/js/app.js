@@ -43,7 +43,7 @@ window.App = (function () {
     nook.on('toast', (p) => { if (p && p.title) App.toast(String(p.title), p.msg ? String(p.msg) : '', { ms: 12000, kind: 'warning' }); });
     const snap = await nook.invoke('get-snapshot');
     App.state = snap;
-    Audio2.setEnabled({ ui: snap.data.settings.sound.ui, chimes: snap.data.settings.sound.chimes });
+    Audio2.setEnabled({ chimes: snap.data.settings.sound.chimes });
     Audio2.setVolume(snap.data.settings.sound.volume);
     applyPrefs();
     bindChrome();
@@ -66,8 +66,6 @@ window.App = (function () {
   /* ---------------- chrome: titlebar + sidebar ---------------- */
   function buildChrome() {
     document.title = 'StudyNook';
-    const mark = document.getElementById('brand-mark');
-    mark.innerHTML = ''; mark.appendChild(N.icon('book-open', 14));
     const bmin = document.getElementById('btn-min'), bclose = document.getElementById('btn-close');
     bmin.innerHTML = ''; bmin.appendChild(N.icon('minus', 16)); bmin.title = t('win.minimize'); bmin.setAttribute('aria-label', t('win.minimize'));
     bclose.innerHTML = ''; bclose.appendChild(N.icon('x', 16)); bclose.title = t('win.hide'); bclose.setAttribute('aria-label', t('win.hide'));
@@ -89,7 +87,6 @@ window.App = (function () {
     document.getElementById('btn-close').addEventListener('click', () => {
       nook.invoke('win:close').then((ok) => { if (ok) App.toast(t('toast.hidden.t'), t('toast.hidden.d')); });
     });
-    document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.classList.contains('mochi-box')) Audio2.click(); }, true);
   }
   App.go = function (view, opts) {
     App.view = view;
@@ -263,11 +260,11 @@ window.App = (function () {
   /* ---------------- events from the engine ---------------- */
   function onSessionEvent(ev) {
     if (ev.kind === 'focus-complete') {
-      Audio2.chime();
+      Audio2.notify();
       App.moodOverride = { mood: 'celebrate', until: Date.now() + 12000 };
       App.toast(t('toast.focusDone.t', { xp: ev.xp }), t('toast.focusDone.d', { min: NookI18n.minutes(ev.minutes) }), { kind: 'success' });
     } else if (ev.kind === 'break-end') {
-      Audio2.chimeSoft();
+      Audio2.notify();
       App.toast(t('toast.breakDone.t'), t('toast.breakDone.d'));
     } else if (ev.kind === 'abandon') {
       App.moodOverride = { mood: 'sad', until: Date.now() + 45000 };
@@ -276,9 +273,9 @@ window.App = (function () {
     renderView();
   }
   function onReward(ev) {
-    if (ev.kind === 'achievement') { Audio2.achievement(); App.toast(t('toast.achievement', { name: t('ach.' + ev.id + '.name') }), t('ach.' + ev.id + '.desc'), { kind: 'success', icon: 'trophy' }); }
-    else if (ev.kind === 'levelup') { Audio2.levelUp(); App.toast(t('toast.levelup', { n: ev.level }), App.levelTitle(ev.level), { kind: 'success', icon: 'award' }); }
-    else if (ev.kind === 'stageup') { Audio2.stageUp(); App.moodOverride = { mood: 'celebrate', until: Date.now() + 12000 }; App.toast(App.stageName(ev.stage.id), t('stage.' + ev.stage.id + '.blurb'), { kind: 'success', icon: App.STAGE_ICONS[ev.stage.id] }); }
+    if (ev.kind === 'achievement') { App.toast(t('toast.achievement', { name: t('ach.' + ev.id + '.name') }), t('ach.' + ev.id + '.desc'), { kind: 'success', icon: 'trophy' }); }
+    else if (ev.kind === 'levelup') { App.toast(t('toast.levelup', { n: ev.level }), App.levelTitle(ev.level), { kind: 'success', icon: 'award' }); }
+    else if (ev.kind === 'stageup') { App.moodOverride = { mood: 'celebrate', until: Date.now() + 12000 }; App.toast(App.stageName(ev.stage.id), t('stage.' + ev.stage.id + '.blurb'), { kind: 'success', icon: App.STAGE_ICONS[ev.stage.id] }); }
     renderView();
   }
   function onGuard(ev) {
@@ -395,7 +392,7 @@ window.App = (function () {
      centred with no ring. Only the accent token colours the ring, so it fits every theme. */
   const TOUR_PHASES = ['tour.ph1', 'tour.ph2', 'tour.ph3', 'tour.ph4'];
   const TOUR = [
-    { ph: 0, key: 'tour.1', icon: 'book-open', view: 'home', target: null },
+    { ph: 0, key: 'tour.1', appIcon: true, view: 'home', target: null },
     { ph: 0, key: 'tour.2', icon: 'timer', view: 'home', target: ['#home-start', '#ring-time'] },
     { ph: 1, key: 'tour.3', icon: 'app-window', view: 'apps', target: ['.navbtn[data-view="apps"]'] },
     { ph: 1, key: 'tour.4', icon: 'globe', view: 'sites', target: ['.pair-code', '.navbtn[data-view="sites"]'] },
@@ -458,7 +455,8 @@ window.App = (function () {
       ring = N.el('div', { class: 'tour-ring', 'aria-hidden': 'true' });
       card = N.el('div', { class: 'tour' },
         N.el('div', { class: 'overline', text: t('tour.phase', { n: NookI18n.num(s.ph + 1), total: NookI18n.num(TOUR_PHASES.length), name: t(TOUR_PHASES[s.ph]) }) }),
-        N.el('div', { class: 'item-icon' + (s.streak ? ' streak-icon' : '') }, N.icon(s.icon, 24)),
+        s.appIcon ? N.el('img', { class: 'tour-app-icon', src: 'img/app-icon.png', alt: '', width: 48, height: 48 })
+          : N.el('div', { class: 'item-icon' + (s.streak ? ' streak-icon' : '') }, N.icon(s.icon, 24)),
         N.el('h3', { text: t(s.key + '.t') }),
         N.el('p', { text: t(s.key + '.d') }),
         N.el('div', { class: 'tour-dots' }, ...inPhase.map((x) => N.el('i', { class: x === s ? 'on' : '' }))),

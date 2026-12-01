@@ -209,7 +209,7 @@
   'set.n.focusEnd': 'Concentración terminada', 'set.n.focusEnd.desc': 'Cuando termina una ronda de concentración.',
   'set.n.breakEnd': 'Descanso terminado', 'set.n.breakEnd.desc': 'Cuando termina un descanso.',
   'set.n.blocker': 'Avisos del bloqueador', 'set.n.blocker.desc': 'Cuando la extensión deja de responder durante la concentración.',
-  'set.s.ui': 'Sonidos de la interfaz', 'set.s.ui.desc': 'Clics suaves en los botones y un sonido breve al añadir o terminar una tarea.', 'set.s.chimes': 'Campanillas', 'set.s.chimes.desc': 'Una campanilla al empezar una sesión, al terminar una ronda o un descanso, o al subir de nivel.',
+  'set.s.chimes': 'Sonido de aviso', 'set.s.chimes.desc': 'Un sonido breve cuando termina una ronda de concentración y empieza el descanso, y cuando termina un descanso.',
   'set.s.files': 'Archivos de ambiente', 'set.s.files.desc': 'Añade tus propios audios de lluvia, fuego, olas o cafetería para sustituir los sonidos integrados.',
   'set.s.files.open': 'Abrir carpeta de sonidos',
   'set.d.backup': 'Copias de seguridad', 'set.d.backup.desc': 'Cada día se hace una copia automática; se guardan las 7 últimas.',

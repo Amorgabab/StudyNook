@@ -218,7 +218,7 @@
   'set.n.focusEnd': 'Focus finished', 'set.n.focusEnd.desc': 'When a focus round completes.',
   'set.n.breakEnd': 'Break finished', 'set.n.breakEnd.desc': 'When a break is over.',
   'set.n.blocker': 'Blocker warnings', 'set.n.blocker.desc': 'When the browser extension stops responding during focus.',
-  'set.s.ui': 'Interface sounds', 'set.s.ui.desc': 'Soft clicks on buttons, and a pop when you add or finish a task.', 'set.s.chimes': 'Chimes', 'set.s.chimes.desc': 'A chime when a session starts, a round or break ends, or you level up.',
+  'set.s.chimes': 'Notification sound', 'set.s.chimes.desc': 'A short sound when a focus round ends and your break starts, and when a break ends.',
   'set.s.files': 'Ambience files', 'set.s.files.desc': 'Add rain, fire, waves or cafe audio files to replace the built-in sounds.',
   'set.s.files.open': 'Open sounds folder',
   'set.d.backup': 'Backups', 'set.d.backup.desc': 'A backup is made automatically every day; the last 7 are kept.',

@@ -163,7 +163,7 @@
           ['Temporizador', 'Duración de rondas y descansos, rondas antes de un descanso largo, inicio automático, modo estricto, sesión Iron y duración del bloqueo.'],
           ['Bloqueo', 'Cuándo funciona la guardia, lista de bloqueo o de permitidas, qué pasa al abrirse una app bloqueada, tiempo de aviso, frecuencia de comprobación, cuándo funciona el bloqueo de sitios, pausa de emergencia.'],
           ['Notificaciones', 'Concentración terminada, descanso terminado, avisos del bloqueador.'],
-          ['Sonido', 'Sonidos de la interfaz, campanillas, archivos de ambiente propios.'],
+          ['Sonido', 'Sonido de aviso, archivos de ambiente propios.'],
           ['Datos y privacidad', 'Copias de seguridad, exportar, importar, carpeta de datos, restablecer.'],
           ['Acerca de', 'Versión, recorrido de bienvenida, ayuda.']
         ] } },
