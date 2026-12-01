@@ -15,8 +15,10 @@ the readable version of it.
   shortcuts (they carry that id), and `icon.ico` holds classic bitmap images at 16 to 64 px (plus
   256 px) instead of PNG-only images that some parts of Windows cannot read. The window and tray
   use the `.ico` so each spot gets a sharp size.
-- **App icon instead of the book.** The mark next to "StudyNook" in the title bar, the extension
-  popup (extension 1.4.4), the first welcome tour card and the website now show the Mochi app icon.
+- **New app icon.** A new icon (a cat on an open book, on a dark rounded square) replaces the old one
+  in the exe, installer, shortcuts, window, tray, notifications and the extension. The mark next to
+  "StudyNook" in the title bar, the extension popup (extension 1.4.4), the first welcome tour card and
+  the website show it instead of the book glyph.
 - **Quieter app.** Button clicks, task pops, the session-start chime and the achievement /
   level-up / stage-up sounds are gone. The one sound left is a short notification when a focus round
   ends (your break starts) and when a break ends; Windows' own toast sound is muted for those two so

@@ -96,7 +96,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 └───────────┴──────────────────────────────────────────────────┘
 ```
 
-* Titlebar: draggable, 44 px, `--bg`. Left: 24 px app icon (`app/ui/img/app-icon.png`, the same Mochi art as the exe and tray) + "StudyNook" 14/600. No greeting text. Right: level chip (`Lv 4 · 62%` with 48 px progress bar), streak chip (`flame` in golden `--streak` + number), window buttons 40 × 32 (`minus`, `x`), close hover = `--danger`.
+* Titlebar: draggable, 44 px, `--bg`. Left: 24 px app icon (`app/ui/img/app-icon.png`, the same art as the exe and tray) + "StudyNook" 14/600. No greeting text. Right: level chip (`Lv 4 · 62%` with 48 px progress bar), streak chip (`flame` in golden `--streak` + number), window buttons 40 × 32 (`minus`, `x`), close hover = `--danger`.
 * Sidebar: 216 px, `--surface`, right border. Nav item 40 px high, 12 px horizontal padding, 20 px icon + 14/500 label, radius 8. Active: `--accent-soft` background, `--accent` icon + label. Bottom status block: two rows ("App guard", "Extension") each with a 8 px status dot and state text.
 * Below 980 px window width the sidebar collapses to 64 px (icons only, label in tooltip).
 * Every page starts with a **page header**: title (22/650), one-line subtitle (13, muted), optional right-aligned actions. 24 px below it.
