@@ -28,10 +28,14 @@ function weekTracker(streak) {
   for (let i = back; i > back - 7; i--) keys.push(N.dayKey(i));
   const full = keys.every((k) => inStreak.has(k));
   const today = N.dayKey(0);
-  return N.el('div', { class: 'week-track', role: 'img', 'aria-label': t('progress.streak') + ': ' + keys.filter((k) => inStreak.has(k)).length + '/7' },
-    ...keys.map((k, i) => N.el('div', { class: 'wk-day' },
-      N.el('i', { class: 'wk-dot' + (inStreak.has(k) ? ' on' : '') + (full && i === 6 ? ' diamond' : '') + (k === today ? ' today' : ''), title: NookI18n.date(new Date(k + 'T12:00:00').getTime()) }),
-      N.el('span', { class: 'caption', text: NookI18n.date(new Date(k + 'T12:00:00').getTime(), { weekday: 'narrow' }) }))));
+  const dateOf = (k) => new Date(k + 'T12:00:00').getTime();
+  // dots in the shared .stat-meter row (level with the XP bar and the Normal / Iron line), letters below
+  return [
+    N.el('div', { class: 'stat-meter week-track', role: 'img', 'aria-label': t('progress.streak') + ': ' + keys.filter((k) => inStreak.has(k)).length + '/7' },
+      ...keys.map((k, i) => N.el('i', { class: 'wk-dot' + (inStreak.has(k) ? ' on' : '') + (full && i === 6 ? ' diamond' : '') + (k === today ? ' today' : ''), title: NookI18n.date(dateOf(k)) }))),
+    N.el('div', { class: 'stat-under week-track', 'aria-hidden': 'true' },
+      ...keys.map((k) => N.el('span', { class: 'caption', text: NookI18n.date(dateOf(k), { weekday: 'narrow' }) })))
+  ];
 }
 
 Views.garden = function (c) {
@@ -43,18 +47,18 @@ Views.garden = function (c) {
   const level = N.card(t('progress.level'), 'award', null, 'stat-card');
   const levelTitle = App.levelTitle(lp.level);
   level.appendChild(N.el('div', { class: 'big-num', text: levelTitle, title: levelTitle }));
-  level.appendChild(N.el('div', { class: 'progress', style: 'margin:var(--s-3) 0 var(--s-2)' }, N.el('span', { style: 'width:' + Math.round(lp.pct * 100) + '%' })));
-  level.appendChild(N.el('div', { class: 'caption tnum', text: t('progress.level.sub', { into: NookI18n.num(lp.into), need: NookI18n.num(lp.need), total: NookI18n.num(d.xp) }) }));
+  level.appendChild(N.el('div', { class: 'stat-meter' }, N.el('div', { class: 'progress grow' }, N.el('span', { style: 'width:' + Math.round(lp.pct * 100) + '%' }))));
+  level.appendChild(N.el('div', { class: 'caption tnum stat-under', text: t('progress.level.sub', { into: NookI18n.num(lp.into), need: NookI18n.num(lp.need), total: NookI18n.num(d.xp) }) }));
 
   const streak = N.card(t('progress.streak'), 'flame', null, 'stat-card streak-card');
   streak.appendChild(N.el('div', { class: 'big-num', text: NookI18n.plural('fmt.days', d.streak.current) }));
-  streak.appendChild(weekTracker(d.streak));
+  streak.append(...weekTracker(d.streak));
 
   const allMin = Object.values(d.daily).reduce((a, v) => a + (v.min || 0), 0);
   const totals = N.card(t('progress.total'), 'clock', null, 'stat-card');
   const ironMin = Object.values(d.daily).reduce((a, v) => a + Math.min(v.min || 0, Number(v.iron) || 0), 0);
   totals.appendChild(N.el('div', { class: 'big-num', text: NookI18n.minutes(allMin) }));
-  totals.appendChild(N.el('div', { class: 'caption tnum stat-sub', text: t('progress.total.split', { normal: NookI18n.minutesShort(allMin - ironMin), iron: NookI18n.minutesShort(ironMin) }) }));
+  totals.appendChild(N.el('div', { class: 'stat-meter' }, N.el('span', { class: 'caption tnum', text: t('progress.total.split', { normal: NookI18n.minutesShort(allMin - ironMin), iron: NookI18n.minutesShort(ironMin) }) })));
   c.appendChild(N.el('div', { class: 'grid-3' }, level, streak, totals));
 
   /* ---------- last 7 days + activity map ---------- */
