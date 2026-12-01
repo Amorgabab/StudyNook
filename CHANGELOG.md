@@ -9,6 +9,10 @@ the readable version of it.
 
 ## Unreleased
 
+- **Tasks: roomier add form.** The task name has its own row, the subject, task type and time sit on
+  the row below, and Add task sits alone at the end of a third row.
+- **No more empty Done tab.** Ticking a task removes it, so the Open/Done switch now appears only
+  while older finished tasks are still in the list.
 - **"Close now" tells the truth.** A program running as administrator (Bulk Crap Uninstaller, for
   example) cannot be closed by StudyNook, but the card used to vanish and a "Closed" toast appeared
   anyway, then the warning came back a minute later. Now the card says it could not close the program
