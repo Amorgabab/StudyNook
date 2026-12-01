@@ -33,7 +33,7 @@
           ['Concentración libre', 'Un solo bloque continuo. Elige de 15 a 90 minutos con los botones o escribe cualquier duración de hasta 600 minutos.']
         ] } },
         { h: 'Ambiente' },
-        { p: 'En la página Concentración, usa el interruptor de la tarjeta **Ambiente** para iniciar o detener el sonido. Reproduce el último sonido elegido (lluvia al principio). Elegir un sonido también lo activa. El control de volumen aparece mientras suena.' },
+        { p: 'En la página Concentración, usa el interruptor de la tarjeta **Ambiente** para iniciar o detener el sonido. Reproduce el último sonido elegido (lluvia al principio). Elegir un sonido también lo activa. El control de volumen aparece mientras suena. La flecha al final de la cabecera de la tarjeta la contrae (el interruptor sigue visible), y **Actividad reciente** se contrae igual. StudyNook recuerda lo que contraes.' },
         { h: 'Pausar y terminar' },
         { ul: [
           '**Pausa** detiene el reloj. El bloqueo de apps y sitios sigue activo.',
@@ -97,7 +97,7 @@
         { ol: [
           'Abre Chrome, Edge o Brave y ve a `chrome://extensions`.',
           'Activa el **Modo de desarrollador** (arriba a la derecha).',
-          'Haz clic en **Cargar descomprimida** y elige la carpeta que aparece en la página **Sitios web**.',
+          'Haz clic en **Cargar descomprimida** y elige la carpeta que aparece en la página **Sitios web** (**Copiar ruta** la copia).',
           'Haz clic en el icono de la extensión StudyNook, escribe el código de 6 letras de la página Sitios web y pulsa **Vincular**.'
         ] },
         { h: 'Listas' },

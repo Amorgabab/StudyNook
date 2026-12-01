@@ -33,7 +33,7 @@
           ['Concentration libre', 'Un seul bloc continu. Choisissez 15 à 90 minutes avec les boutons, ou saisissez une durée jusqu’à 600 minutes.']
         ] } },
         { h: 'Ambiance' },
-        { p: 'Sur la page Concentration, utilisez l’interrupteur de la carte **Ambiance** pour lancer ou arrêter le son. Il joue le dernier son choisi (la pluie au début). Choisir un son le lance aussi. Le curseur de volume apparaît pendant la lecture.' },
+        { p: 'Sur la page Concentration, utilisez l’interrupteur de la carte **Ambiance** pour lancer ou arrêter le son. Il joue le dernier son choisi (la pluie au début). Choisir un son le lance aussi. Le curseur de volume apparaît pendant la lecture. La flèche au bout de l’en-tête de la carte la replie (l’interrupteur reste visible), et **Activité récente** se replie de la même façon. StudyNook se souvient de ce que vous avez replié.' },
         { h: 'Pause et arrêt' },
         { ul: [
           '**Pause** arrête le chrono. Le blocage des applis et des sites continue.',
@@ -97,7 +97,7 @@
         { ol: [
           'Ouvrez Chrome, Edge ou Brave et allez sur `chrome://extensions`.',
           'Activez le **Mode développeur** (en haut à droite).',
-          'Cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier indiqué sur la page **Sites web**.',
+          'Cliquez sur **Charger l’extension non empaquetée** et choisissez le dossier indiqué sur la page **Sites web** (**Copier le chemin** le copie).',
           'Cliquez sur l’icône de l’extension StudyNook, saisissez le code à 6 lettres de la page Sites web et cliquez sur **Associer**.'
         ] },
         { h: 'Listes' },

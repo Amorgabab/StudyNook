@@ -3,7 +3,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = dict;
   else { root.NookLang = root.NookLang || {}; root.NookLang.es = dict; }
 })(typeof self !== 'undefined' ? self : this, {
-  'common.add': 'Añadir', 'common.cancel': 'Cancelar', 'common.confirm': 'Confirmar', 'common.delete': 'Eliminar',
+  'common.add': 'Añadir', 'common.collapse': 'Contraer', 'common.expand': 'Expandir', 'common.cancel': 'Cancelar', 'common.confirm': 'Confirmar', 'common.delete': 'Eliminar',
   'common.done': 'Listo', 'common.back': 'Atrás', 'common.next': 'Siguiente',
   'common.increase': 'Aumentar', 'common.decrease': 'Disminuir',
   'unit.min': 'min', 'unit.sec': 's', 'unit.days': 'días',
@@ -113,10 +113,10 @@
   'sites.ext.title': 'Extensión del navegador', 'sites.ext.connected': 'Extensión conectada', 'sites.ext.notConnected': 'Extensión sin conectar',
   'sites.ext.error': 'El enlace local no está disponible', 'sites.ext.lastSeen': 'Vista {when}',
   'sites.ext.notConnected.sub': 'Instálala y vincúlala una vez. Después sigue tus sesiones automáticamente.',
-  'sites.ext.code': 'Código de vinculación', 'sites.ext.copy': 'Copiar código', 'sites.ext.copied': 'Código copiado', 'sites.ext.setup': 'Instalación',
+  'sites.ext.code': 'Código de vinculación', 'sites.ext.copy': 'Copiar código', 'sites.ext.copied': 'Código copiado', 'sites.ext.setup': 'Instalación', 'sites.ext.copyPath': 'Copiar ruta', 'sites.ext.pathCopied': 'Ruta de la carpeta copiada', 'sites.ext.badge': 'Conectada',
   'sites.ext.step1': 'Abre Chrome, Edge o Brave y ve a chrome://extensions.',
   'sites.ext.step2': 'Activa el Modo de desarrollador (arriba a la derecha).',
-  'sites.ext.step3': 'Haz clic en «Cargar descomprimida» y elige esta carpeta: {path}',
+  'sites.ext.step3': 'Haz clic en «Cargar descomprimida» y elige esta carpeta:',
   'sites.ext.step4': 'Haz clic en el icono de la extensión StudyNook, escribe el código y pulsa Vincular.',
   'sites.ext.check': 'Comprobar extensión',
   'sites.ext.standalone': 'Sin la aplicación de escritorio, la extensión sigue funcionando por su cuenta: su ventana tiene un temporizador básico y usa tus últimas listas conocidas.',

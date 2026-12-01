@@ -3,7 +3,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = dict;
   else { root.NookLang = root.NookLang || {}; root.NookLang.ar = dict; }
 })(typeof self !== 'undefined' ? self : this, {
-  'common.add': 'إضافة', 'common.cancel': 'إلغاء', 'common.confirm': 'تأكيد', 'common.delete': 'حذف',
+  'common.add': 'إضافة', 'common.collapse': 'طيّ', 'common.expand': 'توسيع', 'common.cancel': 'إلغاء', 'common.confirm': 'تأكيد', 'common.delete': 'حذف',
   'common.done': 'تم', 'common.back': 'رجوع', 'common.next': 'التالي',
   'common.increase': 'زيادة', 'common.decrease': 'إنقاص',
   'unit.min': 'دقيقة', 'unit.sec': 'ثانية', 'unit.days': 'أيام',
@@ -113,10 +113,10 @@
   'sites.ext.title': 'إضافة المتصفح', 'sites.ext.connected': 'الإضافة متصلة', 'sites.ext.notConnected': 'الإضافة غير متصلة',
   'sites.ext.error': 'الاتصال المحلي غير متاح', 'sites.ext.lastSeen': 'آخر ظهور {when}',
   'sites.ext.notConnected.sub': 'ثبّتها واربطها مرة واحدة، وستتابع جلساتك تلقائيًا بعد ذلك.',
-  'sites.ext.code': 'رمز الربط', 'sites.ext.copy': 'نسخ رمز الربط', 'sites.ext.copied': 'نُسخ رمز الربط', 'sites.ext.setup': 'الإعداد',
+  'sites.ext.code': 'رمز الربط', 'sites.ext.copy': 'نسخ رمز الربط', 'sites.ext.copied': 'نُسخ رمز الربط', 'sites.ext.setup': 'الإعداد', 'sites.ext.copyPath': 'نسخ المسار', 'sites.ext.pathCopied': 'نُسخ مسار المجلد', 'sites.ext.badge': 'متصلة',
   'sites.ext.step1': 'افتح Chrome أو Edge أو Brave وانتقل إلى chrome://extensions.',
   'sites.ext.step2': 'فعّل وضع المطوّر (في الزاوية العلوية).',
-  'sites.ext.step3': 'انقر «تحميل الإضافة غير المضغوطة» واختر هذا المجلد: {path}',
+  'sites.ext.step3': 'انقر «تحميل الإضافة غير المضغوطة» واختر هذا المجلد:',
   'sites.ext.step4': 'انقر أيقونة إضافة StudyNook، وأدخل رمز الربط، ثم انقر «ربط».',
   'sites.ext.check': 'فحص الإضافة',
   'sites.ext.standalone': 'بدون تطبيق سطح المكتب، تعمل الإضافة بمفردها: تحتوي نافذتها على مؤقّت بسيط وتستخدم آخر قوائمك المعروفة.',

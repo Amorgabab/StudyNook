@@ -35,7 +35,7 @@
           ['Free focus', 'One continuous block. Pick 15–90 minutes with the chips, or type any length up to 600 minutes.']
         ] } },
         { h: 'Ambience' },
-        { p: 'On the Focus page, use the switch on the **Ambience** card to start or stop sound. It plays the last sound you chose (Rain at first). Choosing a sound also turns it on. The volume slider appears while a sound is playing.' },
+        { p: 'On the Focus page, use the switch on the **Ambience** card to start or stop sound. It plays the last sound you chose (Rain at first). Choosing a sound also turns it on. The volume slider appears while a sound is playing. The arrow at the end of the card’s header folds it away (the switch stays), and **Recent activity** folds the same way. StudyNook remembers what you folded.' },
         { h: 'Pausing and ending' },
         { ul: [
           '**Pause** stops the clock. App and website blocking keep running.',
@@ -99,7 +99,7 @@
         { ol: [
           'Open Chrome, Edge or Brave and go to `chrome://extensions`.',
           'Turn on **Developer mode** (top-right corner).',
-          'Click **Load unpacked** and choose the folder shown on the **Websites** page.',
+          'Click **Load unpacked** and choose the folder shown on the **Websites** page (**Copy path** copies it).',
           'Click the StudyNook extension icon, enter the 6-letter pairing code from the Websites page and click **Pair**.'
         ] },
         { h: 'Lists' },
