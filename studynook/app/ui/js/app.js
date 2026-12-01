@@ -400,7 +400,7 @@ window.App = (function () {
     { ph: 1, key: 'tour.3', icon: 'app-window', view: 'apps', target: ['.navbtn[data-view="apps"]'] },
     { ph: 1, key: 'tour.4', icon: 'globe', view: 'sites', target: ['.pair-code', '.navbtn[data-view="sites"]'] },
     { ph: 2, key: 'tour.5', icon: 'cat', view: 'home', target: ['.mochi-box'] },
-    { ph: 2, key: 'tour.6', icon: 'flame', view: 'home', target: ['#chip-streak'] },
+    { ph: 2, key: 'tour.6', icon: 'flame', streak: true, view: 'home', target: ['#chip-streak'] },
     { ph: 2, key: 'tour.7', icon: 'chart-column', view: 'garden', target: ['.navbtn[data-view="garden"]'] },
     { ph: 3, key: 'tour.8', icon: 'notebook-pen', view: 'notes', target: ['.navbtn[data-view="notes"]'] },
     { ph: 3, key: 'tour.9', icon: 'settings', view: 'settings', target: ['.navbtn[data-view="settings"]'] },
@@ -458,7 +458,7 @@ window.App = (function () {
       ring = N.el('div', { class: 'tour-ring', 'aria-hidden': 'true' });
       card = N.el('div', { class: 'tour' },
         N.el('div', { class: 'overline', text: t('tour.phase', { n: NookI18n.num(s.ph + 1), total: NookI18n.num(TOUR_PHASES.length), name: t(TOUR_PHASES[s.ph]) }) }),
-        N.el('div', { class: 'item-icon' }, N.icon(s.icon, 24)),
+        N.el('div', { class: 'item-icon' + (s.streak ? ' streak-icon' : '') }, N.icon(s.icon, 24)),
         N.el('h3', { text: t(s.key + '.t') }),
         N.el('p', { text: t(s.key + '.d') }),
         N.el('div', { class: 'tour-dots' }, ...inPhase.map((x) => N.el('i', { class: x === s ? 'on' : '' }))),

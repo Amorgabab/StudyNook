@@ -9,6 +9,11 @@ the readable version of it.
 
 ## Unreleased
 
+- **Tidier Progress summary.** The Level, Streak and Total focus cards are centred, with the level
+  number and its title (Seedling, Sprout…) on separate lines and a shorter XP line
+  (`116 / 400 XP · 1,466 XP total`). The best-streak line and the sessions / tasks / apps-closed
+  counters are gone. A one-day streak reads "1 day" (proper plurals in all four languages), and
+  every streak icon (title bar chip, Streak card, streak achievements, tour) is golden yellow.
 - **Hide the notes list.** A panel icon at the top of the Notes list hides it so the note gets the
   whole width; a slim rail keeps the same icon (and New note) in the same spot to bring it back. The
   choice is remembered.

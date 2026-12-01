@@ -55,6 +55,15 @@
     const h = Math.floor(min / 60), r = min % 60;
     return r ? t('fmt.hmShort', { h: num(h), m: num(r) }) : t('fmt.hShort', { h: num(h) });
   }
+  /** Count with the right plural form: plural('fmt.days', 1) → "1 day".
+      Looks up `key.<category>` (Intl.PluralRules: zero/one/two/few/many/other)
+      and falls back to `key.other`. */
+  function plural(key, n) {
+    let cat = 'other';
+    try { cat = new Intl.PluralRules(locale()).select(n); } catch (e) { /* keep other */ }
+    const d = DICTS[lang] || {};
+    return t(d[key + '.' + cat] !== undefined ? key + '.' + cat : key + '.other', { n: num(n) });
+  }
   /** Timestamp → "just now" / "5 min ago" / "3 h ago" / "2 d ago". */
   function ago(ts) {
     if (!ts) return t('fmt.never');
@@ -65,5 +74,5 @@
     return t('fmt.dAgo', { n: num(Math.floor(s / 86400)) });
   }
 
-  return { t, has, setLang, getLang, num, date, weekday, minutes, minutesShort, ago, LANGS: Object.keys(DICTS), DICTS };
+  return { t, has, setLang, getLang, num, date, weekday, minutes, minutesShort, ago, plural, LANGS: Object.keys(DICTS), DICTS };
 });

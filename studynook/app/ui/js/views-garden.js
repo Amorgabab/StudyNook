@@ -19,20 +19,19 @@ Views.garden = function (c) {
   c.appendChild(N.pageHead(t('progress.title'), t('progress.sub')));
 
   /* ---------- summary ---------- */
-  const level = N.card(t('progress.level'), 'award');
-  const levelText = t('chip.level', { n: NookI18n.num(lp.level) }) + ' · ' + App.levelTitle(lp.level);
-  level.appendChild(N.el('div', { class: 'big-num', text: levelText, title: levelText }));
+  const level = N.card(t('progress.level'), 'award', null, 'stat-card');
+  const levelNum = t('chip.level', { n: NookI18n.num(lp.level) });
+  level.appendChild(N.el('div', { class: 'big-num', text: levelNum, title: levelNum }));
+  level.appendChild(N.el('div', { class: 'stat-title', text: App.levelTitle(lp.level) }));
   level.appendChild(N.el('div', { class: 'progress', style: 'margin:var(--s-3) 0 var(--s-2)' }, N.el('span', { style: 'width:' + Math.round(lp.pct * 100) + '%' })));
-  level.appendChild(N.el('div', { class: 'caption', text: t('progress.level.sub', { into: NookI18n.num(lp.into), need: NookI18n.num(lp.need), total: NookI18n.num(d.xp) }) }));
+  level.appendChild(N.el('div', { class: 'caption tnum', text: t('progress.level.sub', { into: NookI18n.num(lp.into), need: NookI18n.num(lp.need), total: NookI18n.num(d.xp) }) }));
 
-  const streak = N.card(t('progress.streak'), 'flame');
-  streak.appendChild(N.el('div', { class: 'big-num', text: t('progress.days', { n: NookI18n.num(d.streak.current) }) }));
-  streak.appendChild(N.el('div', { class: 'caption', style: 'margin-top:var(--s-2)', text: t('progress.streak.sub', { best: NookI18n.num(d.streak.best) }) }));
+  const streak = N.card(t('progress.streak'), 'flame', null, 'stat-card streak-card');
+  streak.appendChild(N.el('div', { class: 'big-num', text: NookI18n.plural('fmt.days', d.streak.current) }));
 
   const allMin = Object.values(d.daily).reduce((a, v) => a + (v.min || 0), 0);
-  const totals = N.card(t('progress.total'), 'clock');
+  const totals = N.card(t('progress.total'), 'clock', null, 'stat-card');
   totals.appendChild(N.el('div', { class: 'big-num', text: NookI18n.minutes(allMin) }));
-  totals.appendChild(N.el('div', { class: 'caption', style: 'margin-top:var(--s-2)', text: t('progress.total.sub', { s: NookI18n.num(d.counters.sessionsTotal || 0), tk: NookI18n.num(d.counters.tasksDone || 0), k: NookI18n.num(d.counters.kills || 0) }) }));
   c.appendChild(N.el('div', { class: 'grid-3' }, level, streak, totals));
 
   /* ---------- last 7 days + activity map ---------- */
@@ -89,7 +88,7 @@ Views.garden = function (c) {
   const grid = N.el('div', { class: 'ach-grid' });
   for (const a of NookProgress.ACHIEVEMENTS) {
     const got = d.achievements[a.id];
-    grid.appendChild(N.el('div', { class: 'ach' + (got ? '' : ' locked') },
+    grid.appendChild(N.el('div', { class: 'ach' + (got ? '' : ' locked') + (got && /^streak_/.test(a.id) ? ' streak' : '') },
       N.el('span', { class: 'item-icon' }, N.icon(got ? (ACH_ICON[a.id] || 'trophy') : 'lock', 18)),
       N.el('div', { class: 'grow' },
         N.el('div', { class: 'item-title', text: t('ach.' + a.id + '.name') }),
