@@ -245,6 +245,44 @@ window.N = (function () {
     }
     return c;
   }
+  /** Makes a card() foldable: a chevron at the head's end (and a click on the title) hides everything
+      below the head. The choice is a per-window convenience kept in localStorage as nook.fold.<key>.
+      opts.badge: an element shown in the head only while the card is folded. */
+  function collapsible(c, key, opts) {
+    opts = opts || {};
+    const head = c.querySelector(':scope > .card-head');
+    if (!head) return c;
+    const store = 'nook.fold.' + key;
+    let folded = false;
+    try { folded = localStorage.getItem(store) === '1'; } catch (e) { folded = false; }
+    const inner = el('div', { class: 'fold-in' });
+    while (head.nextSibling) inner.appendChild(head.nextSibling);
+    const body = el('div', { class: 'fold-body', id: 'fold-' + key }, inner);
+    c.appendChild(body);
+    let row = head.querySelector(':scope > .row');
+    if (!row) { row = el('div', { class: 'row' }); head.appendChild(row); }
+    if (opts.badge) { opts.badge.classList.add('fold-badge'); row.appendChild(opts.badge); }
+    const b = iconBtn('chevron-down', '', null, 'fold-btn');
+    b.setAttribute('aria-controls', body.id);
+    row.appendChild(b);
+    const apply = () => {
+      c.classList.toggle('folded', folded);
+      body.inert = folded;
+      b.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      const label = t(folded ? 'common.expand' : 'common.collapse');
+      b.setAttribute('aria-label', label); b.title = label;
+    };
+    const flip = () => {
+      folded = !folded;
+      try { localStorage.setItem(store, folded ? '1' : '0'); } catch (e) { /* convenience only */ }
+      apply();
+    };
+    b.addEventListener('click', flip);
+    head.querySelector('.card-title').addEventListener('click', flip);
+    c.classList.add('foldable');
+    apply();
+    return c;
+  }
   function callout(kind, iconName, text, title) {
     return el('div', { class: 'callout ' + kind }, icon(iconName, 18), el('div', { class: 'grow' }, title ? el('b', { text: title }) : null, el('span', { text })));
   }
@@ -270,5 +308,5 @@ window.N = (function () {
     const s = String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '');
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
-  return { el, svgEl, icon, btn, iconBtn, toggle, seg, select, closeSelects, reduced, stepper, pageHead, card, callout, empty, fmt, fmtMin, timeAgo, esc, todayKey, dayKey, hour, shortUrl };
+  return { el, svgEl, icon, btn, iconBtn, toggle, seg, select, closeSelects, reduced, stepper, pageHead, card, collapsible, callout, empty, fmt, fmtMin, timeAgo, esc, todayKey, dayKey, hour, shortUrl };
 })();

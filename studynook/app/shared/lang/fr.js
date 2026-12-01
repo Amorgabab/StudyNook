@@ -3,7 +3,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = dict;
   else { root.NookLang = root.NookLang || {}; root.NookLang.fr = dict; }
 })(typeof self !== 'undefined' ? self : this, {
-  'common.add': 'Ajouter', 'common.cancel': 'Annuler', 'common.confirm': 'Confirmer', 'common.delete': 'Supprimer',
+  'common.add': 'Ajouter', 'common.collapse': 'Réduire', 'common.expand': 'Développer', 'common.cancel': 'Annuler', 'common.confirm': 'Confirmer', 'common.delete': 'Supprimer',
   'common.done': 'Terminé', 'common.back': 'Retour', 'common.next': 'Suivant',
   'common.increase': 'Augmenter', 'common.decrease': 'Diminuer',
   'unit.min': 'min', 'unit.sec': 's', 'unit.days': 'jours',
@@ -113,10 +113,10 @@
   'sites.ext.title': 'Extension de navigateur', 'sites.ext.connected': 'Extension connectée', 'sites.ext.notConnected': 'Extension non connectée',
   'sites.ext.error': 'La liaison locale est indisponible', 'sites.ext.lastSeen': 'Vue {when}',
   'sites.ext.notConnected.sub': 'Installez-la et associez-la une fois. Elle suit ensuite vos sessions automatiquement.',
-  'sites.ext.code': 'Code d’association', 'sites.ext.copy': 'Copier le code', 'sites.ext.copied': 'Code copié', 'sites.ext.setup': 'Installation',
+  'sites.ext.code': 'Code d’association', 'sites.ext.copy': 'Copier le code', 'sites.ext.copied': 'Code copié', 'sites.ext.setup': 'Installation', 'sites.ext.copyPath': 'Copier le chemin', 'sites.ext.pathCopied': 'Chemin du dossier copié', 'sites.ext.badge': 'Connectée',
   'sites.ext.step1': 'Ouvrez Chrome, Edge ou Brave et allez sur chrome://extensions.',
   'sites.ext.step2': 'Activez le Mode développeur (en haut à droite).',
-  'sites.ext.step3': 'Cliquez sur « Charger l’extension non empaquetée » et choisissez ce dossier : {path}',
+  'sites.ext.step3': 'Cliquez sur « Charger l’extension non empaquetée » et choisissez ce dossier :',
   'sites.ext.step4': 'Cliquez sur l’icône de l’extension StudyNook, saisissez le code et cliquez sur Associer.',
   'sites.ext.check': 'Vérifier l’extension',
   'sites.ext.standalone': 'Sans l’application de bureau, l’extension fonctionne quand même : sa fenêtre propose un minuteur simple et utilise vos dernières listes connues.',

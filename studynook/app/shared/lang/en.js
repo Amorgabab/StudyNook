@@ -4,7 +4,7 @@
   else { root.NookLang = root.NookLang || {}; root.NookLang.en = dict; }
 })(typeof self !== 'undefined' ? self : this, {
   /* common */
-  'common.add': 'Add', 'common.cancel': 'Cancel', 'common.confirm': 'Confirm', 'common.delete': 'Delete',
+  'common.add': 'Add', 'common.collapse': 'Collapse', 'common.expand': 'Expand', 'common.cancel': 'Cancel', 'common.confirm': 'Confirm', 'common.delete': 'Delete',
   'common.done': 'Done', 'common.back': 'Back', 'common.next': 'Next',
   'common.increase': 'Increase', 'common.decrease': 'Decrease',
   'unit.min': 'min', 'unit.sec': 'sec', 'unit.days': 'days',
@@ -120,10 +120,10 @@
   'sites.ext.title': 'Browser extension', 'sites.ext.connected': 'Extension connected', 'sites.ext.notConnected': 'Extension not connected',
   'sites.ext.error': 'The local bridge is unavailable', 'sites.ext.lastSeen': 'Last seen {when}',
   'sites.ext.notConnected.sub': 'Install and pair it once. It then follows your sessions automatically.',
-  'sites.ext.code': 'Pairing code', 'sites.ext.copy': 'Copy pairing code', 'sites.ext.copied': 'Pairing code copied', 'sites.ext.setup': 'Setup',
+  'sites.ext.code': 'Pairing code', 'sites.ext.copy': 'Copy pairing code', 'sites.ext.copied': 'Pairing code copied', 'sites.ext.setup': 'Setup', 'sites.ext.copyPath': 'Copy path', 'sites.ext.pathCopied': 'Folder path copied', 'sites.ext.badge': 'Connected',
   'sites.ext.step1': 'Open Chrome, Edge or Brave and go to chrome://extensions.',
   'sites.ext.step2': 'Turn on Developer mode (top-right corner).',
-  'sites.ext.step3': 'Click Load unpacked and choose this folder: {path}',
+  'sites.ext.step3': 'Click Load unpacked and choose this folder:',
   'sites.ext.step4': 'Click the StudyNook extension icon, enter the pairing code and click Pair.',
   'sites.ext.check': 'Check extension',
   'sites.ext.standalone': 'Without the desktop app, the extension still works on its own: its popup has a basic timer and uses its last known lists.',

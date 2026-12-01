@@ -77,7 +77,7 @@ Website blocking needs the extension, which is bundled with the app:
 
 1. Open Chrome, Edge or Brave and go to `chrome://extensions`.
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `extension` folder (the Websites page shows its exact location).
+3. Click **Load unpacked** and choose the `extension` folder (the Websites page shows its exact location and has a **Copy path** button).
 4. Click the StudyNook extension icon, enter the pairing code shown on the Websites page, and click **Pair**.
 
 ## How it works

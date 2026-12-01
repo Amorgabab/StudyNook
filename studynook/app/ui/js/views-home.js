@@ -153,6 +153,7 @@ Views.home = function (c) {
     requestAnimationFrame(() => requestAnimationFrame(() => reveal.classList.toggle('open', playing)));
   } else if (playing) reveal.classList.add('open');
   amb.appendChild(reveal);
+  N.collapsible(amb, 'ambience');
 
   /* ---------- activity ---------- */
   const act = N.card(t('home.activity'), 'clock');
@@ -169,6 +170,7 @@ Views.home = function (c) {
     }
     act.appendChild(feed);
   }
+  N.collapsible(act, 'activity');
   c.appendChild(N.el('div', { class: 'stack gap-6', style: 'margin-top:var(--s-6)' }, amb, act));
 
   function startSession() {

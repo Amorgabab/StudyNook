@@ -506,13 +506,20 @@ Views.sites = function (c) {
   ec.appendChild(N.el('div', { class: 'divider' }));
   ec.appendChild(N.el('div', { class: 'overline', style: 'margin-bottom:var(--s-3)', text: t('sites.ext.setup') }));
   const steps = N.el('div', { class: 'steps' });
+  const extPath = S.extPath || 'extension';
   for (const k of ['sites.ext.step1', 'sites.ext.step2', 'sites.ext.step3', 'sites.ext.step4']) {
-    steps.appendChild(N.el('div', { class: 'step' }, N.el('span', { text: t(k, { path: S.extPath || 'extension' }) })));
+    steps.appendChild(N.el('div', { class: 'step' }, N.el('span', { text: t(k) })));
+    if (k === 'sites.ext.step3') {   // the folder sits under its step with a Copy button, since Load unpacked asks for it
+      steps.appendChild(N.el('div', { class: 'ext-path' }, N.el('code', { text: extPath }),
+        N.btn(t('sites.ext.copyPath'), { cls: 'btn-sm', icon: 'copy', iconSize: 14, onclick: () => { if (navigator.clipboard) navigator.clipboard.writeText(extPath); App.toast(t('sites.ext.pathCopied'), extPath, { kind: 'success' }); } })));
+    }
   }
   ec.appendChild(steps);
   ec.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-5)' },
     N.btn(t('sites.ext.check'), { icon: 'search-check', onclick: async () => { const r = await nook.invoke('ext:detect'); App.toast(r.title, r.detail, { ms: 10000 }); } })));
   if (!ext.connected) { const cl = N.callout('info', 'info', t('sites.ext.standalone')); cl.style.marginTop = 'var(--s-5)'; ec.appendChild(cl); }
+  // Setup is only needed until the extension connects, so only then can the card fold away.
+  else N.collapsible(ec, 'extension', { badge: N.el('span', { class: 'badge success' }, N.icon('plug', 12), N.el('span', { text: t('sites.ext.badge') })) });
   c.appendChild(ec);
 
   function domainList(key, title, sub, ico, arr, ph) {
