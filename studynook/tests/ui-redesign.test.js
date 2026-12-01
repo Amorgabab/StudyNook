@@ -171,3 +171,14 @@ suite('ui · translated Iron sentence', () => {
     expect(Iron.matches('je choisis', I18n.DICTS.fr['iron.sentence'])).toBe(false);
   });
 });
+
+suite('ui · plurals', () => {
+  test('day counts use the right plural form in every language', () => {
+    const cases = { en: [[1, '1 day'], [2, '2 days'], [0, '0 days']], fr: [[1, '1 jour'], [0, '0 jour'], [5, '5 jours']], es: [[1, '1 día'], [3, '3 días']], ar: [[3, '{n} أيام'], [11, '{n} يومًا'], [100, '{n} يوم']] };
+    for (const [l, list] of Object.entries(cases)) {
+      I18n.setLang(l);
+      for (const [n, want] of list) expect(I18n.plural('fmt.days', n)).toBe(want.replace('{n}', I18n.num(n)));
+    }
+    I18n.setLang('en');
+  });
+});

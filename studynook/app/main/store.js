@@ -51,7 +51,7 @@ function defaultData() {
     ext: { token: crypto.randomBytes(16).toString('hex'), code: makeCode(), lastSeen: 0, version: '', browser: '' },
     tasks: [],           // single source of truth — a task with date/at IS the Week Schedule (no second store)
     sessions: [],          // capped at 500
-    daily: {},             // "YYYY-MM-DD": {min, sessions, kills, tasks}
+    daily: {},             // "YYYY-MM-DD": {min, sessions, kills, tasks, iron (Iron share of min)}
     counters: { kills: 0, pets: 0, ambientMin: 0, sessionsTotal: 0, abandons: 0, tasksDone: 0 },
     achievements: {},      // id -> ISO date
     onboarded: false,
@@ -210,6 +210,7 @@ function sanitizeData(d) {
   }
   d.sessions = arr(d.sessions).slice(0, 500);
   d.daily = obj(d.daily);
+  for (const k of Object.keys(d.daily)) { const v = d.daily[k]; if (v && typeof v === 'object' && v.iron !== undefined) v.iron = num(v.iron, 0, 0, 1440); }
   d.counters = obj(d.counters);
   for (const k of ['kills', 'pets', 'ambientMin', 'sessionsTotal', 'abandons', 'tasksDone']) d.counters[k] = num(d.counters[k], 0, 0, 1e9);
   d.achievements = obj(d.achievements);

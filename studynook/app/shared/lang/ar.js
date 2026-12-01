@@ -129,9 +129,10 @@
   'ext.status.folder-corrupt.t': 'مجلد الإضافة تالف', 'ext.status.folder-corrupt.d': 'أعد تثبيت StudyNook لاستعادته.',
 
   'progress.title': 'التقدّم', 'progress.sub': 'سجل تركيزك ومستوياتك وإنجازاتك.',
-  'progress.level': 'المستوى', 'progress.level.sub': '{into} من {need} نقطة للمستوى التالي · {total} نقطة إجمالًا',
-  'progress.streak': 'الأيام المتتالية', 'progress.days': '{n} يوم', 'progress.streak.sub': 'الأفضل: {best} يوم.',
-  'progress.total': 'إجمالي التركيز', 'progress.total.sub': '{s} جلسة · {tk} مهمة · {k} تطبيق أُغلق',
+  'progress.level': 'المستوى', 'progress.level.sub': '{into} / {need} نقطة · {total} نقطة إجمالًا',
+  'fmt.days.zero': '{n} يوم', 'fmt.days.one': '{n} يوم', 'fmt.days.two': '{n} يوم', 'fmt.days.few': '{n} أيام', 'fmt.days.many': '{n} يومًا', 'fmt.days.other': '{n} يوم',
+  'progress.streak': 'الأيام المتتالية',
+  'progress.total': 'إجمالي التركيز', 'progress.total.split': 'عادي: {normal} · \u2068Iron\u2069: {iron}',
   'progress.week': 'آخر 7 أيام', 'progress.map': 'آخر 13 أسبوعًا', 'progress.map.sub': 'كل مربع يمثل يومًا. كلما كان أغمق كان التركيز أطول.',
   'progress.map.less': 'أقل', 'progress.map.more': 'أكثر',
   'progress.journey': 'رحلة {name}', 'progress.journey.start': 'البداية',

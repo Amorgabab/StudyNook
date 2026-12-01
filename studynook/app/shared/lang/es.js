@@ -129,9 +129,10 @@
   'ext.status.folder-corrupt.t': 'La carpeta de la extensión está dañada', 'ext.status.folder-corrupt.d': 'Reinstala StudyNook para restaurarla.',
 
   'progress.title': 'Progreso', 'progress.sub': 'Tu historial de concentración, niveles y logros.',
-  'progress.level': 'Nivel', 'progress.level.sub': '{into} de {need} XP para el siguiente nivel · {total} XP en total',
-  'progress.streak': 'Racha', 'progress.days': '{n} días', 'progress.streak.sub': 'Mejor racha: {best} días.',
-  'progress.total': 'Concentración total', 'progress.total.sub': '{s} sesiones · {tk} tareas · {k} apps cerradas',
+  'progress.level': 'Nivel', 'progress.level.sub': '{into} / {need} XP · {total} XP en total',
+  'fmt.days.zero': '{n} días', 'fmt.days.one': '{n} día', 'fmt.days.two': '{n} días', 'fmt.days.few': '{n} días', 'fmt.days.many': '{n} días', 'fmt.days.other': '{n} días',
+  'progress.streak': 'Racha',
+  'progress.total': 'Concentración total', 'progress.total.split': 'Normal: {normal} · Iron: {iron}',
   'progress.week': 'Últimos 7 días', 'progress.map': 'Últimas 13 semanas', 'progress.map.sub': 'Cada cuadro es un día. Cuanto más oscuro, más tiempo de concentración.',
   'progress.map.less': 'Menos', 'progress.map.more': 'Más',
   'progress.journey': 'El camino de {name}', 'progress.journey.start': 'Inicio',

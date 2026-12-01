@@ -39,6 +39,7 @@
   --warning: #B7791F; --warning-soft: #FBF0DC;
   --danger: #B5443B; --danger-soft: #F8E5E3;
   --heart: #E8737F;
+  --streak: #E0A100;   /* golden yellow: every streak icon */
   --focus-ring: 0 0 0 3px rgba(200, 100, 63, .35);
   --shadow-1: 0 1px 2px rgba(31, 27, 24, .06);
   --shadow-2: 0 8px 24px rgba(31, 27, 24, .12);
@@ -54,6 +55,7 @@
   --warning: #E0A54A; --warning-soft: #3A2F1C;
   --danger: #E57A70; --danger-soft: #3B2221;
   --heart: #F08C97;
+  --streak: #F5C02E;
   --focus-ring: 0 0 0 3px rgba(224, 138, 102, .45);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-2: 0 8px 24px rgba(0, 0, 0, .5);
@@ -118,6 +120,7 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text);
 }
 .tb-chip .icon { color: var(--accent); }
+#chip-streak .icon { color: var(--streak); }
 .tb-chip .bar { width: 48px; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .tb-chip .bar > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .4s var(--ease); }
 .winbtns { display: flex; margin-inline-start: var(--s-2); }
@@ -470,6 +473,28 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 /* One line at any window width: a wrapped "Level 1 · Seedling" made that card taller and the grid stretched
    Streak and Total focus with it. The size steps down a little on narrow windows; the full text is in the title. */
 .big-num { font-size: clamp(22px, 1.6vw + 6px, 28px); line-height: 34px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: var(--s-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Progress summary cards: heading, number and captions centred */
+.stat-card { text-align: center; display: flex; flex-direction: column; }
+.stat-card .card-head { justify-content: center; }
+/* the three big values (level title, streak, total) sit on one line */
+.stat-card .big-num { margin-top: 0; }
+/* one row shared by the XP bar, the week dots and the Normal / Iron line, so all three sit level */
+.stat-meter { display: flex; align-items: center; justify-content: center; height: 20px; margin-top: var(--s-3); }
+.stat-meter > .progress { flex: 1 1 auto; }
+.stat-under { margin-top: var(--s-1); }
+/* Streak card: this week's seven days */
+.week-track { gap: var(--s-2); }
+.week-track > * { width: 16px; text-align: center; flex: 0 0 auto; }
+.stat-under.week-track { display: flex; justify-content: center; }
+.wk-dot { display: block; flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); }
+.wk-dot.on { background: var(--streak); border-color: var(--streak); }
+.wk-dot.today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--border-strong); }
+.wk-dot.on.today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--streak); }
+.wk-dot.diamond { background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .55) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 1px, transparent 1px 4px),
+    var(--streak); }
+.streak-card .card-title .icon, .tour .item-icon.streak-icon { color: var(--streak); }
 .bars { display: flex; align-items: flex-end; gap: var(--s-3); height: 160px; }
 .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--s-2); min-width: 0; }
 .bar { width: 100%; max-width: 36px; min-height: 3px; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: .85; transition: height .5s var(--ease); }
@@ -492,6 +517,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s-3); }
 .ach { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-3); border-radius: var(--r-s); border: 1px solid var(--border); }
 .ach .item-icon { background: var(--warning-soft); color: var(--warning); }
+.ach.streak .item-icon { color: var(--streak); }
 .ach.locked { opacity: .55; }
 .ach.locked .item-icon { background: var(--surface-2); color: var(--text-faint); }
 

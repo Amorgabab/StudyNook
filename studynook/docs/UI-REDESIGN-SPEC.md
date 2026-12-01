@@ -96,7 +96,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 └───────────┴──────────────────────────────────────────────────┘
 ```
 
-* Titlebar: draggable, 44 px, `--bg`. Left: 20 px app mark (rounded square, accent, `book-open` icon) + "StudyNook" 14/600. No greeting text. Right: level chip (`Lv 4 · 62%` with 48 px progress bar), streak chip (`flame` + number), window buttons 40 × 32 (`minus`, `x`), close hover = `--danger`.
+* Titlebar: draggable, 44 px, `--bg`. Left: 20 px app mark (rounded square, accent, `book-open` icon) + "StudyNook" 14/600. No greeting text. Right: level chip (`Lv 4 · 62%` with 48 px progress bar), streak chip (`flame` in golden `--streak` + number), window buttons 40 × 32 (`minus`, `x`), close hover = `--danger`.
 * Sidebar: 216 px, `--surface`, right border. Nav item 40 px high, 12 px horizontal padding, 20 px icon + 14/500 label, radius 8. Active: `--accent-soft` background, `--accent` icon + label. Bottom status block: two rows ("App guard", "Extension") each with a 8 px status dot and state text.
 * Below 980 px window width the sidebar collapses to 64 px (icons only, label in tooltip).
 * Every page starts with a **page header**: title (22/650), one-line subtitle (13, muted), optional right-aligned actions. 24 px below it.
@@ -111,7 +111,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 | Notes | `notebook-pen` | Header action "New note". Grid of note cards (min 300 px). Autosave indicator "Saved · 2 min ago". |
 | Apps | `app-window` | Status card (guard on/off toggle, armed state, "Pause guard 5 min"). Tabs: Blocked · Allowed · Library · Running. Fine-tuning lives in Settings → Blocking. |
 | Websites | `globe` | Status card (site blocking toggle, block/allow list mode, armed state). Two list cards (Blocked / Allowed). Extension card: connection state, pairing code + copy, 4 setup steps, "Check extension" button. **"Open browser with extension" is removed.** |
-| Progress | `chart-column` | Level card, streak card, total card; Last 7 days bar chart; 13-week activity heat-map (5 intensity steps, legend); Companion journey (6 stages); Achievements grid. |
+| Progress | `chart-column` | Level card (level title, XP bar; the number is in the title bar chip), streak card (golden `flame`, "1 day"/"N days", this week's seven dots, diamond on Sunday for a full week), total focus card (Normal / Iron split), all centred with no extra counters; Last 7 days bar chart; 13-week activity heat-map (5 intensity steps, legend); Companion journey (6 stages); Achievements grid. |
 | Settings | `settings` | See §4. |
 | Help | `circle-question-mark` | See §5. |
 
