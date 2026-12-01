@@ -26,6 +26,6 @@ suite('mochi · drawing and hearts', () => {
     const home = read('app/ui/js/views-home.js');
     expect(/Mochi\.hearts\(/.test(home)).toBe(true);
     expect(/purr/.test(home + read('app/ui/js/audio.js'))).toBe(false);
-    expect(/!b\.classList\.contains\('mochi-box'\)/.test(read('app/ui/js/app.js'))).toBe(true);
+    expect(/Audio2\.click/.test(read('app/ui/js/app.js'))).toBe(false);   // no button clicks at all
   });
 });

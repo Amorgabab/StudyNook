@@ -174,7 +174,6 @@ Views.home = function (c) {
   function startSession() {
     const selEl = document.getElementById('home-task');
     App.lastTaskId = selEl && selEl.value ? selEl.value : App.lastTaskId;
-    Audio2.begin();
     nook.invoke('session:start', { mode: App.freeMode ? 'free' : 'pomodoro', freeMin: App.freeMin || 25, taskId: App.lastTaskId });
   }
 };

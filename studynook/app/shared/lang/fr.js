@@ -209,7 +209,7 @@
   'set.n.focusEnd': 'Concentration terminée', 'set.n.focusEnd.desc': 'Quand un tour de concentration se termine.',
   'set.n.breakEnd': 'Pause terminée', 'set.n.breakEnd.desc': 'Quand une pause est finie.',
   'set.n.blocker': 'Alertes de blocage', 'set.n.blocker.desc': 'Quand l’extension ne répond plus pendant la concentration.',
-  'set.s.ui': 'Sons de l’interface', 'set.s.ui.desc': 'De légers clics sur les boutons, et un petit son quand vous ajoutez ou terminez une tâche.', 'set.s.chimes': 'Carillons', 'set.s.chimes.desc': 'Un carillon au début d’une session, à la fin d’un tour ou d’une pause, ou quand vous montez de niveau.',
+  'set.s.chimes': 'Son de notification', 'set.s.chimes.desc': 'Un son bref quand un tour de concentration se termine et que la pause commence, et quand une pause se termine.',
   'set.s.files': 'Fichiers d’ambiance', 'set.s.files.desc': 'Ajoutez vos propres fichiers audio pluie, feu, vagues ou café pour remplacer les sons intégrés.',
   'set.s.files.open': 'Ouvrir le dossier des sons',
   'set.d.backup': 'Sauvegardes', 'set.d.backup.desc': 'Une sauvegarde est faite automatiquement chaque jour ; les 7 dernières sont conservées.',

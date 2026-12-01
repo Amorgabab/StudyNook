@@ -118,8 +118,7 @@ Views.settings = function (c) {
 
   if (cur === 'sound') {
     const snd = s.sound;
-    card.appendChild(row(t('set.s.ui'), t('set.s.ui.desc'), N.toggle(!!snd.ui, (v) => { set('sound', { ui: v }); Audio2.setEnabled({ ui: v, chimes: snd.chimes }); }, { label: t('set.s.ui') })));
-    card.appendChild(row(t('set.s.chimes'), t('set.s.chimes.desc'), N.toggle(!!snd.chimes, (v) => { set('sound', { chimes: v }); Audio2.setEnabled({ ui: snd.ui, chimes: v }); }, { label: t('set.s.chimes') })));
+    card.appendChild(row(t('set.s.chimes'), t('set.s.chimes.desc'), N.toggle(!!snd.chimes, (v) => { set('sound', { chimes: v }); Audio2.setEnabled({ chimes: v }); }, { label: t('set.s.chimes') })));
     card.appendChild(row(t('set.s.files'), t('set.s.files.desc'), N.btn(t('set.s.files.open'), { icon: 'folder-open', title: S.soundsPath, onclick: () => nook.invoke('data:openSounds') })));
   }
 

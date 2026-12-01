@@ -50,5 +50,5 @@ button, input { font: inherit; color: inherit; }
 .input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; }
 .dot.on { background: var(--success); }
-.mark { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.mark { width: 24px; height: 24px; display: block; flex: 0 0 auto; }
 .chip { display: inline-flex; align-items: center; height: 28px; padding-inline: 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 500; direction: ltr; unicode-bidi: isolate; }

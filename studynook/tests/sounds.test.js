@@ -33,24 +33,23 @@ suite('sounds · bundled ambience', () => {
   });
 });
 
-suite('sounds · reward recordings', () => {
+suite('sounds · one notification, nothing else', () => {
   const audio = read('app/ui/js/audio.js');
-  const files = [...audio.matchAll(/file: '([a-z-]+)'/g)].map((m) => m[1]);
-  test('achievement, level-up and stage-up each have a small MP3 in app/ui/sfx', () => {
-    expect(files.sort().join()).toBe('achievement,levelup,stageup');
-    let total = 0;
-    for (const f of files) {
-      const b = fs.readFileSync(path.join(ROOT, 'app', 'ui', 'sfx', f + '.mp3'));
-      expect(b.slice(0, 3).toString() === 'ID3' || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)).toBe(true);
-      total += b.length;
-    }
-    expect(total < 512 * 1024).toBe(true);
+  const app = read('app/ui/js/app.js');
+  test('app/ui/sfx holds only the notification, a small MP3', () => {
+    expect(fs.readdirSync(path.join(ROOT, 'app', 'ui', 'sfx')).join()).toBe('notify.mp3');
+    const b = fs.readFileSync(path.join(ROOT, 'app', 'ui', 'sfx', 'notify.mp3'));
+    expect(b.slice(0, 3).toString() === 'ID3' || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)).toBe(true);
+    expect(b.length < 64 * 1024).toBe(true);
   });
-  test('no file in app/ui/sfx is left unused', () => {
-    for (const f of fs.readdirSync(path.join(ROOT, 'app', 'ui', 'sfx'))) expect(files.includes(f.replace(/\.mp3$/, ''))).toBe(true);
+  test('no synthesized clicks, pops, chimes or reward jingles', () => {
+    expect(/function (click|chime|chimeSoft|begin|pop|tone|bell)\(/.test(audio)).toBe(false);
+    expect(/achievement|levelUp|stageUp|purr/.test(audio)).toBe(false);
   });
-  test('the other one-shots are synthesized, and there is no purr', () => {
-    expect(/function (click|chime|chimeSoft|begin|pop)\(/.test(audio)).toBe(true);
-    expect(/purr/.test(audio)).toBe(false);
+  test('the notification plays when a focus round ends (break starts) and when a break ends', () => {
+    expect(/'focus-complete'\) \{\s*Audio2\.notify\(\)/.test(app)).toBe(true);
+    expect(/'break-end'\) \{\s*Audio2\.notify\(\)/.test(app)).toBe(true);
+    const calls = [...app.matchAll(/Audio2\.notify\(\)/g)].length;
+    expect(calls).toBe(2);
   });
 });
