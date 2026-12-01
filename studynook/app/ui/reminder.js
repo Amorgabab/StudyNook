@@ -3,7 +3,9 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   let deadline = 0, tick = null, norm = '', last = null;
-  $('ico').appendChild(N.icon('bell-ring', 20));
+  let icoName = '';
+  function setIcon(name) { if (name === icoName) return; icoName = name; $('ico').replaceChildren(N.icon(name, 20)); }
+  setIcon('bell-ring');
 
   function labels() {
     $('b-leave').textContent = t('rem.keep');
@@ -15,9 +17,11 @@
     if (!p) return;
     last = p;
     norm = p.norm || '';
-    $('title').textContent = t('rem.title', { app: p.label });
-    $('sub').textContent = p.gentle ? t('rem.gentle') : t('rem.remind', { app: p.label });
-    $('countrow').style.display = p.gentle ? '' : 'none';
+    $('title').textContent = p.stuck ? t('rem.stuckTitle', { app: p.label }) : t('rem.title', { app: p.label });
+    $('sub').textContent = p.stuck ? t('rem.stuck') : p.gentle ? t('rem.gentle') : t('rem.remind', { app: p.label });
+    $('countrow').style.display = p.gentle && !p.stuck ? '' : 'none';
+    $('b-close').style.display = p.stuck ? 'none' : '';
+    setIcon(p.stuck ? 'triangle-alert' : 'bell-ring');   // it already failed: the button would do nothing
     deadline = p.deadline || Date.now() + 15000;
     if (tick) clearInterval(tick);
     const paint = () => { $('count').textContent = NookI18n.num(Math.max(0, Math.round((deadline - Date.now()) / 1000))); };

@@ -632,6 +632,10 @@ function handleGuardEvent(ev) {
     broadcast('guard', ev);
     grantAchievements({});
     pushSnapshot();
+  } else if (ev.type === 'kill-failed') {
+    store.mutate((d) => addFeed(d, { t: now, kind: 'warn', text: T('main.feed.closeFailed', { app: ev.label }) }));
+    broadcast('guard', ev);
+    pushSnapshot();
   } else if (ev.type === 'warn') {
     broadcast('guard', ev);
   }

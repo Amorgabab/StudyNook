@@ -26,6 +26,7 @@
   'toast.breakDone.t': 'Pause terminée', 'toast.breakDone.d': 'Lancez le prochain tour quand vous êtes prêt.',
   'toast.ended.t': 'Session arrêtée plus tôt', 'toast.ended.d': '{min} de concentration ont tout de même été comptées.', 'toast.ended.none': 'Aucun temps de concentration n’a été compté.',
   'toast.achievement': 'Succès débloqué : {name}', 'toast.levelup': 'Vous avez atteint le niveau {n}',
+  'toast.closeFailed.t': 'Impossible de fermer {app}', 'toast.closeFailed.d': 'Elle tourne sans doute en administrateur. Fermez-la vous-même.',
   'toast.closedApp.t': '{app} fermé', 'toast.closedApp.d': '{n} processus fermé(s) pour que vous restiez concentré.',
   'toast.warnApp.t': '{app} est ouvert', 'toast.warnApp.d': 'Cette application est dans votre liste de blocage.',
 
@@ -247,6 +248,7 @@
 
   'mini.open': 'Ouvrir StudyNook',
   'set.idle': "Mettre en pause quand je m'absente", 'set.idle.desc': "Après un moment sans souris ni clavier pendant la concentration, le minuteur se met en pause et ces minutes ne comptent pas. Il reprend tout seul dès que vous bougez la souris ou appuyez sur une touche. Le blocage reste actif.", 'set.idle.after': "Pause après", 'set.idle.after.desc': "Minutes sans souris ni clavier.", 'main.feed.idlePaused': "Minuteur en pause pendant votre absence ; les minutes d'absence ne comptent pas. Le blocage reste actif.", 'main.feed.idleResumed': "Bon retour : le minuteur a repris.", 'main.n.idleResumed.t': "Minuteur repris", 'main.n.idleResumed.d': "Vous êtes de retour, le minuteur de concentration reprend là où il s'était arrêté.", 'main.feed.restoredSeal': "Votre session a été restaurée depuis la copie protégée de StudyNook, car session.json manquait ou ne correspondait pas.", 'main.feed.restoredExt': "Votre session a été restaurée depuis la copie de l'extension du navigateur, car les copies de StudyNook manquaient.",
+  'rem.stuckTitle': 'Impossible de fermer {app}', 'rem.stuck': 'Elle tourne en administrateur, StudyNook ne peut donc pas la fermer. Fermez-la vous-même.',
   'rem.title': '{app} est ouvert', 'rem.gentle': 'Cette appli est dans votre liste de blocage et va bientôt se fermer. Enregistrez votre travail.',
   'rem.remind': '{app} est dans votre liste de blocage.', 'rem.seconds': 'secondes restantes',
   'rem.keep': 'Garder 5 min', 'rem.close': 'Fermer maintenant', 'rem.self': 'Je la ferme moi-même',
@@ -267,6 +269,7 @@
   'main.feed.restored': 'StudyNook s’est fermé de façon inattendue. Votre session a repris là où elle s’était arrêtée.',
   'main.feed.focusDone': '{min} de concentration terminées', 'main.feed.focusDoneLabel': '{min} de concentration terminées · {label}',
   'main.feed.endedStrict': 'Arrêtée plus tôt après {min}. Mode strict : aucun XP.', 'main.feed.ended': 'Arrêtée plus tôt après {min}. XP pour le temps de concentration.',
+  'main.feed.closeFailed': 'Impossible de fermer {app} (administrateur)',
   'main.feed.breakDone': 'Pause terminée. Le prochain tour est prêt.', 'main.feed.closedApp': '{app} fermé',
   'main.feed.achievement': 'Succès débloqué : {name}', 'main.feed.started': 'Session de concentration commencée ({mode})',
   'main.feed.startedTask': 'Session de concentration commencée ({mode}) · {task}', 'main.feed.taskDone': 'Tâche terminée : {task}',

@@ -86,7 +86,7 @@
         { p: 'Sur la carte d’avertissement, **Garder 5 min** accorde une courte exception à cette appli. Modifiez ces options dans **Réglages → Blocage**.' },
         { h: 'Pause d’urgence' },
         { p: 'Mettez la garde en pause 5, 15 ou 60 minutes depuis la page Applications ou **Réglages → Blocage**. Indisponible pendant une concentration Iron.' },
-        { note: 'Les processus système (Explorateur Windows, services système, etc.) ne sont jamais fermés, quelles que soient vos listes.', kind: 'info' }
+        { note: 'Les processus système (Explorateur Windows, services système, etc.) ne sont jamais fermés, quelles que soient vos listes. StudyNook ne peut pas non plus fermer un programme lancé en administrateur : la carte d’avertissement le signale et vous le fermez vous-même.', kind: 'info' }
       ]
     },
     {

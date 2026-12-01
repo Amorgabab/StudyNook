@@ -29,6 +29,7 @@
   'toast.breakDone.t': 'Break finished', 'toast.breakDone.d': 'Start the next round when you are ready.',
   'toast.ended.t': 'Session ended early', 'toast.ended.d': '{min} of focus still counted.', 'toast.ended.none': 'No focus time was counted.',
   'toast.achievement': 'Achievement unlocked: {name}', 'toast.levelup': 'You reached level {n}',
+  'toast.closeFailed.t': 'Could not close {app}', 'toast.closeFailed.d': 'It is probably running as administrator. Close it yourself.',
   'toast.closedApp.t': 'Closed {app}', 'toast.closedApp.d': 'Closed {n} process(es) so you can focus.',
   'toast.warnApp.t': '{app} is open', 'toast.warnApp.d': 'It is on your blocked list.',
 
@@ -260,6 +261,7 @@
   /* small windows */
   'mini.open': 'Open StudyNook',
   'set.idle': "Pause when I'm away", 'set.idle.desc': "After a stretch with no mouse or keyboard use during focus, the timer pauses and gives those minutes back. It resumes by itself as soon as you move the mouse or press a key. Blocking stays on.", 'set.idle.after': "Pause after", 'set.idle.after.desc': "Minutes without mouse or keyboard use.", 'main.feed.idlePaused': "Paused the timer while you were away; the away minutes were not counted. Blocking stays on.", 'main.feed.idleResumed': "Welcome back: the timer resumed.", 'main.n.idleResumed.t': "Timer resumed", 'main.n.idleResumed.d': "You are back, so the focus timer picked up where it paused.", 'main.feed.restoredSeal': "Your session was restored from StudyNook's protected copy, because session.json was missing or did not match it.", 'main.feed.restoredExt': "Your session was restored from the browser extension's copy, because StudyNook's own copies were missing.",
+  'rem.stuckTitle': 'Could not close {app}', 'rem.stuck': 'It is running as administrator, so StudyNook cannot close it. Please close it yourself.',
   'rem.title': '{app} is open', 'rem.gentle': 'It is on your blocked list and will close soon. Save your work.',
   'rem.remind': '{app} is on your blocked list.', 'rem.seconds': 'seconds left',
   'rem.keep': 'Keep open 5 min', 'rem.close': 'Close now', 'rem.self': 'I’ll close it',
@@ -281,6 +283,7 @@
   'main.feed.restored': 'StudyNook closed unexpectedly. Your focus session continued where it left off.',
   'main.feed.focusDone': 'Completed {min} of focus', 'main.feed.focusDoneLabel': 'Completed {min} of focus · {label}',
   'main.feed.endedStrict': 'Ended early after {min}. Strict mode: no XP.', 'main.feed.ended': 'Ended early after {min}. XP for the time focused.',
+  'main.feed.closeFailed': 'Could not close {app} (runs as administrator)',
   'main.feed.breakDone': 'Break finished. The next round is ready.', 'main.feed.closedApp': 'Closed {app}',
   'main.feed.achievement': 'Achievement unlocked: {name}', 'main.feed.started': 'Started a focus session ({mode})',
   'main.feed.startedTask': 'Started a focus session ({mode}) · {task}', 'main.feed.taskDone': 'Task done: {task}',
