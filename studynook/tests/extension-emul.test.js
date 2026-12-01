@@ -75,14 +75,14 @@ function makeChrome() {
 }
 
 /* ---------- load the real extension code ---------- */
-function loadExtension(chrome) {
+function loadExtension(chrome, fetchImpl) {
   const sandbox = {
     chrome,
     console: { log: () => {}, error: () => {}, warn: () => {} },
     // unref'd so the extension's retry timer can never keep the test process alive
     setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); if (t && t.unref) t.unref(); return t; },
     clearTimeout, setInterval, clearInterval,
-    fetch: () => Promise.reject(new Error('desktop offline (standalone mode)')),
+    fetch: fetchImpl || (() => Promise.reject(new Error('desktop offline (standalone mode)'))),
     Date, Math, JSON, Object, Array, Promise, RegExp, URL, isNaN, parseInt, String, Number
   };
   const ctx = vm.createContext(sandbox);
@@ -98,9 +98,10 @@ async function flush(n = 6) { for (let i = 0; i < n; i++) await sleep(5); }
 
 function setup(opts) {
   const chrome = makeChrome();
-  loadExtension(chrome);
+  loadExtension(chrome, opts.fetch);
   const nook = {
-    token: null,
+    token: opts.token || null,
+    keep: opts.keep || null,
     // a live desktop session implies a paired connection (models reality)
     connected: opts.connected !== undefined ? opts.connected : !!(opts.session && opts.session.active),
     lastSync: opts.lastSync || 0,
@@ -333,5 +334,34 @@ suite('extension emulation · rules are only rewritten when they change', () => 
     const n = c._ruleUpdates;
     await fireSlow(c);
     expect(c._ruleUpdates).toBe(n);
+  });
+});
+
+suite('extension emulation · the session copy it keeps for the app', () => {
+  const KEEP = { active: true, phase: 'focus', running: true, phaseSec: 1500, endsAt: Date.now() + 240000, savedAt: Date.now(), startedAt: 1, iron: true };
+  function desk(calls, keepFromApp) {
+    return (url, opts) => {
+      calls.push({ url: url.replace('http://127.0.0.1:47470', ''), method: (opts && opts.method) || 'GET', token: opts && opts.headers && opts.headers['x-nook-token'], body: opts && opts.body });
+      const state = { ok: true, session: { active: true, phase: 'focus', running: true, remainingSec: 240 }, keep: keepFromApp, sites: SITES(), pet: {}, streak: 0 };
+      return Promise.resolve({ status: 200, json: () => Promise.resolve(url.endsWith('/state') ? state : { ok: true, used: true }) });
+    };
+  }
+  test('back from "app gone": hands its copy back through /keep (with the token) before reading /state', async () => {
+    const calls = [];
+    const c = setup({ sites: SITES(), connected: false, token: 'tok', keep: KEEP, session: FOCUS_SESSION, lastSync: Date.now(), fetch: desk(calls, KEEP) });
+    await fireSlow(c);
+    expect(calls[0].url).toBe('/keep');
+    expect(calls[0].method).toBe('POST');
+    expect(calls[0].token).toBe('tok');
+    expect(JSON.parse(calls[0].body).keep.endsAt).toBe(KEEP.endsAt);
+    expect(calls[1].url).toBe('/state');
+    expect(c._store.nook.connected).toBe(true);
+  });
+  test('stores the copy the app sends, and does not hand it back while connected', async () => {
+    const calls = [];
+    const c = setup({ sites: SITES(), connected: true, token: 'tok', keep: KEEP, session: FOCUS_SESSION, lastSync: Date.now(), fetch: desk(calls, null) });
+    await fireSlow(c);
+    expect(calls.some((x) => x.url === '/keep')).toBe(false);
+    expect(c._store.nook.keep).toBe(null);          // the app said: no session any more
   });
 });

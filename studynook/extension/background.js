@@ -35,6 +35,7 @@ const DEFAULTS = {
   lastSync: 0,
   sites: { enabled: true, mode: 'block', when: 'session', block: ['youtube.com', 'twitter.com', 'x.com', 'reddit.com', 'twitch.tv', 'instagram.com', 'tiktok.com', 'facebook.com'], allow: ['wikipedia.org', 'google.com', 'docs.google.com', 'chatgpt.com'] },
   session: { active: false, running: false, phase: 'idle', remainingSec: 0, totalSec: 0 },
+  keep: null,            // the app's full session state: handed back through /keep if the app returns without one
   timer: null,           // standalone timer {running, phase, endsAt, pausedRemaining, workMin, breakMin}
   bounces: {},           // domain → count
   lastBlocked: null      // {domain, ts}
@@ -45,7 +46,7 @@ async function deskFetch(path, opts) {
   const st = await db.get(DEFAULTS);
   const headers = Object.assign({}, (opts && opts.headers) || {});
   if (st.token) headers['x-nook-token'] = st.token;
-  const res = await fetch(DESK + path, Object.assign({ headers, cache: 'no-store' }, opts || {}));
+  const res = await fetch(DESK + path, Object.assign({ cache: 'no-store' }, opts || {}, { headers }));
   if (res.status === 401) throw new Error('unauthorized');
   return res.json();
 }
@@ -54,6 +55,11 @@ async function syncOnce() {
   const st = await db.get(DEFAULTS);
   const prevActive = sessionIsActive(st);
   try {
+    /* Back after the app was gone: hand back our copy of its session first. The app uses it only when
+       its own copies (session.json and the protected seal) are missing. */
+    if (!st.connected && st.keep && st.keep.active && st.token) {
+      await deskFetch('/keep', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keep: st.keep }) }).catch((e) => { if (e && e.message === 'unauthorized') throw e; });
+    }
     const s = await deskFetch('/state');
     if (!s.ok) throw new Error('bad state');
     const wasConnected = st.connected;
@@ -78,7 +84,7 @@ async function syncOnce() {
         } catch (e) {}
       }
     }
-    await db.set({ connected: true, lastSync: Date.now(), sites: s.sites, session: s.session, pet: s.pet, streak: s.streak, lang: s.lang || null });
+    await db.set({ connected: true, lastSync: Date.now(), sites: s.sites, session: s.session, keep: s.keep || null, pet: s.pet, streak: s.streak, lang: s.lang || null });
     if (!wasConnected) console.log('[nook] desktop connected');
     if (!prevActive && sessionActive) auditOpenTabs();   // session just started → nap open offenders
     await updateRules();

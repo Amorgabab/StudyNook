@@ -13,7 +13,7 @@
    ============================================================ */
 'use strict';
 
-const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, shell, dialog, nativeImage, nativeTheme, screen, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, shell, dialog, nativeImage, nativeTheme, screen, powerMonitor, safeStorage } = require('electron');
 const { IdleWatch } = require('./idle.js');
 const path = require('path');
 const fs = require('fs');
@@ -22,6 +22,7 @@ const { Store } = require('./store.js');
 const { clampToArea } = require('./bounds.js');
 const { writeFileAtomic } = require('./atomic.js');
 const Watchdog = require('./watchdog.js');
+const Seal = require('./seal.js');
 const { SessionEngine } = require('./session.js');
 const Iron = require('../shared/iron.js');
 const { Guardian } = require('./guardian.js');
@@ -49,7 +50,7 @@ const ASSET = (f) => path.join(APP_ROOT, 'assets', f);
 const lifeLog = Lifecycle.makeLogger(path.join(DATA_DIR, 'lifecycle.log'), 'app');
 
 let store, session, guardian, server;
-let win = null, miniWin = null, remindWin = null, hereWin = null, tray = null;
+let win = null, miniWin = null, remindWin = null, tray = null;
 let idleWatch = null;
 let rendererReloads = 0;     // crash-reload budget for the main window
 const START_HIDDEN = process.argv.includes('--hidden');   // launched at Windows sign-in → stay in the tray
@@ -81,9 +82,24 @@ function readSessionFile() {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; }
 }
 
+/* The protected copy (seal.js): created once the app is ready, since the OS encryption needs that. */
+let seal = null;
+let lastSealedStart = 0;   // startedAt of the session the seal last held, for its "ended" record
+function writeSessionCopies(st) {
+  if (st) lastSealedStart = Number(st.startedAt) || lastSealedStart;
+  try { if (seal) seal.save(st, lastSealedStart); } catch (e) { /* session.json still gets written */ }
+  try {
+    const f = SESSION_FILE();
+    if (!st) { if (fs.existsSync(f)) fs.unlinkSync(f); return; }
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    writeFileAtomic(f, JSON.stringify(st));
+  } catch (e) {}
+}
+
 /** Credit + feed note for a session that can't be resumed any more. */
 function salvageInterruptedSession(s, why) {
-  try { fs.unlinkSync(SESSION_FILE()); } catch (e) {}
+  if (s && s.startedAt) lastSealedStart = Number(s.startedAt) || lastSealedStart;
+  writeSessionCopies(null);
   if (!s || !s.active) return;
   const minutes = Math.floor((s.accumSec || 0) / 60);
   const iron = store.data.settings.timer.iron;
@@ -96,9 +112,17 @@ function salvageInterruptedSession(s, why) {
 
 let watchdogAsked = false;   // true while the current session has already triggered a watchdog check
 function recoverInterruptedSession() {
-  const s = readSessionFile();
-  if (!s) return;
-  if (!s.active) { try { fs.unlinkSync(SESSION_FILE()); } catch (e) {} return; }
+  const file = readSessionFile();
+  const sealRes = seal ? seal.load() : { ok: false, why: 'missing' };
+  /* Three copies (seal.js): the protected seal wins over session.json; session.json alone is used only
+     when the seal is missing or broken; the extension's copy is offered later (restoreFromExtension). */
+  const pick = Seal.choose(sealRes, file);
+  if (pick.conflict) lifeLog('session-file-overridden', { by: 'seal', fileActive: !!(file && file.active) });
+  if (sealRes.ok && sealRes.st && !sealRes.st.active) lastSealedStart = Number(sealRes.st.endedStartedAt) || 0;
+  if (!sealRes.ok && sealRes.why === 'tampered') lifeLog('seal-unreadable');
+  const s = pick.st;
+  if (!s) { if (file) { try { fs.unlinkSync(SESSION_FILE()); } catch (e) {} } return; }
+  if (!s.active) { writeSessionCopies(null); return; }
   const age = Date.now() - (Number(s.savedAt) || 0);
   if (!(s.savedAt > 0) || age > STALE_MS) { salvageInterruptedSession(s, 'app closed mid-focus'); return; }
   // Pure pre-flight check (shared with the engine so both agree on the math):
@@ -116,8 +140,27 @@ function recoverInterruptedSession() {
   try { st = session.restore(s); } catch (e) { console.error('[recover]', e); st = null; }
   if (!st || !st.active) { salvageInterruptedSession(s, 'app closed mid-focus'); return; }
   session._persist();
-  lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec });
-  store.mutate((d) => addFeed(d, { kind: 'info', text: T('main.feed.restored') }));
+  lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec, from: pick.source });
+  const fromSeal = pick.source === 'seal' && (pick.conflict || !file);
+  store.mutate((d) => addFeed(d, { kind: 'info', text: T(fromSeal ? 'main.feed.restoredSeal' : 'main.feed.restored') }));
+}
+
+/** The extension sent back the last state the app gave it (sync-server /keep). Used only when the app has
+    no session and its own copies are gone: someone deleted session.json and the seal. */
+function restoreFromExtension(keep) {
+  if (!session || session.isActive()) return false;
+  const endedStarts = (store.data.sessions || []).map((x) => Number(x.start));
+  const sealRes = seal ? seal.load() : { ok: false, why: 'missing' };
+  if (!Seal.acceptExtensionCopy(keep, sealRes, endedStarts, Date.now(), STALE_MS)) return false;
+  if (!SessionEngine.recoverable(keep).ok) return false;
+  let st = null;
+  try { st = session.restore(keep); } catch (e) { st = null; }
+  if (!st || !st.active) return false;
+  session._persist();
+  lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec, from: 'extension' });
+  store.mutate((d) => addFeed(d, { kind: 'warn', text: T('main.feed.restoredExt') }));
+  if (win) { win.show(); win.focus(); }
+  return true;
 }
 
 /* ---------- one-time migration from the old folder-based install ---------- */
@@ -188,7 +231,7 @@ if (!gotLock) { app.quit(); }
    then was never relaunched. So start it here, as soon as the session file says one is active. */
 function startWatchdogEarly() {
   try {
-    const s = readSessionFile();
+    const s = Seal.watchView(DATA_DIR);   // session.json, or the seal's header if session.json was deleted
     // Only an Iron session is relaunched; a normal session may be closed freely.
     if (!(s && s.active && s.iron && Number(s.savedAt) > 0 && Date.now() - Number(s.savedAt) <= Watchdog.STALE_MS)) return;
     const started = Watchdog.ensure({
@@ -229,6 +272,8 @@ app.whenReady().then(() => {
     process.on('uncaughtException', (e) => { slog('SMOKE CRASH ' + (e && e.stack || e)); app.exit(1); });
   }
 
+  seal = Seal.createSeal({ dir: DATA_DIR, cipher: Seal.electronCipher(safeStorage, path.join(DATA_DIR, Seal.KEY_FILE)) });
+
   session = new SessionEngine({
     getSettings: () => store.data.settings.timer,
     isIronLocked: () => Iron.isLocked(store.data.settings.timer.ironLockedUntil, Date.now()),
@@ -250,14 +295,7 @@ app.whenReady().then(() => {
       store.mutate((dd) => { dd.listsUnlockUntil = until; addFeed(dd, { kind: 'good', text: T('main.feed.unlocked') }); });
       lifeLog('lists-unlocked', { focusMin, until });
     },
-    persist: (st) => {
-      try {
-        const f = SESSION_FILE();
-        if (!st) { if (fs.existsSync(f)) fs.unlinkSync(f); return; }
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-        writeFileAtomic(f, JSON.stringify(st));
-      } catch (e) {}
-    }
+    persist: (st) => writeSessionCopies(st)
   });
 
   // After an "End task" kill / crash: resume the persisted session exactly
@@ -275,18 +313,20 @@ app.whenReady().then(() => {
   });
   guardian.start();
 
-  /* "Are you still here?": no mouse/keyboard input anywhere for settings.idle.afterMin minutes during a running
-     focus → a small card; no answer within a minute → the timer pauses (blocking stays on). */
+  /* Away: no mouse/keyboard input anywhere for settings.idle.afterMin minutes during a running focus → the
+     timer pauses by itself (those minutes are handed back; blocking stays on) and the first input resumes it. */
   idleWatch = new IdleWatch({
     session,
     getIdleSec: () => powerMonitor.getSystemIdleTime(),
     getCfg: () => store.data.settings.idle,
-    show: (prompt) => showHereWindow(prompt),
-    hide: () => hideHereWindow(),
     log: (ev, data) => lifeLog(ev, data),
     onPaused: () => {
       store.mutate((dd) => addFeed(dd, { kind: 'info', text: T('main.feed.idlePaused') }));
-      notify(T('main.n.idlePaused.t'), T('main.n.idlePaused.d'), 'focusEnd');
+      pushSnapshot();
+    },
+    onResumed: () => {
+      store.mutate((dd) => addFeed(dd, { kind: 'info', text: T('main.feed.idleResumed') }));
+      notify(T('main.n.idleResumed.t'), T('main.n.idleResumed.d'));
       pushSnapshot();
     }
   });
@@ -296,6 +336,7 @@ app.whenReady().then(() => {
   server = new SyncServer({
     store, session,
     guardianArmed: () => guardian.isArmed(),
+    onExtensionKeep: (keep) => restoreFromExtension(keep),
     onExtStatus: (ok) => { ctx.extConnected = ok; pushSnapshot(); }
   });
   server.start();
@@ -450,21 +491,6 @@ function showReminderWindow(payload) {
   if (!remindWin.isVisible()) remindWin.show();
   remindWin.focus();
 }
-/** The "Are you still here?" card. Shown WITHOUT taking focus, so whatever the student is doing keeps the
-    keyboard; any input anywhere closes it (IdleWatch sees the OS idle time drop). */
-function showHereWindow(prompt) {
-  if (!hereWin || hereWin.isDestroyed()) {
-    hereWin = new BrowserWindow(baseWindowOpts({
-      width: 380, height: 190, frame: false, alwaysOnTop: true, resizable: false, focusable: true,
-      skipTaskbar: true, show: false, backgroundColor: resolvedTheme() === 'dark' ? '#211E1B' : '#FFFFFF'
-    }));
-    hereWin.loadFile(UI('here.html'));
-    hereWin.on('closed', () => { hereWin = null; });
-    hereWin.once('ready-to-show', () => { if (idleWatch && idleWatch.prompt && alive(hereWin)) hereWin.showInactive(); });
-  } else if (!hereWin.isVisible()) hereWin.showInactive();
-  if (alive(hereWin)) hereWin.webContents.send('here', prompt);
-}
-function hideHereWindow() { if (hereWin && !hereWin.isDestroyed() && hereWin.isVisible()) hereWin.hide(); }
 function hideReminderWindow() { if (remindWin && !remindWin.isDestroyed() && remindWin.isVisible()) remindWin.hide(); }
 
 function createTray() {
@@ -651,7 +677,6 @@ function pushSnapshot() {
     if (alive(win) && win.isVisible() && !win.isMinimized()) win.webContents.send('snapshot', ctx.snapshots.full());
     if (alive(miniWin)) miniWin.webContents.send('snapshot', ctx.snapshots.mini());
     if (alive(remindWin)) remindWin.webContents.send('snapshot', ctx.snapshots.reminder());
-    if (alive(hereWin)) hereWin.webContents.send('snapshot', ctx.snapshots.here());
   }, 120);
 }
 function broadcast(channel, payload) {
@@ -663,6 +688,5 @@ function broadcast(channel, payload) {
 function snapshotFor(sender) {
   if (alive(miniWin) && sender === miniWin.webContents) return ctx.snapshots.mini();
   if (alive(remindWin) && sender === remindWin.webContents) return ctx.snapshots.reminder();
-  if (alive(hereWin) && sender === hereWin.webContents) return ctx.snapshots.here();
   return ctx.snapshots.full();
 }

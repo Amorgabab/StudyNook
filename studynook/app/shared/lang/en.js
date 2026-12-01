@@ -34,6 +34,7 @@
 
   /* phases & companion */
   'phase.focus': 'Focus', 'phase.short': 'Short break', 'phase.long': 'Long break', 'phase.paused': '{phase} · paused',
+  'phase.away': '{phase} · paused while away',
 
   /* focus page */
   'home.title': 'Focus', 'home.timer': 'Focus timer',
@@ -258,7 +259,7 @@
 
   /* small windows */
   'mini.open': 'Open StudyNook',
-  'here.title': "Are you still here?", 'here.sub': "Move the mouse or press a key to keep going. Otherwise the timer pauses in {n} s (blocking stays on).", 'here.btn': "I'm here", 'set.idle': "Check that you are still here", 'set.idle.desc': "After a stretch with no mouse or keyboard use during focus, ask. No answer within a minute pauses the timer; blocking stays on.", 'set.idle.after': "Ask after", 'set.idle.after.desc': "Minutes without mouse or keyboard use.", 'main.feed.idlePaused': "Paused the timer: no mouse or keyboard use for a while. Blocking stays on.", 'main.n.idlePaused.t': "Timer paused", 'main.n.idlePaused.d': "You seemed to be away. Resume when you are back; blocking stayed on.",
+  'set.idle': "Pause when I'm away", 'set.idle.desc': "After a stretch with no mouse or keyboard use during focus, the timer pauses and gives those minutes back. It resumes by itself as soon as you move the mouse or press a key. Blocking stays on.", 'set.idle.after': "Pause after", 'set.idle.after.desc': "Minutes without mouse or keyboard use.", 'main.feed.idlePaused': "Paused the timer while you were away; the away minutes were not counted. Blocking stays on.", 'main.feed.idleResumed': "Welcome back: the timer resumed.", 'main.n.idleResumed.t': "Timer resumed", 'main.n.idleResumed.d': "You are back, so the focus timer picked up where it paused.", 'main.feed.restoredSeal': "Your session was restored from StudyNook's protected copy, because session.json was missing or did not match it.", 'main.feed.restoredExt': "Your session was restored from the browser extension's copy, because StudyNook's own copies were missing.",
   'rem.title': '{app} is open', 'rem.gentle': 'It is on your blocked list and will close soon. Save your work.',
   'rem.remind': '{app} is on your blocked list.', 'rem.seconds': 'seconds left',
   'rem.keep': 'Keep open 5 min', 'rem.close': 'Close now', 'rem.self': 'I’ll close it',

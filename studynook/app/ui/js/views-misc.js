@@ -81,7 +81,7 @@ Views.settings = function (c) {
         }, { label: t('set.t.iron') })));
     card.appendChild(row(t('set.t.ironDays'), t('set.t.ironDays.desc'), num(tm.ironLockDays || 4, 1, 30, (v) => setT({ ironLockDays: v }), t('unit.days'), 1, t('set.t.ironDays'))));
     card.appendChild(row(t('set.t.ironAsk'), t('set.t.ironAsk.desc'), N.toggle(s.confirmIronLoosen !== false, (v) => nook.invoke('settings:set', { section: 'confirmIronLoosen', values: v }), { label: t('set.t.ironAsk') })));
-    /* "Are you still here?" check */
+    /* Pause while away (idle.js) */
     const idle = d.settings.idle || { enabled: true, afterMin: 15 };
     const setIdle = (values) => nook.invoke('settings:set', { section: 'idle', values });
     card.appendChild(row(t('set.idle'), t('set.idle.desc'), N.toggle(idle.enabled !== false, (v) => setIdle({ enabled: v }), { label: t('set.idle') })));

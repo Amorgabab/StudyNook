@@ -40,7 +40,8 @@
         { ul: [
           '**Pause** stops the clock. App and website blocking keep running.',
           '**End session** stops early. Minutes you already focused still count, but you miss the completion bonus.',
-          '**Skip break** jumps straight to the next round.'
+          '**Skip break** jumps straight to the next round.',
+          '**Away from the PC:** after a while with no mouse or keyboard use (Settings → Focus timer), the timer pauses by itself and those minutes do not count. It resumes as soon as you move the mouse or press a key.'
         ] },
         { h: 'Strict mode' },
         { p: 'With strict mode on, ending a round early earns no XP for that round. Turn it on in **Settings → Focus timer**.' },
@@ -180,6 +181,7 @@
         { table: { head: ['File', 'Contents'], rows: [
           ['`data.json`', 'Your settings, tasks, notes, lists and progress.'],
           ['`session.json`', 'The running session, so it can resume after a crash.'],
+          ['`session.seal`', 'A protected, encrypted copy of the running session. It cannot be read or edited, and it wins if `session.json` was changed or deleted.'],
           ['`backups/`', 'One automatic backup per day; the last 7 are kept.'],
           ['`lifecycle.log`', 'When the app started, closed or restarted, for troubleshooting.']
         ] } },

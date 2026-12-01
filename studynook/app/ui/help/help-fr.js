@@ -38,7 +38,8 @@
         { ul: [
           '**Pause** arrête le chrono. Le blocage des applis et des sites continue.',
           '**Arrêter la session** termine plus tôt. Les minutes déjà concentrées comptent, mais vous perdez le bonus de fin de tour.',
-          '**Passer la pause** démarre directement le tour suivant.'
+          '**Passer la pause** démarre directement le tour suivant.',
+          '**Absent du PC :** après un moment sans souris ni clavier (Réglages → Minuteur), le minuteur se met en pause tout seul et ces minutes ne comptent pas. Il reprend dès que vous bougez la souris ou appuyez sur une touche.'
         ] },
         { h: 'Mode strict' },
         { p: 'En mode strict, arrêter un tour plus tôt ne rapporte aucun XP pour ce tour. Activez-le dans **Réglages → Minuteur**.' },
@@ -178,6 +179,7 @@
         { table: { head: ['Fichier', 'Contenu'], rows: [
           ['`data.json`', 'Vos réglages, tâches, notes, listes et votre progression.'],
           ['`session.json`', 'La session en cours, pour pouvoir la reprendre après un plantage.'],
+          ['`session.seal`', 'Une copie protégée et chiffrée de la session en cours. Elle ne peut être ni lue ni modifiée, et elle l\'emporte si `session.json` a été modifié ou supprimé.'],
           ['`backups/`', 'Une sauvegarde automatique par jour ; les 7 dernières sont conservées.'],
           ['`lifecycle.log`', 'Quand l’application a démarré, s’est fermée ou a redémarré, pour le dépannage.']
         ] } },

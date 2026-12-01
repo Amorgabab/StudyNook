@@ -181,7 +181,7 @@ Views.home = function (c) {
 
 function phaseBadge(st) {
   const lbl = st.phase === 'focus' ? t('phase.focus') : st.phase === 'short' ? t('phase.short') : t('phase.long');
-  return N.el('span', { class: 'badge ' + (!st.running ? 'warning' : st.phase === 'focus' ? 'accent' : 'success'), id: 'phase-badge', text: st.running ? lbl : t('phase.paused', { phase: lbl }) });
+  return N.el('span', { class: 'badge ' + (!st.running ? 'warning' : st.phase === 'focus' ? 'accent' : 'success'), id: 'phase-badge', text: st.running ? lbl : t(st.pausedBy === 'idle' ? 'phase.away' : 'phase.paused', { phase: lbl }) });
 }
 
 /* Called every second — updates the timer in place (no full re-render) */
