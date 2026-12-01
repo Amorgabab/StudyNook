@@ -9,6 +9,9 @@ the readable version of it.
 
 ## Unreleased
 
+- **Readable Apps Library.** App names in Apps → Library showed as one letter and "…" because the
+  Block / Allow buttons took almost the whole tile. Tiles are wider now (two per row), names are shown in
+  full and wrap if needed, and the buttons move under the name only in a very narrow window.
 - **Tidier Progress summary.** The Level, Streak and Total focus cards are centred, with their
   big values (level title, streak, total) on one line. The Level card shows the level's title (Seedling, Sprout…)
   instead of "Level N" (the number stays in the title bar chip) and a shorter XP line
