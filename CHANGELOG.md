@@ -10,7 +10,7 @@ the readable version of it.
 ## Unreleased
 
 - **Tidier Progress summary.** The Level, Streak and Total focus cards are centred, with their
-  content in the middle of each card. The Level card shows the level's title (Seedling, Sprout…)
+  big values (level title, streak, total) on one line. The Level card shows the level's title (Seedling, Sprout…)
   instead of "Level N" (the number stays in the title bar chip) and a shorter XP line
   (`116 / 400 XP · 1,466 XP total`). The best-streak line and the sessions / tasks / apps-closed
   counters are gone. A one-day streak reads "1 day" (proper plurals in all four languages), and

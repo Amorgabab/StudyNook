@@ -476,9 +476,8 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 /* Progress summary cards: heading, number and captions centred */
 .stat-card { text-align: center; display: flex; flex-direction: column; }
 .stat-card .card-head { justify-content: center; }
-/* the card's content sits in the middle of the space under the heading */
-.stat-card > .card-head + * { margin-top: auto; }
-.stat-card > :last-child { margin-bottom: auto; }
+/* the three big values (level title, streak, total) sit on one line */
+.stat-card .big-num { margin-top: 0; }
 .streak-card .card-title .icon, .tour .item-icon.streak-icon { color: var(--streak); }
 .bars { display: flex; align-items: flex-end; gap: var(--s-3); height: 160px; }
 .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--s-2); min-width: 0; }
