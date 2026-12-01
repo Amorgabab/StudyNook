@@ -31,25 +31,33 @@ Views.tasks = function (c) {
     Audio2.added();
   };
   txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+  /* three rows: the name alone, then the details, then Add on the end side */
   form.appendChild(N.el('div', { class: 'task-form' },
-    field(t('tasks.field.task'), txt), field(t('tasks.field.subject'), subj),
-    field(t('tasks.kind'), N.seg([['free', t('tasks.kind.free'), 'clock'], ['pomodoro', t('tasks.kind.pomodoro'), 'timer']], kind, (v) => { App.taskKind = v; fx.swapIn = true; App.render(); },
-      { label: t('tasks.kind'), onSlide: () => { const w = form.querySelector('[data-swap]'); if (w) w.classList.add('swap-out'); } })),
-    swapField(kind === 'free'
-      ? field(t('tasks.field.planned'), N.el('span', { class: 'row' }, N.stepper(minVal, 5, 600, (v) => { minVal = v; }, 5, t('tasks.field.planned'), 'tasks:planned'), N.el('span', { class: 'stepper-unit', text: t('unit.min') })))
-      : field(t('tasks.field.estimate'), N.stepper(estVal, 1, 8, (v) => { estVal = v; }, 1, t('tasks.field.estimate'), 'tasks:estimate'))),
-    N.btn(t('tasks.add'), { cls: 'btn-primary', icon: 'plus', onclick: add })));
+    N.el('div', { class: 'task-form-name' }, field(t('tasks.field.task'), txt)),
+    N.el('div', { class: 'task-form-details' },
+      field(t('tasks.field.subject'), subj),
+      field(t('tasks.kind'), N.seg([['free', t('tasks.kind.free'), 'clock'], ['pomodoro', t('tasks.kind.pomodoro'), 'timer']], kind, (v) => { App.taskKind = v; fx.swapIn = true; App.render(); },
+        { label: t('tasks.kind'), onSlide: () => { const w = form.querySelector('[data-swap]'); if (w) w.classList.add('swap-out'); } })),
+      swapField(kind === 'free'
+        ? field(t('tasks.field.planned'), N.el('span', { class: 'row' }, N.stepper(minVal, 5, 600, (v) => { minVal = v; }, 5, t('tasks.field.planned'), 'tasks:planned'), N.el('span', { class: 'stepper-unit', text: t('unit.min') })))
+        : field(t('tasks.field.estimate'), N.stepper(estVal, 1, 8, (v) => { estVal = v; }, 1, t('tasks.field.estimate'), 'tasks:estimate')))),
+    N.el('div', { class: 'task-form-actions' }, N.btn(t('tasks.add'), { cls: 'btn-primary', icon: 'plus', onclick: add }))));
   c.appendChild(form);
 
   /* --- list --- */
   const open = d.tasks.filter((x) => !x.done), done = d.tasks.filter((x) => x.done);
   const list = N.card(null, null, null);
   list.style.marginTop = 'var(--s-6)';
-  list.appendChild(N.el('div', { class: 'card-head' },
-    N.seg([['open', t('tasks.filter.open', { n: open.length })], ['done', t('tasks.filter.done', { n: done.length })]], App.taskFilter === 'done' ? 'done' : 'open', (v) => { App.taskFilter = v; App.render(); }, { label: t('tasks.filter') })));
-  const rows = App.taskFilter === 'done' ? done : open;
+  /* ticking a task deletes it, so Done only ever holds tasks finished before that (old data):
+     show the switch only while there are some, and fall back to Open once they are gone */
+  const showDone = done.length > 0 && App.taskFilter === 'done';
+  if (done.length) {
+    list.appendChild(N.el('div', { class: 'card-head' },
+      N.seg([['open', t('tasks.filter.open', { n: open.length })], ['done', t('tasks.filter.done', { n: done.length })]], showDone ? 'done' : 'open', (v) => { App.taskFilter = v; App.render(); }, { label: t('tasks.filter') })));
+  } else App.taskFilter = 'open';
+  const rows = showDone ? done : open;
   if (!rows.length) {
-    list.appendChild(App.taskFilter === 'done' ? N.empty('circle-check', t('tasks.empty.done.t'), t('tasks.empty.done.d')) : N.empty('list-checks', t('tasks.empty.open.t'), t('tasks.empty.open.d')));
+    list.appendChild(showDone ? N.empty('circle-check', t('tasks.empty.done.t'), t('tasks.empty.done.d')) : N.empty('list-checks', t('tasks.empty.open.t'), t('tasks.empty.open.d')));
   }
   for (const tk of rows) {
     const row = N.el('div', { class: 'task-row' + (tk.done ? ' done' : ''), 'data-id': tk.id });
