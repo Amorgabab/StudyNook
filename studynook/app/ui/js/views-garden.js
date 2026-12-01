@@ -20,9 +20,8 @@ Views.garden = function (c) {
 
   /* ---------- summary ---------- */
   const level = N.card(t('progress.level'), 'award', null, 'stat-card');
-  const levelNum = t('chip.level', { n: NookI18n.num(lp.level) });
-  level.appendChild(N.el('div', { class: 'big-num', text: levelNum, title: levelNum }));
-  level.appendChild(N.el('div', { class: 'stat-title', text: App.levelTitle(lp.level) }));
+  const levelTitle = App.levelTitle(lp.level);
+  level.appendChild(N.el('div', { class: 'big-num', text: levelTitle, title: levelTitle }));
   level.appendChild(N.el('div', { class: 'progress', style: 'margin:var(--s-3) 0 var(--s-2)' }, N.el('span', { style: 'width:' + Math.round(lp.pct * 100) + '%' })));
   level.appendChild(N.el('div', { class: 'caption tnum', text: t('progress.level.sub', { into: NookI18n.num(lp.into), need: NookI18n.num(lp.need), total: NookI18n.num(d.xp) }) }));
 
