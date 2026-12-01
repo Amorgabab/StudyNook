@@ -7,7 +7,7 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
-## Unreleased
+## 1.5.18
 
 - **Foldable cards.** Ambience and Recent activity on the Focus page, and the Browser extension
   card on the Websites page once the extension is connected, fold away with the arrow at the end
@@ -92,8 +92,6 @@ the readable version of it.
   of moving and springing back. The app guard and website blocking switches are shown locked too.
   "End session" in the tray menu no longer skips the Iron gate; it opens the Focus page instead.
 
-- **New reward sounds.** Unlocking an achievement, reaching a new level and Mochi growing a stage
-  now play short recorded jingles instead of synthesized beeps.
 - **Touching Mochi sends up hearts** instead of playing a purr.
 
 ## 1.5.17
