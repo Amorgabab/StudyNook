@@ -408,10 +408,10 @@ Views.apps = function (c) {
       const inAllow = d.apps.allow.some((e) => e.catalogId === item.id);
       grid.appendChild(N.el('div', { class: 'cat-item' },
         N.el('span', { class: 'item-icon' }, N.icon(APP_ICON[item.id] || 'app-window', 18)),
-        N.el('div', { class: 'grow ellipsis', title: item.label, text: item.label }),
+        N.el('div', { class: 'grow cat-name', text: item.label }),
         inBlock ? N.el('span', { class: 'badge danger', text: t('apps.lib.blocked') })
           : inAllow ? N.el('span', { class: 'badge success', text: t('apps.lib.allowed') })
-            : N.el('span', { class: 'row', style: 'gap:4px' },
+            : N.el('span', { class: 'row cat-actions', style: 'gap:4px' },
               N.btn(t('apps.lib.block'), { cls: 'btn-sm', onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'block' }) }),
               N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', onclick: () => App.loosen(t('loosen.app.allow', { name: item.label }), (grant) => nook.invoke('apps:addCatalog', L({ id: item.id, list: 'allow' }, grant))) }))));
     }
