@@ -7,9 +7,18 @@
 Pomodoro and free-focus timer · app guard · website blocking · Iron sessions · progress tracking<br>
 English · العربية · Français · Español
 
-[Download](https://github.com/Amorgabab/StudyNook/releases) · [Website](https://amorgabab.github.io/StudyNook/) · [Design docs](studynook/docs/UI-REDESIGN-SPEC.md) · [Report an issue](https://github.com/Amorgabab/StudyNook/issues)
+[Website](https://amorgabab.github.io/StudyNook/) · [Design docs](studynook/docs/UI-REDESIGN-SPEC.md) · [Report an issue](https://github.com/Amorgabab/StudyNook/issues)
 
+[![Latest release](https://img.shields.io/github/v/release/Amorgabab/StudyNook?label=release&color=C8643F)](https://github.com/Amorgabab/StudyNook/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Amorgabab/StudyNook/total?color=C8643F)](https://github.com/Amorgabab/StudyNook/releases)
+[![Stars](https://img.shields.io/github/stars/Amorgabab/StudyNook?style=flat&color=C8643F)](https://github.com/Amorgabab/StudyNook/stargazers)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Windows](https://img.shields.io/badge/platform-Windows-0078D6)](https://github.com/Amorgabab/StudyNook/releases/latest)
 [![CI](https://github.com/Amorgabab/StudyNook/actions/workflows/ci.yml/badge.svg)](https://github.com/Amorgabab/StudyNook/actions/workflows/ci.yml)
+
+### [Download for Windows (free)](https://github.com/Amorgabab/StudyNook/releases/latest)
+
+Free and open source · no account · no ads · no tracking
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/focus-dark.png">
@@ -21,6 +30,8 @@ English · العربية · Français · Español
 ## Why StudyNook
 
 Most blockers only cover one thing, and they are easy to switch off in a weak moment. StudyNook covers the programs on your computer **and** the websites in your browser, keeps working when its window is hidden, and has an optional **Iron** mode that makes giving up take effort. It has no account, no cloud and no tracking: everything stays in one folder on your PC.
+
+If StudyNook helps you study, please **[give it a star](https://github.com/Amorgabab/StudyNook/stargazers)** It is free, made by one person, and stars are how other students find it.
 
 ## Features
 
@@ -56,7 +67,7 @@ Most blockers only cover one thing, and they are easy to switch off in a weak mo
 
 StudyNook is built for **Windows**.
 
-**Installer.** Download the latest `StudyNook-Setup-<version>.exe` from [Releases](https://github.com/Amorgabab/StudyNook/releases) and run it.
+**Installer.** Download the latest `StudyNook-Setup-<version>.exe` from the [latest release](https://github.com/Amorgabab/StudyNook/releases/latest) and run it.
 
 The installer is not code-signed, so Windows SmartScreen may say "Windows protected your PC" or show "unknown publisher". Click **More info**, then **Run anyway**. You can read the source in this repository.
 
@@ -132,6 +143,6 @@ Contributor notes for working in the code, including the rules that are easy to 
 
 ## License
 
-StudyNook is open source under the [MIT License](LICENSE). You may use, copy, modify and share it, including commercially, as long as you keep the copyright notice (Copyright (c) 2026 Amorgabab) and the license text in every copy. Pull requests and issues are welcome.
+StudyNook is open source under the [MIT License](LICENSE). You may use, copy, modify and share it, including commercially, as long as you keep the copyright notice (Copyright (c) 2026 Amorgabab) and the license text in every copy. Pull requests, issues, translations and ideas are welcome, and sharing StudyNook with a friend who studies helps too.
 
 Third-party components keep their own licenses: the Inter typeface (SIL OFL 1.1), Lucide icons (ISC) and Electron (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
