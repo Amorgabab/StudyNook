@@ -20,10 +20,7 @@ English · العربية · Français · Español
 
 Free and open source · no account · no ads · no tracking
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/focus-dark.png">
-  <img src="docs/assets/focus-light.png" alt="The StudyNook Focus page: a running 25-minute timer, today's goal and the study companion" width="880">
-</picture>
+<img src="docs/assets/demo.gif" alt="A 15-second tour of StudyNook: starting a 25-minute focus round, then the Tasks, Apps, Websites and Progress pages" width="880">
 
 </div>
 
