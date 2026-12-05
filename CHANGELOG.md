@@ -7,13 +7,15 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
-## Unreleased
+## 1.6.2
 
 - **A new, fluffier Mochi.** Every growth stage (egg, baby, kitten, study cat, scholar, legend) and
   every mood (idle, focus, break, celebrate, sad) is now painted art in the style of the app icon
   cat, instead of the old drawn shapes.
-- **Mochi blinks and waves.** Mochi blinks every few seconds (idle and focus), waves with a raised
-  paw while you hover over it, and spins once when a focus session finishes.
+- **Mochi is sharp at every display scale.** The art is drawn pixel for pixel at 100%, 125%, 150%,
+  175% and 200% Windows scaling, with no stretching or idle wobble that would blur it.
+- **Mochi blinks, and spins once when a focus session finishes.** It no longer sways when you
+  hover over it.
 
 ## 1.6.1
 
