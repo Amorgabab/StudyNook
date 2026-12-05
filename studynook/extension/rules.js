@@ -65,7 +65,11 @@
     if (!isBlockingActive(sites, sessionActive)) return [];
     const rules = [];
     const redirect = { type: 'redirect', redirect: { extensionPath: BLOCKED_PAGE } };
-    const types = ['main_frame', 'sub_frame'];
+    /* Only whole tabs are redirected. Embedded frames (a lecture page's
+       YouTube or Vimeo player, a Google Docs embed) are left alone: the
+       nap page squeezed into the player's box covered the video, and in
+       allow mode every third-party player on an allowed page was hit. */
+    const types = ['main_frame'];
     let id = 1;
 
     // --- allow mode: exact-page entries (full urls pasted in the allow list)

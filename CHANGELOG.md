@@ -7,6 +7,14 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## Unreleased
+
+- **Videos inside web pages play during focus.** Site blocking used to redirect embedded frames too,
+  so a lecture page with a YouTube or Vimeo player (or any embed from another site, in allowlist
+  mode) showed the nap page squeezed into the player's box instead of the video. Blocking now applies
+  only to the page you open in a tab; embeds on a page you are allowed to visit stay playable
+  (extension 1.4.5, reload it once from `chrome://extensions`).
+
 ## 1.5.18
 
 - **Foldable cards.** Ambience and Recent activity on the Focus page, and the Browser extension

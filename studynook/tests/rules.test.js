@@ -77,13 +77,19 @@ suite('rules · DNR building (block mode)', () => {
     expect(dom[0].action.redirect.extensionPage).toBe(undefined);
     expect(dom[0].condition.requestDomains).toEqual(['youtube.com']);
     expect(dom[1].condition.requestDomains).toEqual(['reddit.com']); // www stripped
-    expect(dom[0].condition.resourceTypes).toEqual(['main_frame', 'sub_frame']);
+    expect(dom[0].condition.resourceTypes).toEqual(['main_frame']);
   });
   test('path entries become urlFilter rules', () => {
     const rules = R.buildRules(SITES({ block: ['youtube.com/feed'] }), true);
     const feed = rules.find((r) => r.condition.urlFilter === '||youtube.com/feed');
     expect(feed.priority).toBe(2);
-    expect(feed.condition.resourceTypes).toEqual(['main_frame', 'sub_frame']);
+    expect(feed.condition.resourceTypes).toEqual(['main_frame']);
+  });
+  test('embedded frames (video players) are never redirected', () => {
+    const all = R.buildRules(SITES({ block: ['youtube.com', 'youtube.com/shorts'] }), true)
+      .concat(R.buildRules(SITES({ mode: 'allow', allow: ['coursera.org', 'khanacademy.org/math'] }), true));
+    expect(all.length > 0).toBeTruthy();
+    for (const r of all) expect(r.condition.resourceTypes.indexOf('sub_frame')).toBe(-1);
   });
   test('idle in session mode → zero rules', () => {
     expect(R.buildRules(SITES(), false).length).toBe(0);
