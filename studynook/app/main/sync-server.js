@@ -219,7 +219,8 @@ class SyncServer {
           mode: d.sites.mode,
           when: d.sites.when,
           block: d.sites.block,
-          allow: d.sites.allow
+          allow: d.sites.allow,
+          study: NookRules.studyEntries(d.tasks)   // task study sources: never blocked
         },
         pet: { name: d.pet.name, stage: d.pet.stage, totalFocusMin: d.pet.totalFocusMin },
         streak: d.streak.current,

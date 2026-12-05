@@ -10,6 +10,8 @@
      "youtube.com/shorts"   → only that path prefix (higher priority)
    In allow mode, path-block rules override the allowlist, so you
    can allow youtube.com for lectures and still nap the Shorts.
+   Study sources (links attached to open tasks, sites.study) are
+   allowed above everything, so they open even when blocked.
    ============================================================ */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory();
@@ -72,6 +74,14 @@
     const types = ['main_frame'];
     let id = 1;
 
+    // --- study sources (links attached to open tasks) always stay open, priority 4:
+    //     above every block rule, so a lecture on a blocked site still plays ---
+    for (const raw of (sites.study || [])) {
+      const r = parseRule(raw);
+      if (!r.domain) continue;
+      rules.push({ id: id++, priority: 4, action: { type: 'allow' }, condition: r.path ? { urlFilter: '||' + r.domain + r.path, resourceTypes: types } : { requestDomains: [r.domain], resourceTypes: types } });
+    }
+
     // --- allow mode: exact-page entries (full urls pasted in the allow list)
     //     stay open via priority-3 allow rules; whole-domain entries widen ---
     const pureAllow = [];
@@ -116,6 +126,30 @@
     return rules;
   }
 
+  /** One study link as a rule entry. A YouTube video is kept as just its id ("youtube.com/watch?v=ID"),
+      so a youtu.be short link, a start time or a playlist parameter still match the page that opens. */
+  function studyEntry(url) {
+    const e = normalizeEntry(url);
+    let m = /^youtu\.be\/([\w-]+)/.exec(e);
+    if (m) return 'youtube.com/watch?v=' + m[1];
+    m = /^(?:m\.)?youtube\.com\/watch\?(?:.*&)?v=([\w-]+)/.exec(e);
+    if (m) return 'youtube.com/watch?v=' + m[1];
+    return e;
+  }
+  /** The study sources of the open tasks as rule entries ("youtube.com/watch?v=x"), deduped and capped.
+      Sent to the extension as sites.study: these pages are never blocked. */
+  function studyEntries(tasks) {
+    const out = [];
+    for (const t of (Array.isArray(tasks) ? tasks : [])) {
+      if (!t || t.done) continue;
+      for (const s of (Array.isArray(t.sources) ? t.sources : [])) {
+        const e = s && typeof s.url === 'string' ? studyEntry(s.url) : '';
+        if (e && out.indexOf(e) === -1) out.push(e);
+      }
+    }
+    return out.slice(0, 200);
+  }
+
   function hostOf(url) {
     try { return new URL(url).hostname.toLowerCase(); } catch (e) { return ''; }
   }
@@ -142,6 +176,7 @@
     if (!/^https?:/i.test(url || '')) return false;
     const host = hostOf(url);
     if (!host || ALWAYS_SAFE.indexOf(host) !== -1) return false;
+    if ((sites.study || []).map(parseRule).some((r) => r.domain && matchesRule(url, r))) return false;   // study source, priority 4
     const blocks = (sites.block || []).map(parseRule);
     if (blocks.some((r) => matchesRule(url, r))) return true;      // priority 2 wins
     if (sites.mode === 'allow') {
@@ -157,5 +192,5 @@
     return false;
   }
 
-  return { parseRule, normalizeDomain, normalizeEntry, isBlockingActive, buildRules, hostOf, pathOf, urlPathSearch, matchesDomain, wouldBlock, ALWAYS_SAFE, BLOCKED_PAGE };
+  return { parseRule, normalizeDomain, normalizeEntry, studyEntry, studyEntries, isBlockingActive, buildRules, hostOf, pathOf, urlPathSearch, matchesDomain, wouldBlock, ALWAYS_SAFE, BLOCKED_PAGE };
 });

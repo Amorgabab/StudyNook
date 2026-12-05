@@ -200,6 +200,27 @@ suite('ipc · handlers', () => {
       expect(r.store.data.sites.allow).toEqual(['wikipedia.org']);
     } finally { Date.now = realNow; r.session.stop({}); }
   });
+  test('study sources: any link outside Iron; during Iron a link to a blocked page needs the wait', async () => {
+    const r = rig();
+    r.store.data.sites.block = ['youtube.com']; r.store.data.sites.enabled = true;
+    const task = await r.call('tasks:add', { text: 'Lecture 4', kind: 'pomo', est: 1 });
+    const id = (task && task.id) || r.store.data.tasks[0].id;
+    expect(await r.call('tasks:addSource', { id, url: 'youtube.com/watch?v=lec1' })).toBe(true);
+    expect(await r.call('tasks:addSource', { id, url: 'javascript:alert(1)' })).toBe(false);
+    r.store.data.settings.timer.iron = true;
+    r.session.start({ mode: 'free', freeMin: 5 });
+    const realNow = Date.now; let now = realNow();
+    Date.now = () => now;
+    try {
+      expect(await r.call('tasks:addSource', { id, url: 'https://en.wikipedia.org/wiki/Cell' })).toBe(true);    // not blocked: free
+      expect(await r.call('tasks:addSource', { id, url: 'https://youtu.be/lec1' })).toBe(true);                 // same video, already open
+      expect(await r.call('tasks:addSource', { id, url: 'https://www.youtube.com/watch?v=lec2' })).toBe(false);  // blocked page: wait first
+      expect(r.sent.filter((x) => x[0] === 'list-frozen').length).toBe(1);
+      const g = await r.call('lists:loosenStart'); now += 60 * 1000;
+      expect(await r.call('tasks:addSource', { id, url: 'https://www.youtube.com/watch?v=lec2', grant: g.token })).toBe(true);
+      expect(r.store.data.tasks.find((t) => t.id === id).sources.map((x) => x.url)).toEqual(['https://youtube.com/watch?v=lec1', 'https://en.wikipedia.org/wiki/Cell', 'https://youtu.be/lec1', 'https://www.youtube.com/watch?v=lec2']);
+    } finally { Date.now = realNow; r.session.stop({}); }
+  });
   test('the "Ask before loosening Iron" setting is a boolean with a default', async () => {
     const r = rig();
     expect(r.store.data.settings.confirmIronLoosen).toBe(true);
