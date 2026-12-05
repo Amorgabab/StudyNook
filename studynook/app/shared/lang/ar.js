@@ -67,8 +67,8 @@
   'tasks.empty.done.t': 'لم تكتمل أي مهمة بعد', 'tasks.empty.done.d': 'تظهر المهام المكتملة هنا.',
   'tasks.complete': 'وضع علامة مكتملة (+5 نقاط، وتُحذف المهمة)', 'tasks.reopen': 'وضع علامة غير مكتملة',
   'tasks.meta.planned.tip': 'الوقت المخطط لهذه المهمة', 'tasks.meta.pomos': '{done} من {est} بومودورو', 'tasks.meta.pomos.tip': 'جولات البومودورو المكتملة مقارنة بتقديرك',
-  'tasks.source.add': 'إضافة مصدر', 'tasks.source.tip': 'أرفق مقاطع المحاضرات أو الأوراق أو صفحات الكتب', 'tasks.source.placeholder': 'الصق رابطًا لمادة الدراسة',
-  'tasks.source.open': 'فتح في المتصفح', 'tasks.source.remove': 'إزالة الرابط',
+  'tasks.source.add': 'إضافة مصدر', 'tasks.source.tip': 'أرفق محاضرات الفيديو أو الأوراق أو صفحات الكتب. تبقى مفتوحة أثناء التركيز، حتى على موقع محظور.', 'tasks.source.placeholder': 'الصق رابطًا لمادة الدراسة',
+  'tasks.source.open': 'فتح في المتصفح', 'tasks.source.remove': 'إزالة الرابط', 'tasks.source.bad': 'هذا ليس رابط ويب. الصق عنوانًا يبدأ بـ https://',
   'tasks.delete': 'حذف المهمة', 'tasks.delete.confirm': 'حذف هذه المهمة؟',
 
   'notes.search': 'ابحث في الملاحظات', 'notes.none': 'لا توجد ملاحظات مطابقة', 'notes.noText': 'لا يوجد نص بعد', 'notes.words': '{n} كلمة', 'notes.dir': 'اتجاه النص', 'notes.dir.auto': 'تلقائي', 'notes.dir.auto.tip': 'يتبع اللغة التي تكتب بها', 'notes.dir.ltr.tip': 'من اليسار إلى اليمين', 'notes.dir.rtl.tip': 'من اليمين إلى اليسار', 'notes.att.add': 'إرفاق PDF', 'notes.att.drop': 'أفلت ملفات PDF لإرفاقها بهذه الملاحظة', 'notes.att.open': 'فتح {name}', 'notes.att.remove': 'إزالة {name}', 'notes.att.remove.confirm': 'إزالة ملف PDF هذا من الملاحظة؟', 'notes.att.skipped': 'لم تُرفق بعض الملفات', 'notes.att.missing': 'تعذّر فتح ملف PDF', 'notes.att.err.not-pdf': 'يمكن إرفاق ملفات PDF فقط', 'notes.att.err.too-big': 'تُتجاهل الملفات الأكبر من 50 ميغابايت', 'notes.att.err.limit': 'تتسع الملاحظة لـ 20 ملف PDF كحد أقصى', 'notes.att.err.unreadable': 'تعذّرت قراءة الملف',

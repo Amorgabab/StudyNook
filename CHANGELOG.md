@@ -7,7 +7,25 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
-## 1.5.18
+## 1.6.1
+
+- **Videos inside web pages play during focus.** Site blocking used to redirect embedded frames too,
+  so a lecture page with a YouTube or Vimeo player (or any embed from another site, in allowlist
+  mode) showed the nap page squeezed into the player's box instead of the video. Blocking now applies
+  only to the page you open in a tab; embeds on a page you are allowed to visit stay playable.
+- **Study sources work.** The Add source box on a task closed again on the next redraw, often
+  before you could paste a link. It now stays open until you add the link, press Escape or click
+  Add source again, and a link that is not a web address says so.
+- **Study sources are never blocked.** Links attached to an open task stay open during focus, even
+  when their site is on the blocklist (or missing from the allowlist). A YouTube link matches its
+  video, whatever the start time or short link. During Iron, attaching a link to a blocked page asks
+  for the same 60-second wait as allowing that site.
+- **Typed text and picks are kept.** Text you typed but did not save (a new task, a source link, a
+  note) and the picks on a page (timer mode, chosen task, tabs, searches) now come back after you
+  switch pages or restart StudyNook, unless the saved data changed in the meantime.
+- Extension 1.4.5: reload it once from `chrome://extensions` after updating.
+
+## 1.5.18 (released as 1.6)
 
 - **Foldable cards.** Ambience and Recent activity on the Focus page, and the Browser extension
   card on the Websites page once the extension is connected, fold away with the arrow at the end

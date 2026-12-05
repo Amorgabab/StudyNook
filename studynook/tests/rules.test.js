@@ -77,13 +77,19 @@ suite('rules · DNR building (block mode)', () => {
     expect(dom[0].action.redirect.extensionPage).toBe(undefined);
     expect(dom[0].condition.requestDomains).toEqual(['youtube.com']);
     expect(dom[1].condition.requestDomains).toEqual(['reddit.com']); // www stripped
-    expect(dom[0].condition.resourceTypes).toEqual(['main_frame', 'sub_frame']);
+    expect(dom[0].condition.resourceTypes).toEqual(['main_frame']);
   });
   test('path entries become urlFilter rules', () => {
     const rules = R.buildRules(SITES({ block: ['youtube.com/feed'] }), true);
     const feed = rules.find((r) => r.condition.urlFilter === '||youtube.com/feed');
     expect(feed.priority).toBe(2);
-    expect(feed.condition.resourceTypes).toEqual(['main_frame', 'sub_frame']);
+    expect(feed.condition.resourceTypes).toEqual(['main_frame']);
+  });
+  test('embedded frames (video players) are never redirected', () => {
+    const all = R.buildRules(SITES({ block: ['youtube.com', 'youtube.com/shorts'] }), true)
+      .concat(R.buildRules(SITES({ mode: 'allow', allow: ['coursera.org', 'khanacademy.org/math'] }), true));
+    expect(all.length > 0).toBeTruthy();
+    for (const r of all) expect(r.condition.resourceTypes.indexOf('sub_frame')).toBe(-1);
   });
   test('idle in session mode → zero rules', () => {
     expect(R.buildRules(SITES(), false).length).toBe(0);
@@ -130,5 +136,41 @@ suite('rules · wouldBlock', () => {
   test('chrome:// and extension pages untouched', () => {
     expect(R.wouldBlock(SITES(), true, 'chrome://settings')).toBeFalsy();
     expect(R.wouldBlock(SITES(), true, 'https://')).toBeFalsy();
+  });
+});
+
+suite('rules · task study sources are never blocked', () => {
+  const tasks = [
+    { done: false, sources: [{ url: 'https://www.youtube.com/watch?v=Lec1&t=30s' }, { url: 'https://youtu.be/abc_DEF-12' }, { url: 'https://khanacademy.org/' }] },
+    { done: true, sources: [{ url: 'https://reddit.com/r/biology' }] },
+    { done: false }
+  ];
+  test('studyEntries: open tasks only, YouTube kept as its video id', () => {
+    expect(R.studyEntries(tasks)).toEqual(['youtube.com/watch?v=lec1', 'youtube.com/watch?v=abc_def-12', 'khanacademy.org']);
+    expect(R.studyEntries(null)).toEqual([]);
+  });
+  test('a study page opens even when its site is blocked, the rest of the site does not', () => {
+    const s = SITES({ block: ['youtube.com', 'khanacademy.org', 'reddit.com'], study: R.studyEntries(tasks) });
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=Lec1')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=lec1&t=95s&list=PL1')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://m.youtube.com/watch?v=abc_DEF-12')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=other')).toBeTruthy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/shorts/x')).toBeTruthy();
+    expect(R.wouldBlock(s, true, 'https://www.khanacademy.org/math')).toBeFalsy();     // a whole-site source
+    expect(R.wouldBlock(s, true, 'https://reddit.com/r/biology')).toBeTruthy();         // its task is done
+  });
+  test('allow mode: a study page outside the allowlist still opens', () => {
+    const s = SITES({ mode: 'allow', block: [], allow: ['wikipedia.org'], study: ['youtube.com/watch?v=lec1'] });
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=lec1')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/')).toBeTruthy();
+  });
+  test('DNR: study allow rules sit above every block rule', () => {
+    const rules = R.buildRules(SITES({ study: ['youtube.com/watch?v=lec1', 'khanacademy.org'] }), true);
+    const study = rules.filter((r) => r.priority === 4);
+    expect(study.map((r) => r.action.type)).toEqual(['allow', 'allow']);
+    expect(study[0].condition.urlFilter).toBe('||youtube.com/watch?v=lec1');
+    expect(study[1].condition.requestDomains).toEqual(['khanacademy.org']);
+    expect(Math.max(...rules.filter((r) => r.action.type === 'redirect').map((r) => r.priority)) < 4).toBeTruthy();
+    expect(new Set(rules.map((r) => r.id)).size).toBe(rules.length);
   });
 });

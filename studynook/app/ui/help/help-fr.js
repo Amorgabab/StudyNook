@@ -122,7 +122,7 @@
           '**Matière** : choisissez parmi les matières de **Réglages → Général**.',
           '**Temps libre** : indiquez les minutes prévues (5–600). En concentration libre, choisir la tâche règle la durée de la session.',
           '**Pomodoro** : indiquez le nombre de tours prévu (1–8). Les tours terminés y sont comptés.',
-          '**Sources** : joignez des liens vers des vidéos de cours, des articles ou des pages de manuel et ouvrez-les en un clic.'
+          '**Sources** : joignez des liens vers des vidéos de cours, des articles ou des pages de manuel et ouvrez-les en un clic. Une page liée reste ouverte pendant la concentration, même si son site est bloqué (pendant Iron, lier une page bloquée demande d’abord l’attente de 60 secondes).'
         ] },
         { p: 'Choisissez une tâche dans la liste **Tâche** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },
         { h: 'Notes' },

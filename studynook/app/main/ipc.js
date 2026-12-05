@@ -223,6 +223,10 @@ function registerIpc(ctx) {
     pushSnapshot();
     return { ok: true, xp: res.reward ? 5 : 0 };
   });
+  /** Would this link be blocked during a focus right now (so attaching it unblocks something)? */
+  function studySourceLoosens(d, u) {
+    return NookRules.wouldBlock(Object.assign({}, d.sites, { enabled: true, when: 'always', study: NookRules.studyEntries(d.tasks) }), true, u);
+  }
   function countTaskDone(d) {
     d.counters.tasksDone = (d.counters.tasksDone || 0) + 1;
     const day = progress.dayStr();
@@ -232,6 +236,10 @@ function registerIpc(ctx) {
   H('tasks:addSource', (p) => {
     const u = NookLinks.normalize(p.url);
     if (!u) return false;
+    /* A task's study source is never blocked (the extension allows it above every block rule), so
+       attaching a link to a blocked site loosens the guard: during Iron it needs the same 60-second
+       wait as allowing that site. */
+    if (studySourceLoosens(store.data, u) && !mayLoosen(p)) { refused(); return false; }
     store.mutate((d) => {
       const t = d.tasks.find((t) => t.id === p.id);
       if (!t) return;

@@ -13,6 +13,10 @@ Views.tasks = function (c) {
   const form = N.card(t('tasks.new'), 'plus');
   const txt = N.el('input', { class: 'input', id: 'task-text', placeholder: t('tasks.placeholder'), 'aria-label': t('tasks.field.task'), 'data-draft': 'tasks:text' });
   const fx = App.taskFx = App.taskFx || { added: null, leaving: {}, swapIn: false };   // one-shot motion state, outlives page rebuilds
+  const srcOpen = App.srcOpen = App.srcOpen || {};   // task id → its "Add source" box is open (outlives page rebuilds)
+  const L = (p, grant) => (grant ? Object.assign({ grant }, p) : p);
+  /** Same check as tasks:addSource in ipc.js: during Iron, attaching a link the blocker would stop loosens it. */
+  const sourceLoosens = (url) => App.listsFrozen() && NookRules.wouldBlock(Object.assign({}, d.sites, { enabled: true, when: 'always', study: NookRules.studyEntries(d.tasks) }), true, url);
   const subj = N.select([['', t('tasks.subject.none')], ...(d.subjects || []).map((s) => [s, s])], '', null, { label: t('tasks.field.subject'), draft: 'tasks:subject' });
   let minVal = 30, estVal = 1;
   const kind = App.taskKind === 'pomodoro' ? 'pomodoro' : 'free';
@@ -95,10 +99,29 @@ Views.tasks = function (c) {
         N.el('button', { type: 'button', 'aria-label': t('tasks.source.remove'), title: t('tasks.source.remove'), onclick: () => nook.invoke('tasks:removeSource', { id: tk.id, idx: i }) }, N.icon('x', 14))));
     });
     const sInp = N.el('input', { class: 'input', style: 'flex:1', placeholder: t('tasks.source.placeholder'), 'aria-label': t('tasks.source.placeholder'), 'data-draft': 'tasks:src:' + tk.id });
-    const addSrc = () => { if (sInp.value.trim()) { nook.invoke('tasks:addSource', { id: tk.id, url: sInp.value }); sInp.value = ''; } };
-    sInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSrc(); });
-    const srcForm = N.el('div', { class: 'src-form hidden' }, sInp, N.btn(t('common.add'), { cls: 'btn-sm', onclick: addSrc }));
-    srcs.appendChild(N.btn(t('tasks.source.add'), { cls: 'btn-ghost btn-sm', icon: 'link', title: t('tasks.source.tip'), onclick: () => { srcForm.classList.toggle('hidden'); if (!srcForm.classList.contains('hidden')) sInp.focus(); } }));
+    /* The box stays open across redraws (every snapshot rebuilds the page; it used to snap shut before
+       you could paste). A link to a blocked site is never blocked once attached, so during Iron it asks
+       for the same wait as allowing that site. */
+    const addSrc = () => {
+      const url = NookLinks.normalize(sInp.value);
+      if (!url) { if (sInp.value.trim()) App.toast(t('tasks.source.bad'), '', { kind: 'warning' }); return; }
+      const send = (grant) => nook.invoke('tasks:addSource', L({ id: tk.id, url }, grant)).then((ok) => {
+        if (!ok) return;
+        delete srcOpen[tk.id];
+        const f = document.querySelector('[data-draft="tasks:src:' + tk.id + '"]');
+        if (f) f.value = '';
+        App.render();
+      });
+      if (sourceLoosens(url)) App.loosen(t('loosen.site.allow', { name: N.shortUrl(url) }), send); else send(undefined);
+    };
+    sInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSrc(); if (e.key === 'Escape') { delete srcOpen[tk.id]; sInp.value = ''; App.render(); } });
+    const srcForm = N.el('div', { class: 'src-form' + (srcOpen[tk.id] ? '' : ' hidden') }, sInp, N.btn(t('common.add'), { cls: 'btn-sm', onclick: addSrc }));
+    srcs.appendChild(N.btn(t('tasks.source.add'), { cls: 'btn-ghost btn-sm', icon: 'link', title: t('tasks.source.tip'), 'aria-expanded': srcOpen[tk.id] ? 'true' : 'false', onclick: () => {
+      // read the box itself: a restored draft can reopen it without srcOpen knowing
+      if (srcForm.classList.contains('hidden')) srcOpen[tk.id] = true; else delete srcOpen[tk.id];
+      srcForm.classList.toggle('hidden', !srcOpen[tk.id]);
+      if (srcOpen[tk.id]) sInp.focus();
+    } }));
     body.append(srcs, srcForm);
     row.appendChild(body);
     row.appendChild(N.iconBtn('trash', t('tasks.delete'), () => App.confirm(t('tasks.delete.confirm'), tk.text, () => vanish(tk.id, 0, () => nook.invoke('tasks:remove', { id: tk.id })), t('common.delete')), 'danger'));

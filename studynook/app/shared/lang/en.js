@@ -73,8 +73,8 @@
   'tasks.empty.done.t': 'Nothing completed yet', 'tasks.empty.done.d': 'Finished tasks are listed here.',
   'tasks.complete': 'Mark as done (+5 XP, removes the task)', 'tasks.reopen': 'Mark as not done',
   'tasks.meta.planned.tip': 'Planned time for this task', 'tasks.meta.pomos': '{done} of {est} Pomodoros', 'tasks.meta.pomos.tip': 'Completed Pomodoros out of your estimate',
-  'tasks.source.add': 'Add source', 'tasks.source.tip': 'Attach lecture videos, papers or textbook pages', 'tasks.source.placeholder': 'Paste a link to study material',
-  'tasks.source.open': 'Open in browser', 'tasks.source.remove': 'Remove link',
+  'tasks.source.add': 'Add source', 'tasks.source.tip': 'Attach lecture videos, papers or textbook pages. They stay open during focus, even on a blocked site.', 'tasks.source.placeholder': 'Paste a link to study material',
+  'tasks.source.open': 'Open in browser', 'tasks.source.remove': 'Remove link', 'tasks.source.bad': 'That is not a web link. Paste an address that starts with https://',
   'tasks.delete': 'Delete task', 'tasks.delete.confirm': 'Delete this task?',
 
   /* notes */
