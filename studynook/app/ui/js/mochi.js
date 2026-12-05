@@ -253,7 +253,7 @@ window.Mochi = (function () {
       const pic = (file, cls) => `<image class="${cls}" href="img/mochi/${file}.png" x="${n(100 - w / 2)}" y="${n(146 - h)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;
       let pics = pic(`${sheet}-${m}`, 'm-base');
       if (BLINK[sheet] && (m === 'idle' || m === 'focus')) pics += pic(`${sheet}-${m}-blink`, 'm-blink');   // eyes closed, shown for a moment
-      if (WAVE[sheet] && m === 'idle') pics += pic(`${sheet}-wave`, 'm-wave');                              // shown while the box is hovered
+      if (WAVE[sheet]) pics += pic(`${sheet}-wave`, 'm-wave');                              // shown while the box is hovered, in every mood
       return `<svg class="mochi-svg" data-mood="${m}" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg"><g class="m-body">${pics}</g></svg>`;
     }
     const id = ++uid;

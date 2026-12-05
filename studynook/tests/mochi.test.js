@@ -27,10 +27,12 @@ suite('mochi · drawing and hearts', () => {
     }
     expect(missing.join(', ')).toBe('');
   });
-  test('idle shows a blink and a wave frame, other moods have no wave and the egg has no blink', () => {
+  test('idle shows a blink and a wave frame, every mood waves on hover, and the egg has neither', () => {
     expect(/m-blink/.test(Mochi.build(3, 'idle'))).toBe(true);
     expect(/m-wave/.test(Mochi.build(3, 'idle'))).toBe(true);
-    expect(/m-wave/.test(Mochi.build(3, 'sad'))).toBe(false);
+    expect(/m-wave/.test(Mochi.build(3, 'sad'))).toBe(true);
+    expect(/m-blink/.test(Mochi.build(3, 'sad'))).toBe(false);
+    expect(/m-wave/.test(Mochi.build(0, 'idle'))).toBe(false);
     expect(/m-blink/.test(Mochi.build(0, 'idle'))).toBe(false);
   });
   test('the spin is a class added once, not a CSS rule tied to the celebrate mood', () => {
