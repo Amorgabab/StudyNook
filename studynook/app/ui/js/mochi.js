@@ -339,5 +339,11 @@ window.Mochi = (function () {
     }
   }
 
-  return { build, hearts };
+  /** spin(): Mochi turns once, on the box that is on screen now. Rebuilding the page drops the class, so it never repeats. */
+  function spin() {
+    const g = document.querySelector('.mochi-box .m-body');
+    if (g) g.classList.add('m-spin');
+  }
+
+  return { build, hearts, spin };
 })();

@@ -284,6 +284,7 @@ window.App = (function () {
     if (ev.kind === 'focus-complete') {
       Audio2.notify();
       App.moodOverride = { mood: 'celebrate', until: Date.now() + 12000 };
+      App.spinMochiNext = true;   // one spin for the finished session, not for every redraw
       App.toast(t('toast.focusDone.t', { xp: ev.xp }), t('toast.focusDone.d', { min: NookI18n.minutes(ev.minutes) }), { kind: 'success' });
     } else if (ev.kind === 'break-end') {
       Audio2.notify();
@@ -293,6 +294,7 @@ window.App = (function () {
       App.toast(t('toast.ended.t'), ev.minutes > 0 ? t('toast.ended.d', { min: NookI18n.minutes(ev.minutes) }) : t('toast.ended.none'));
     }
     renderView();
+    if (App.spinMochiNext) { App.spinMochiNext = false; Mochi.spin(); }
   }
   function onReward(ev) {
     if (ev.kind === 'achievement') { App.toast(t('toast.achievement', { name: t('ach.' + ev.id + '.name') }), t('ach.' + ev.id + '.desc'), { kind: 'success', icon: 'trophy' }); }
