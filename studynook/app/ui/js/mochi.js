@@ -13,20 +13,20 @@ window.Mochi = (function () {
 
   // One restrained palette; it sits on --surface-2 in both themes.
   const C = {
-    line: '#8C6651',    // the one outline colour
-    ink: '#4A3428',     // eyes, mouth
-    blush: '#F2A096',
-    innerEar: '#F4B9AE',
+    line: '#3E2C26',    // the one outline colour (the app icon's dark line)
+    ink: '#2E211C',     // eyes, mouth
+    blush: '#F5A3A0',
+    innerEar: '#F6B8B4',
     tear: '#8DB3D6',
     accent: '#7FA89E',  // muted sage: scarf, cushion
     accentDk: '#5E8A80',
-    cover: '#93AECF',   // book cover
+    cover: '#EE8A72',   // book cover (the icon's coral book)
     page: '#FFFCF6',
     gold: '#F1C55B',
     zzz: '#B5A392',
     sparkle: '#E9B24F',
   };
-  const SW = 3; // the one outline weight (viewBox units, ~1.6 px on screen);\n  // only interior detail (book pages, glasses, scarf stripes) uses thinner lines
+  const SW = 3.4; // the one outline weight (viewBox units, ~1.6 px on screen);\n  // only interior detail (book pages, glasses, scarf stripes) uses thinner lines
 
   const n = (v) => Math.round(v * 100) / 100;
 
@@ -34,7 +34,7 @@ window.Mochi = (function () {
   function defs(id) {
     return `<defs>
       <radialGradient id="mb${id}" cx=".38" cy=".3" r=".85">
-        <stop offset="0" stop-color="#FFFBF4"/><stop offset=".55" stop-color="#FCEBD7"/><stop offset="1" stop-color="#F1D1B0"/>
+        <stop offset="0" stop-color="#FFFCF7"/><stop offset=".6" stop-color="#FBEEE1"/><stop offset="1" stop-color="#F0D9C3"/>
       </radialGradient>
       <radialGradient id="me${id}" cx=".4" cy=".3" r=".85">
         <stop offset="0" stop-color="#FFFEFA"/><stop offset=".6" stop-color="#FAF0E1"/><stop offset="1" stop-color="#EBD7BC"/>
@@ -52,14 +52,43 @@ window.Mochi = (function () {
   }
 
   /* ---------- shapes ---------- */
-  // A soft dumpling: domed top, slightly flattened bottom. base = bottom y.
-  function blobPath(cx, base, w, h) {
-    const t = base - h;
-    return `M ${n(cx - w)} ${n(base - h * 0.38)}`
-      + ` C ${n(cx - w)} ${n(t + h * 0.12)} ${n(cx - w * 0.56)} ${n(t)} ${n(cx)} ${n(t)}`
-      + ` C ${n(cx + w * 0.56)} ${n(t)} ${n(cx + w)} ${n(t + h * 0.12)} ${n(cx + w)} ${n(base - h * 0.38)}`
-      + ` C ${n(cx + w)} ${n(base - h * 0.06)} ${n(cx + w * 0.66)} ${n(base)} ${n(cx)} ${n(base)}`
-      + ` C ${n(cx - w * 0.66)} ${n(base)} ${n(cx - w)} ${n(base - h * 0.06)} ${n(cx - w)} ${n(base - h * 0.38)} Z`;
+  // A round, fluffy loaf (the app icon's cat): domed top, flat bottom, with soft
+  // fur tufts at the cheeks and a little cowlick on top. base = bottom y.
+  // The outline is sampled around the centre and smoothed (Catmull-Rom → cubic).
+  function blobPath(cx, base, w, h, fluff) {
+    const f = fluff === undefined ? 1 : fluff;
+    const cy = base - h * 0.5, N = 72, pts = [];
+    // a tuft: a narrow bump centred on angle a (radians, 0 = right, -π/2 = top)
+    const tuft = (th, a, width, amp) => {
+      let d = Math.atan2(Math.sin(th - a), Math.cos(th - a));
+      d = Math.abs(d) / width;
+      return d < 1 ? amp * Math.pow(1 - d, 1.6) : 0;
+    };
+    for (let i = 0; i < N; i++) {
+      const th = (i / N) * Math.PI * 2;
+      const c = Math.cos(th), sn = Math.sin(th);
+      // superellipse: rounder shoulders than an ellipse, like a loaf
+      const ex = 2.4, ey = sn > 0 ? 3.2 : 2.2;
+      let x = w * Math.sign(c) * Math.pow(Math.abs(c), 2 / ex);
+      let y = (h / 2) * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / ey);
+      let r = 0;
+      // cheek fluff, three points per side, sweeping outward and a little down
+      [0.02, 0.3].forEach((a, k) => {
+        r += tuft(th, a, 0.17, (4.6 - k * 1.2) * f);
+        r += tuft(th, Math.PI - a, 0.17, (4.6 - k * 1.2) * f);
+      });
+      // cowlick: two small tufts at the top of the head
+      r += tuft(th, -Math.PI / 2 - 0.08, 0.07, 3.4 * f) + tuft(th, -Math.PI / 2 + 0.1, 0.06, 2.4 * f);
+      const len = Math.hypot(x, y) || 1;
+      x += (x / len) * r; y += (y / len) * r;
+      pts.push([cx + x, Math.min(base, cy + y)]);
+    }
+    let d = `M ${n(pts[0][0])} ${n(pts[0][1])}`;
+    for (let i = 0; i < N; i++) {
+      const p0 = pts[(i - 1 + N) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+      d += ` C ${n(p1[0] + (p2[0] - p0[0]) / 6)} ${n(p1[1] + (p2[1] - p0[1]) / 6)} ${n(p2[0] - (p3[0] - p1[0]) / 6)} ${n(p2[1] - (p3[1] - p1[1]) / 6)} ${n(p2[0])} ${n(p2[1])}`;
+    }
+    return d + ' Z';
   }
 
   function shadow(id, cx, y, rx) {
@@ -80,9 +109,9 @@ window.Mochi = (function () {
     [-1, 1].forEach((side) => {
       const d = earPath(cx, top, w, h, side);
       // inner ear: the same shape, shrunk toward a point near its base
-      const ix = cx + side * w * 0.62, iy = top + h * 0.12;
+      const ix = cx + side * w * 0.6, iy = top + h * 0.16;
       out += `<path d="${d}" fill="url(#mb${id})" stroke="${C.line}" stroke-width="${SW}" stroke-linejoin="round"/>`
-        + `<path d="${d}" fill="${C.innerEar}" transform="translate(${n(ix)} ${n(iy)}) scale(.5) translate(${n(-ix)} ${n(-iy)})"/>`;
+        + `<path d="${d}" fill="${C.innerEar}" transform="translate(${n(ix)} ${n(iy)}) scale(.62) translate(${n(-ix)} ${n(-iy)})"/>`;
     });
     return out;
   }
@@ -90,8 +119,8 @@ window.Mochi = (function () {
   function tail(cx, base, w, h) {
     const x0 = cx + w * 0.78, y0 = base - h * 0.14;
     const d = `M ${n(x0)} ${n(y0)} C ${n(x0 + w * 0.42)} ${n(y0 + h * 0.02)} ${n(x0 + w * 0.5)} ${n(y0 - h * 0.34)} ${n(x0 + w * 0.3)} ${n(y0 - h * 0.46)}`;
-    return `<path d="${d}" stroke="${C.line}" stroke-width="${n(w * 0.22 + SW * 2)}" fill="none" stroke-linecap="round"/>`
-      + `<path d="${d}" stroke="#F6E0C6" stroke-width="${n(w * 0.22)}" fill="none" stroke-linecap="round"/>`;
+    return `<path d="${d}" stroke="${C.line}" stroke-width="${n(w * 0.3 + SW * 2)}" fill="none" stroke-linecap="round"/>`
+      + `<path d="${d}" stroke="#F5E3D0" stroke-width="${n(w * 0.3)}" fill="none" stroke-linecap="round"/>`;
   }
 
   function feet(id, cx, base, w) {
@@ -102,13 +131,13 @@ window.Mochi = (function () {
 
   /* ---------- face ---------- */
   function openEyes(cx, ey, dx, s, ry) {
-    const rx = 4.3 * s, r2 = ry * s;
+    const rx = 5.4 * s, r2 = (ry + 1.6) * s;
     return `<g class="m-eye-blink">`
       + [-1, 1].map((side) => {
         const x = cx + side * dx;
         return `<ellipse cx="${n(x)}" cy="${n(ey)}" rx="${n(rx)}" ry="${n(r2)}" fill="${C.ink}"/>`
-          + `<circle cx="${n(x + 1.5 * s)}" cy="${n(ey - r2 * 0.42)}" r="${n(1.7 * s)}" fill="#fff"/>`
-          + `<circle cx="${n(x - 1.6 * s)}" cy="${n(ey + r2 * 0.45)}" r="${n(0.8 * s)}" fill="#fff" opacity=".7"/>`;
+          + `<circle cx="${n(x + 1.7 * s)}" cy="${n(ey - r2 * 0.38)}" r="${n(2.5 * s)}" fill="#fff"/>`
+          + `<circle cx="${n(x - 1.7 * s)}" cy="${n(ey + r2 * 0.42)}" r="${n(1 * s)}" fill="#fff" opacity=".8"/>`;
       }).join('') + `</g>`;
   }
   function stroke(d, w, color) {
@@ -121,7 +150,7 @@ window.Mochi = (function () {
     const lw = 2.3 * s;               // feature line weight
     let eyes = '', mouth = '', more = '';
     const blushes = [-1, 1].map((side) =>
-      `<ellipse cx="${n(cx + side * (dx + 6.5 * s))}" cy="${n(ey + 6.5 * s)}" rx="${n(5.2 * s)}" ry="${n(3 * s)}" fill="${C.blush}" opacity=".55"/>`).join('');
+      `<ellipse cx="${n(cx + side * (dx + 6.5 * s))}" cy="${n(ey + 6.5 * s)}" rx="${n(5.6 * s)}" ry="${n(3.6 * s)}" fill="${C.blush}" opacity=".7"/>`).join('');
 
     if (mood === 'sleep' || mood === 'break') {
       // relaxed, closed eyes (gentle downward arcs) and a small content smile
@@ -155,7 +184,7 @@ window.Mochi = (function () {
     } else {
       // idle: open eyes and a cat "w" mouth
       eyes = openEyes(cx, ey, dx, s, 5.2);
-      mouth = stroke(`M ${n(cx - 5 * s)} ${n(my - 0.6 * s)} q ${n(2.5 * s)} ${n(3.2 * s)} ${n(5 * s)} 0 q ${n(2.5 * s)} ${n(3.2 * s)} ${n(5 * s)} 0`, lw * 0.9);
+      mouth = stroke(`M ${n(cx - 4.2 * s)} ${n(my - 1.2 * s)} q ${n(2.1 * s)} ${n(3.4 * s)} ${n(4.2 * s)} 0 q ${n(2.1 * s)} ${n(3.4 * s)} ${n(4.2 * s)} 0`, lw * 0.9);
     }
     return blushes + eyes + mouth + more;
   }
@@ -263,7 +292,7 @@ window.Mochi = (function () {
       const top = base - h;
       const bodyD = blobPath(cx, base, w, h);
       const ey = top + h * (stage === 1 ? 0.52 : 0.45);
-      const dx = 15 * s;
+      const dx = 16 * s;
       const fs = Math.max(s, 0.86); // keep the face readable on the small stages
       const holdsBook = mood === 'focus' || stage >= 3;
 
