@@ -67,8 +67,8 @@
   'tasks.empty.done.t': 'Todavía no has terminado ninguna', 'tasks.empty.done.d': 'Las tareas terminadas aparecen aquí.',
   'tasks.complete': 'Marcar como hecha (+5 XP, elimina la tarea)', 'tasks.reopen': 'Marcar como pendiente',
   'tasks.meta.planned.tip': 'Tiempo previsto para esta tarea', 'tasks.meta.pomos': '{done} de {est} Pomodoros', 'tasks.meta.pomos.tip': 'Pomodoros completados respecto a tu estimación',
-  'tasks.source.add': 'Añadir fuente', 'tasks.source.tip': 'Adjunta vídeos de clase, artículos o páginas del libro', 'tasks.source.placeholder': 'Pega un enlace al material de estudio',
-  'tasks.source.open': 'Abrir en el navegador', 'tasks.source.remove': 'Quitar enlace',
+  'tasks.source.add': 'Añadir fuente', 'tasks.source.tip': 'Adjunta vídeos de clase, artículos o páginas de libros. Siguen abiertos durante el enfoque, incluso en un sitio bloqueado.', 'tasks.source.placeholder': 'Pega un enlace al material de estudio',
+  'tasks.source.open': 'Abrir en el navegador', 'tasks.source.remove': 'Quitar enlace', 'tasks.source.bad': 'Eso no es un enlace web. Pega una dirección que empiece por https://',
   'tasks.delete': 'Eliminar tarea', 'tasks.delete.confirm': '¿Eliminar esta tarea?',
 
   'notes.search': 'Buscar en las notas', 'notes.none': 'Ninguna nota coincide', 'notes.noText': 'Aún sin texto', 'notes.words': '{n} palabras', 'notes.dir': 'Dirección del texto', 'notes.dir.auto': 'Auto', 'notes.dir.auto.tip': 'Sigue el idioma en el que escribes', 'notes.dir.ltr.tip': 'De izquierda a derecha', 'notes.dir.rtl.tip': 'De derecha a izquierda', 'notes.att.add': 'Adjuntar PDF', 'notes.att.drop': 'Suelta PDF para adjuntarlos a esta nota', 'notes.att.open': 'Abrir {name}', 'notes.att.remove': 'Quitar {name}', 'notes.att.remove.confirm': '¿Quitar este PDF de la nota?', 'notes.att.skipped': 'Algunos archivos no se adjuntaron', 'notes.att.missing': 'No se pudo abrir el PDF', 'notes.att.err.not-pdf': 'solo se pueden adjuntar archivos PDF', 'notes.att.err.too-big': 'se omiten los archivos de más de 50 MB', 'notes.att.err.limit': 'una nota admite hasta 20 PDF', 'notes.att.err.unreadable': 'no se pudo leer el archivo',

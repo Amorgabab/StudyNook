@@ -124,7 +124,7 @@
           '**Subject**: choose from the subjects in **Settings → General**.',
           '**Free time**: set the minutes you expect (5–600). In Free focus, picking the task sets the session length.',
           '**Pomodoro**: set how many rounds you expect (1–8). Completed rounds are counted against it.',
-          '**Sources**: attach links to lecture videos, papers or textbook pages and open them with one click.'
+          '**Sources**: attach links to lecture videos, papers or textbook pages and open them with one click. A linked page stays open during focus, even when its site is blocked (during Iron, linking a blocked page asks for the 60-second wait first).'
         ] },
         { p: 'Select a task in the **Task** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },
         { h: 'Notes' },

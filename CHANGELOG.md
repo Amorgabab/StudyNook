@@ -7,6 +7,16 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## Unreleased
+
+- **Study sources work.** The Add source box on a task closed again on the next redraw, often
+  before you could paste a link. It now stays open until you add the link, press Escape or click
+  Add source again, and a link that is not a web address says so.
+- **Study sources are never blocked.** Links attached to an open task stay open during focus, even
+  when their site is on the blocklist (or missing from the allowlist). A YouTube link matches its
+  video, whatever the start time or short link. During Iron, attaching a link to a blocked page asks
+  for the same 60-second wait as allowing that site. Extension 1.4.5.
+
 ## 1.5.18
 
 - **Foldable cards.** Ambience and Recent activity on the Focus page, and the Browser extension

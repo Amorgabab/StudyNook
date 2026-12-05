@@ -132,3 +132,39 @@ suite('rules · wouldBlock', () => {
     expect(R.wouldBlock(SITES(), true, 'https://')).toBeFalsy();
   });
 });
+
+suite('rules · task study sources are never blocked', () => {
+  const tasks = [
+    { done: false, sources: [{ url: 'https://www.youtube.com/watch?v=Lec1&t=30s' }, { url: 'https://youtu.be/abc_DEF-12' }, { url: 'https://khanacademy.org/' }] },
+    { done: true, sources: [{ url: 'https://reddit.com/r/biology' }] },
+    { done: false }
+  ];
+  test('studyEntries: open tasks only, YouTube kept as its video id', () => {
+    expect(R.studyEntries(tasks)).toEqual(['youtube.com/watch?v=lec1', 'youtube.com/watch?v=abc_def-12', 'khanacademy.org']);
+    expect(R.studyEntries(null)).toEqual([]);
+  });
+  test('a study page opens even when its site is blocked, the rest of the site does not', () => {
+    const s = SITES({ block: ['youtube.com', 'khanacademy.org', 'reddit.com'], study: R.studyEntries(tasks) });
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=Lec1')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=lec1&t=95s&list=PL1')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://m.youtube.com/watch?v=abc_DEF-12')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=other')).toBeTruthy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/shorts/x')).toBeTruthy();
+    expect(R.wouldBlock(s, true, 'https://www.khanacademy.org/math')).toBeFalsy();     // a whole-site source
+    expect(R.wouldBlock(s, true, 'https://reddit.com/r/biology')).toBeTruthy();         // its task is done
+  });
+  test('allow mode: a study page outside the allowlist still opens', () => {
+    const s = SITES({ mode: 'allow', block: [], allow: ['wikipedia.org'], study: ['youtube.com/watch?v=lec1'] });
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/watch?v=lec1')).toBeFalsy();
+    expect(R.wouldBlock(s, true, 'https://www.youtube.com/')).toBeTruthy();
+  });
+  test('DNR: study allow rules sit above every block rule', () => {
+    const rules = R.buildRules(SITES({ study: ['youtube.com/watch?v=lec1', 'khanacademy.org'] }), true);
+    const study = rules.filter((r) => r.priority === 4);
+    expect(study.map((r) => r.action.type)).toEqual(['allow', 'allow']);
+    expect(study[0].condition.urlFilter).toBe('||youtube.com/watch?v=lec1');
+    expect(study[1].condition.requestDomains).toEqual(['khanacademy.org']);
+    expect(Math.max(...rules.filter((r) => r.action.type === 'redirect').map((r) => r.priority)) < 4).toBeTruthy();
+    expect(new Set(rules.map((r) => r.id)).size).toBe(rules.length);
+  });
+});

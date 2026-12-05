@@ -122,7 +122,7 @@
           '**Asignatura**: elige entre las asignaturas de **Ajustes → General**.',
           '**Tiempo libre**: indica los minutos que calculas (5–600). En concentración libre, elegir la tarea fija la duración de la sesión.',
           '**Pomodoro**: indica cuántas rondas calculas (1–8). Las rondas completadas se cuentan respecto a ello.',
-          '**Fuentes**: adjunta enlaces a vídeos de clase, artículos o páginas del libro y ábrelos con un clic.'
+          '**Fuentes**: adjunta enlaces a vídeos de clase, artículos o páginas del libro y ábrelos con un clic. Una página enlazada sigue abierta durante el enfoque, aunque su sitio esté bloqueado (durante Iron, enlazar una página bloqueada pide antes la espera de 60 segundos).'
         ] },
         { p: 'Elige una tarea en la lista **Tarea** de la página Concentración antes de empezar y la sesión contará para ella. Al marcar una tarea se pide confirmación (puedes marcar **No volver a preguntar** y reactivar la pregunta en **Ajustes → General**). Completar una tarea da 5 XP una sola vez y elimina la tarea.' },
         { h: 'Notas' },
