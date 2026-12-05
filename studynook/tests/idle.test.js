@@ -55,6 +55,31 @@ suite('idle check · with the real engine', () => {
     expect(seen).toEqual(['idle-paused', 'paused']);
     eng.stop({});
   });
+  test('the pause says where the timer now stands (0:39 left, 2 away minutes → 2:39)', () => {
+    const eng = new SessionEngine({ getSettings: () => ({ workMin: 25, shortMin: 5, longMin: 15, rounds: 4 }), onTick: () => {}, onState: () => {}, onPhaseEnd: () => {} });
+    eng.start({ mode: 'pomodoro' });
+    eng.s.phaseStartAt -= (25 * 60 - 39) * 1000; eng.s.endsAt = Date.now() + 39 * 1000;
+    let got = null;
+    const w = new IdleWatch({ session: eng, getIdleSec: () => 120, getCfg: () => ({ enabled: true, afterMin: 2 }), onPaused: (idle, back, rem) => { got = { idle, back, rem }; } });
+    w.check(T0);
+    expect(got.idle).toBe(120);
+    expect(got.back).toBe(120);
+    expect(Math.abs(got.rem - 159) <= 1).toBeTruthy();
+    eng.stop({});
+  });
+  test('sleep is not handed back twice (the OS idle time keeps counting while the PC sleeps)', () => {
+    const eng = new SessionEngine({ getSettings: () => ({ workMin: 25, shortMin: 5, longMin: 15, rounds: 4 }), onTick: () => {}, onState: () => {}, onPhaseEnd: () => {} });
+    eng.start({ mode: 'pomodoro' });
+    // 10 awake minutes of focus, then the PC slept 30 minutes; the last input was 2 minutes before the sleep
+    const M = 60 * 1000;
+    eng.s.phaseStartAt = Date.now() - 40 * M; eng.s.endsAt = eng.s.phaseStartAt + 25 * M;
+    eng._lastTickAt = Date.now() - 30 * M;
+    const w = new IdleWatch({ session: eng, getIdleSec: () => 32 * 60, getCfg: () => CFG });
+    expect(w.check(T0)).toBe('pause');
+    expect(eng.lastRewindSec).toBe(120);                               // only the 2 awake away minutes
+    expect(Math.abs(eng.remainingSec() - 17 * 60) <= 2).toBeTruthy();  // 25 - 10 focused + 2 handed back
+    eng.stop({});
+  });
   test('back: the first input resumes where it paused; the session never ends', () => {
     const { eng, w, seen, setIdle } = setup(true);
     setIdle(15 * 60); w.check(T0);

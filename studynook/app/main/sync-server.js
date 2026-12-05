@@ -109,7 +109,7 @@ class SyncServer {
     const h = {};
     if (this.hooks.store.data.settings.bridgeAllowOrigins === true && req.headers.origin) {
       h['Access-Control-Allow-Origin'] = req.headers.origin;
-      h['Access-Control-Allow-Headers'] = 'content-type,x-nook-token';
+      h['Access-Control-Allow-Headers'] = 'content-type,x-nook-token,x-nook-ext';
       h['Access-Control-Allow-Methods'] = 'GET,POST,OPTIONS';
       h['Vary'] = 'Origin';
     }
@@ -193,6 +193,10 @@ class SyncServer {
     }
     const wasConnected = this.lastConnected;
     store.data.ext.lastSeen = Date.now();
+    /* The extension names its version on every request (x-nook-ext, 1.4.6+), so the app can tell when the browser
+       runs an older copy than the one it ships (loaded from another folder, or not reloaded after an update). */
+    const extV = String(req.headers['x-nook-ext'] || '');
+    if (/^\d{1,4}(\.\d{1,4}){0,3}$/.test(extV) && store.data.ext.version !== extV) store.data.ext.version = extV;
     // remember which browser the extension lives in (Iron mode closes it if the extension vanishes)
     const browser = ExtWatch.browserFromUA(req.headers['user-agent']);
     if (browser && store.data.ext.browser !== browser) { store.data.ext.browser = browser; store.save(); }

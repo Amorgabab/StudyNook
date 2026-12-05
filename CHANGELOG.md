@@ -7,6 +7,33 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## 1.6.2
+
+- **Iron sessions come back after every Task Manager "End task".** After the watchdog relaunched
+  StudyNook once, the new copy was the watchdog's own child, so Task Manager grouped them and the
+  next End task closed both: nothing reopened. (Ending the task from the taskbar only closed the app,
+  which is why that kept working.) The watchdog now relaunches through a short launcher, so the
+  relaunched app stands alone like the first one, and every later End task is relaunched too.
+- **Apps like ChatGPT are no longer called "runs as administrator".** Closing a program with many
+  helper processes made Windows report a failure while it was still shutting down, so StudyNook
+  showed the administrator card next to the "closed" notice. It now waits a moment, tries once more,
+  and only reports a program that is really still running.
+- **A notification when the timer pauses because you are away.** It says what the timer shows now:
+  the away minutes are given back, so a round with 0:39 left after 2 away minutes shows 2:39 (that
+  jump is intended, it just used to happen without a word).
+- **Sleep is not given back twice.** When the PC slept during focus, the minutes it slept were
+  already taken off the clock, but the away pause handed them back again (Windows counts sleep as
+  time without input). Only awake away time is given back now.
+- **Check extension tells the truth when the extension is connected.** It said "not installed" when
+  the extension had been loaded from another folder (for example an older download). A connected
+  extension now counts as installed, and the check says when it is loaded from another folder or is
+  older than the copy that comes with StudyNook.
+- **An outdated extension is flagged on the Websites page.** An older copy (such as one without
+  study sources) is the usual reason a study source stays blocked. Study sources were checked with
+  the real extension in all four setups (normal or Iron, blocklist or allowlist).
+- Extension 1.4.6: it now tells the app its version on every sync. Remove the old copy at
+  `chrome://extensions` and use Load unpacked with the folder shown on the Websites page.
+
 ## 1.6.1
 
 - **A new, fluffier Mochi.** Every growth stage (egg, baby, kitten, study cat, scholar, legend) and

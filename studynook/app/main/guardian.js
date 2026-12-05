@@ -167,13 +167,32 @@ class Guardian {
     if (!targets.length) return { closed: 0, failed: [] };
     const results = await Promise.all(targets.map((t) => Promise.resolve(this._kill(t.pid)).catch(() => false)));
     let failed = [];
-    if (results.some((r) => r === false)) {
-      let after = [];
-      try { after = await this._listFresh(); } catch (e) { after = []; }
-      const still = new Set(after.filter((p) => norms.includes(p.norm)).map((p) => p.pid));
-      failed = targets.filter((t, i) => results[i] === false && still.has(t.pid)).map((t) => t.pid);
-    }
+    if (results.some((r) => r === false)) failed = await this._settle(norms, targets.filter((t, i) => results[i] === false).map((t) => t.pid));
     return { closed: targets.length - failed.length, failed };
+  }
+
+  /** A kill that reported failure is only a real failure if the program is STILL running a moment
+      later. `taskkill /f /t` exits non-zero when any process of the tree was already gone or was
+      still shutting down (Electron and Store apps like ChatGPT close a tree of helpers), and the
+      program can take a second to leave the list. Checking at once called such an app "runs as
+      administrator" while it was closing anyway, so the card and the "closed" toast showed together.
+      Wait for it, try once more, and report only what survived both. */
+  async _settle(norms, pids) {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const alive = async () => {
+      let after = [];
+      try { after = await this._listFresh(); } catch (e) { return pids; }
+      const still = new Set(after.filter((p) => norms.includes(p.norm)).map((p) => p.pid));
+      return pids.filter((pid) => still.has(pid));
+    };
+    const wait = this.hooks.settleMs !== undefined ? this.hooks.settleMs : 700;
+    await sleep(wait);
+    let left = await alive();
+    if (!left.length) return [];
+    await Promise.all(left.map((pid) => Promise.resolve(this._kill(pid)).catch(() => false)));
+    await sleep(wait * 2);
+    left = await alive();
+    return left;
   }
 
   /** Count what was really closed, and say plainly when something could not be. */

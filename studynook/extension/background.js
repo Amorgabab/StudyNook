@@ -46,6 +46,7 @@ async function deskFetch(path, opts) {
   const st = await db.get(DEFAULTS);
   const headers = Object.assign({}, (opts && opts.headers) || {});
   if (st.token) headers['x-nook-token'] = st.token;
+  headers['x-nook-ext'] = chrome.runtime.getManifest().version;   // lets the app spot an outdated copy
   const res = await fetch(DESK + path, Object.assign({ cache: 'no-store' }, opts || {}, { headers }));
   if (res.status === 401) throw new Error('unauthorized');
   return res.json();

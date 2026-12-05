@@ -39,7 +39,7 @@
           '**Pause** arrête le chrono. Le blocage des applis et des sites continue.',
           '**Arrêter la session** termine plus tôt. Les minutes déjà concentrées comptent, mais vous perdez le bonus de fin de tour.',
           '**Passer la pause** démarre directement le tour suivant.',
-          '**Absent du PC :** après un moment sans souris ni clavier (Réglages → Minuteur), le minuteur se met en pause tout seul et ces minutes ne comptent pas. Il reprend dès que vous bougez la souris ou appuyez sur une touche.'
+          '**Absent du PC :** après un moment sans souris ni clavier (Réglages → Minuteur), le minuteur se met en pause tout seul et ces minutes ne comptent pas. Il reprend dès que vous bougez la souris ou appuyez sur une touche. Une notification vous prévient de la pause et indique ce qu’affiche le minuteur : les minutes d’absence sont rendues, donc 0:39 restantes après 2 minutes d’absence deviennent 2:39.'
         ] },
         { h: 'Mode strict' },
         { p: 'En mode strict, arrêter un tour plus tôt ne rapporte aucun XP pour ce tour. Activez-le dans **Réglages → Minuteur**.' },
@@ -200,7 +200,7 @@
         { ul: [
           'Vérifiez que StudyNook est ouvert.',
           'Vérifiez que le code de la page Sites web correspond à celui saisi dans l’extension.',
-          'Utilisez **Vérifier l’extension** sur la page Sites web : vous saurez si elle est installée, désactivée ou absente.',
+          'Utilisez **Vérifier l’extension** sur la page Sites web : vous saurez si elle est connectée, installée, désactivée, absente, chargée depuis un autre dossier ou pas à jour. Une copie pas à jour est aussi signalée sur la page Sites web : supprimez-la dans chrome://extensions et chargez le dossier indiqué.',
           'Chargez l’extension depuis le dossier indiqué sur la page Sites web, pas depuis une ancienne copie.'
         ] },
         { h: '« Erreur de liaison » ou « port 47470 occupé »' },
