@@ -349,12 +349,25 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .companion { display: flex; align-items: center; gap: var(--s-5); }
 .companion .mochi-box { width: 120px; height: 108px; flex: 0 0 auto; cursor: pointer; border-radius: var(--r-m); background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
 .companion .mochi-box:active { transform: scale(.98); }
-.mochi-svg { width: 104px; height: 94px; display: block; }
-.m-body { animation: breathe 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.mochi-svg { width: 104px; height: 94px; display: block; flex: 0 0 auto; }
+svg.mochi-svg .m-body { animation: breathe 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .98); } }
 .m-eye-blink { animation: blink 5s infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 .m-zzz { animation: zfloat 3.2s ease-in-out infinite; }
+/* Painted Mochi: whole-pixel <img> frames drawn 1:1 (no scaling or idle transforms, so it stays sharp).
+   Blink flashes a closed-eye frame on top; a finished session spins it once (.m-spin, added by Mochi.spin()). */
+.mochi-art { position: relative; }
+.mochi-art .m-body { position: absolute; inset: 0; display: block; }
+.mochi-art img { position: absolute; display: block; max-width: none; object-fit: contain; object-position: 50% 100%; pointer-events: none; user-select: none; }
+/* visibility, not opacity: an opacity animation moves the frames onto a GPU layer, which resamples them (blur) at 125%/150% */
+.mochi-art .m-blink { visibility: hidden; animation: mochi-blink 5.2s step-end infinite; }
+@keyframes mochi-blink { 0%, 100% { visibility: hidden; } 93% { visibility: visible; } 97% { visibility: hidden; } }
+@keyframes mochi-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.mochi-svg .m-body.m-spin { animation: mochi-spin 1.1s ease-in-out 1; transform-origin: 50% 60%; }
+@media (prefers-reduced-motion: reduce) {
+  .mochi-svg .m-body.m-spin, .mochi-art .m-blink { animation: none; }
+}
 @keyframes zfloat { 0%, 100% { opacity: .9; transform: translateY(0); } 50% { opacity: .45; transform: translateY(-4px); } }
 #heart-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
 .heart-pop { position: fixed; display: block; color: var(--heart); opacity: 0; transform: translate(-50%, -50%); animation: heart-float 1.2s var(--ease) forwards; }

@@ -1,9 +1,10 @@
 /* ============================================================
-   StudyNook · mochi.js — draws Mochi, your study pet, as inline
-   SVG. Stages: egg → baby → kitten → study cat → scholar → legend
-   Moods:  idle · focus · break · celebrate · sad
-   Animation hooks (styles.css): .m-body (breathe), .m-eye-blink
-   (blink), .m-zzz (zfloat). Touching Mochi sends up floating hearts (hearts()).
+   StudyNook · mochi.js — draws Mochi, your study pet, from painted
+   art (vector SVG fallback). Stages: egg → baby → kitten → study cat →
+   scholar → legend. Moods: idle · focus · break · celebrate · sad
+   Animation hooks (styles.css): .m-blink (blink), .m-spin (one spin
+   when a session ends); the vector fallback also has .m-body (breathe),
+   .m-eye-blink and .m-zzz. Touching Mochi sends up floating hearts (hearts()).
    ============================================================ */
 'use strict';
 window.Mochi = (function () {
@@ -233,10 +234,38 @@ window.Mochi = (function () {
       + lines + paws;
   }
 
+  // Painted art (img/mochi/<sheet>-<mood>.png, 280x252, transparent). Each growth
+  // stage names its sheet; a stage without one is drawn as vector below.
+  // It is drawn as plain <img> at whole CSS pixels, with a srcset of copies made at
+  // exactly that size for each display scale (img/mochi/px, tools/mochi-sizes.py),
+  // so the browser shows them 1:1 and never resamples them: no blur, no transforms.
+  const ART = { 0: 'egg', 1: 'baby', 2: 'kitten', 3: 'study', 4: 'scholar', 5: 'legend' };
+  // Size in CSS px (Mochi grows: the early stages sit smaller). Keep in step with tools/mochi-sizes.py.
+  // Multiples of 4, so 1.25x, 1.5x and 1.75x displays get whole device pixels too.
+  const SIZE = { egg: [60, 52], baby: [60, 52], kitten: [68, 60], study: [72, 64], scholar: [72, 64], legend: [72, 64] };
+  const SCALES = ['1', '1.25', '1.5', '1.75', '2'];
+  const MOODS = ['idle', 'focus', 'break', 'celebrate', 'sad'];
+  // Extra frames per sheet: -idle-blink / -focus-blink (eyes closed, flashed by CSS).
+  const BLINK = { baby: 1, kitten: 1, study: 1, scholar: 1, legend: 1 };
+  const AREA_W = 104, FLOOR = 76;   // the art area inside .mochi-box, and the line Mochi sits on
+
   /**
-   * build(stage, mood) → svg markup string (viewBox 200x180)
+   * build(stage, mood) → markup string: painted art in a .mochi-svg span, or an SVG
    */
   function build(stage, mood) {
+    const sheet = ART[stage];
+    if (sheet) {
+      const m = MOODS.includes(mood) ? mood : 'idle';
+      const [w, h] = SIZE[sheet];
+      const left = Math.round((AREA_W - w) / 2), top = FLOOR - h;
+      const pic = (file, cls) => {
+        const set = SCALES.map((s) => `img/mochi/px/${file}@${s}x.png ${s}x`).concat(`img/mochi/${file}.png ${n(280 / w)}x`).join(', ');
+        return `<img class="${cls}" src="img/mochi/${file}.png" srcset="${set}" width="${w}" height="${h}" style="left:${left}px;top:${top}px" alt="" draggable="false">`;
+      };
+      let pics = pic(`${sheet}-${m}`, 'm-base');
+      if (BLINK[sheet] && (m === 'idle' || m === 'focus')) pics += pic(`${sheet}-${m}-blink`, 'm-blink');   // eyes closed, shown for a moment
+      return `<span class="mochi-svg mochi-art" data-mood="${m}"><span class="m-body">${pics}</span></span>`;
+    }
     const id = ++uid;
     const cx = 100, base = 150;
     let back = '', body = '', extras = '';
@@ -326,5 +355,11 @@ window.Mochi = (function () {
     }
   }
 
-  return { build, hearts };
+  /** spin(): Mochi turns once, on the box that is on screen now. Rebuilding the page drops the class, so it never repeats. */
+  function spin() {
+    const g = document.querySelector('.mochi-box .m-body');
+    if (g) g.classList.add('m-spin');
+  }
+
+  return { build, hearts, spin };
 })();
