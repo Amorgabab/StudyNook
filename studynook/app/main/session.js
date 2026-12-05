@@ -146,8 +146,14 @@ class SessionEngine {
     /* ...but a BREAK cannot be paused, Iron or not: nothing is blocked during a break, so a paused break
        would be an endless, unblocked break. Resume is never refused. */
     if (this.s.phase !== 'focus') return this.publicState();
+    /* The OS idle time keeps counting while the PC sleeps, but sleep was already taken off the clock
+       (_skipGap). Catch up on a sleep the tick loop has not seen yet, then hand back only the
+       minutes that were awake time: otherwise a nap during focus was handed back twice. */
+    this._catchUpGap();
     const seg = this._focusedSecInPhase();
-    const back = Math.max(0, Math.min(Math.round(Number(rewindSec) || 0), seg));
+    const want = Math.max(0, Math.round(Number(rewindSec) || 0) - this.sleptSecSince(Date.now() - (Number(rewindSec) || 0) * 1000));
+    const back = Math.min(want, seg);
+    this.lastRewindSec = back;
     this.s.sessionFocusSec += seg - back;
     this.s.pausedRemaining = Math.min(this.s.phaseSec, this.remainingSec() + back);
     this.s.running = false;
@@ -358,9 +364,25 @@ class SessionEngine {
     if (!s || !s.running || gapMs <= 0) return 0;
     s.endsAt += gapMs;
     s.phaseStartAt += gapMs;
+    this._sleeps = (this._sleeps || []).filter((x) => Date.now() - x.at < 24 * 3600 * 1000).concat({ at: Date.now(), ms: gapMs });
     this._persist();
     this.hooks.onSleepSkipped && this.hooks.onSleepSkipped(Math.round(gapMs / 1000));
     return gapMs;
+  }
+
+  /** Seconds of sleep skipped (see _skipGap) that ended after `since` (ms), capped to the time since then. */
+  sleptSecSince(since) {
+    let ms = 0;
+    for (const x of (this._sleeps || [])) if (x.at > since) ms += Math.min(x.ms, x.at - since);
+    return Math.round(ms / 1000);
+  }
+
+  /** Run the sleep check now instead of waiting for the next tick (pause() needs an up-to-date clock). */
+  _catchUpGap() {
+    if (!this._lastTickAt) return;
+    const now = Date.now();
+    const gap = now - this._lastTickAt - TICK_MS;
+    if (gap > SLEEP_GAP_MS) { this._lastTickAt = now; this._skipGap(gap); }
   }
 
   _tick() {

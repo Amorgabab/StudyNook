@@ -48,7 +48,7 @@ the app can only react:
   the app's process tree does not take it along.
 * Every 2 s: app alive + session → keep watching; app alive + no session →
   retire after ~6 s; app gone + no session → normal quit, exit; app gone +
-  session active → relaunch (`--restarted-by-watchdog`) and watch the new PID.
+  session active → relaunch (`--restarted-by-watchdog`, through a `--launch` hop so the new app is not the watchdog's child and an End task on its Task Manager group cannot take the watchdog along) and watch the new PID.
 * The relaunched app resumes the session from `data/session.seal` (the
   protected copy, see `seal.js`), or `data/session.json` when the seal is
   missing (existing `recoverInterruptedSession`). The watchdog reads the

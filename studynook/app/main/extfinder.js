@@ -78,6 +78,34 @@ function samePath(a, b, platform) {
   return platform === 'linux' ? x === y : x.toLowerCase() === y.toLowerCase();
 }
 
+/* An unpacked StudyNook extension loaded from ANOTHER folder (an older download or a source checkout):
+   it can be connected and working while updates to this StudyNook's copy never reach it. Found by
+   reading the manifest in each registered unpacked folder (read-only). Returns that folder or null. */
+function findOtherCopy(profileDir, platform, fsx) {
+  const P = pathFor(platform);
+  for (const f of ['Secure Preferences', 'Preferences']) {
+    let json;
+    try { json = JSON.parse(fsx.readFileSync(P.join(profileDir, f), 'utf8')); } catch (e) { continue; }
+    const settings = json && json.extensions && json.extensions.settings;
+    if (!settings || typeof settings !== 'object') continue;
+    for (const id of Object.keys(settings)) {
+      const e = settings[id];
+      if (!e || typeof e.path !== 'string' || !P.isAbsolute(e.path)) continue;   // store extensions keep a relative path
+      let m = null;
+      try { m = JSON.parse(fsx.readFileSync(P.join(e.path, 'manifest.json'), 'utf8')); } catch (err) { continue; }
+      if (m && typeof m.name === 'string' && /^StudyNook\b/.test(m.name)) return e.path;
+    }
+  }
+  return null;
+}
+
+/** "1.4.10" vs "1.4.6" → 1 (numeric, part by part). */
+function cmpVersion(a, b) {
+  const x = String(a || '').split('.').map((n) => parseInt(n, 10) || 0), y = String(b || '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
+  return 0;
+}
+
 /* ---------- 2. what does ONE profile say about our extension? ---------- */
 function inspectProfile(profileDir, extDir, platform, fsx) {
   fsx = fsx || fs;
@@ -96,7 +124,10 @@ function inspectProfile(profileDir, extDir, platform, fsx) {
     if (hit) break;
   }
   if (!readAny) return { status: 'unreadable' };
-  if (!hit) return { status: 'not-installed' };
+  if (!hit) {
+    const other = findOtherCopy(profileDir, platform, fsx);
+    return other ? { status: 'other-folder', path: other } : { status: 'not-installed' };
+  }
   /* What Chrome (verified on 155) actually writes: an ENABLED extension has no
      `state` at all and `disable_reasons: []`; a DISABLED one has
      `disable_reasons: [1]` (a list — older builds used a number / state 0). */
@@ -107,7 +138,7 @@ function inspectProfile(profileDir, extDir, platform, fsx) {
   return { status: 'partial', id: hit.id };                   // registered but in an unknown state (e.g. terminated)
 }
 
-const RANK = ['enabled', 'disabled', 'partial', 'unreadable', 'not-installed'];
+const RANK = ['enabled', 'other-folder', 'disabled', 'partial', 'unreadable', 'not-installed'];
 
 /* ---------- 3. scan every browser profile on the machine ---------- */
 function detect(opts) {
@@ -136,7 +167,17 @@ function detect(opts) {
     const all = browsers.flatMap((b) => b.profiles.map((p) => p.status));
     status = RANK.find((s) => all.includes(s)) || 'not-installed';
   }
-  return { status, folder, browsers };
+  const otherPath = (browsers.flatMap((b) => b.profiles).find((p) => p.status === 'other-folder') || {}).path || null;
+  /* What the bridge sees wins over the settings files: a connected extension IS installed and on, wherever
+     it was loaded from. It only needs a word when it is older than the copy this app ships, or when it
+     comes from another folder (then app updates never reach it). */
+  const live = opts.live || {};
+  if (live.connected) {
+    if (live.version && folder.version && cmpVersion(live.version, folder.version) < 0) status = 'outdated';
+    else if (status === 'other-folder') status = 'connected-elsewhere';
+    else status = 'connected';
+  }
+  return { status, folder, browsers, otherPath, liveVersion: live.version || null };
 }
 
 /* Student-readable text for a detect() result. */
@@ -153,4 +194,4 @@ function describe(r) {
   }
 }
 
-module.exports = { detect, describe, validateFolder, inspectProfile, browserRoots, REQUIRED_FILES };
+module.exports = { detect, describe, cmpVersion, findOtherCopy, validateFolder, inspectProfile, browserRoots, REQUIRED_FILES };

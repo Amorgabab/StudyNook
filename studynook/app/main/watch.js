@@ -90,7 +90,7 @@ function createWatch(ctx) {
     if (!warn) return;
     extGoneWarned = true;
     let hint = T('main.n.extGone.hint');
-    try { hint = T('ext.status.' + ExtFinder.detect({ extDir: EXT_DIR }).status + '.d'); } catch (e) {}   // say exactly what state the browser is in
+    try { const r = ExtFinder.detect({ extDir: EXT_DIR }); hint = T('ext.status.' + r.status + '.d', { path: EXT_DIR, other: r.otherPath || '', old: '', new: '' }); } catch (e) {}   // say exactly what state the browser is in
     const ironNote = session.ironActive() && d.ext.browser ? ' ' + T('main.n.extGone.iron') : '';   // only Iron closes the browser
     const msg = T('main.n.extGone.d', { hint }) + ironNote;
     notify(T('main.n.extGone.t'), msg, 'blocker');

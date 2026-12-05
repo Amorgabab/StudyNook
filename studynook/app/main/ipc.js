@@ -388,8 +388,9 @@ function registerIpc(ctx) {
 
   /* ---- extension finder (read-only: is the extension installed / enabled?) ---- */
   H('ext:detect', () => {
-    const r = ExtFinder.detect({ extDir: EXT_DIR });
-    return { status: r.status, title: T('ext.status.' + r.status + '.t'), detail: T('ext.status.' + r.status + '.d') };
+    const r = ExtFinder.detect({ extDir: EXT_DIR, live: { connected: !!ctx.extConnected, version: store.data.ext.version } });
+    const vars = { path: EXT_DIR, other: r.otherPath || '', old: r.liveVersion || '', new: (r.folder && r.folder.version) || '' };
+    return { status: r.status, title: T('ext.status.' + r.status + '.t', vars), detail: T('ext.status.' + r.status + '.d', vars) };
   });
 
   /* ---- subjects & notes ---- */

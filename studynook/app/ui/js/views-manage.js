@@ -540,10 +540,21 @@ Views.sites = function (c) {
   ec.appendChild(steps);
   ec.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-5)' },
     N.btn(t('sites.ext.check'), { icon: 'search-check', onclick: async () => { const r = await nook.invoke('ext:detect'); App.toast(r.title, r.detail, { ms: 10000 }); } })));
+  /* Connected, but an older copy than this app ships (loaded from another folder, or never reloaded): say so above
+     the setup steps and keep the card open, because new features such as study sources need the new copy. */
+  const outdated = ext.connected && ext.version && ext.bundledVersion && olderVersion(ext.version, ext.bundledVersion);
+  if (outdated) { const oc = N.callout('warning', 'triangle-alert', t('sites.ext.outdated', { old: ext.version, new: ext.bundledVersion })); oc.style.margin = 'var(--s-4) 0 var(--s-5)'; ec.insertBefore(oc, ec.querySelector('.divider')); }
   if (!ext.connected) { const cl = N.callout('info', 'info', t('sites.ext.standalone')); cl.style.marginTop = 'var(--s-5)'; ec.appendChild(cl); }
-  // Setup is only needed until the extension connects, so only then can the card fold away.
-  else N.collapsible(ec, 'extension', { badge: N.el('span', { class: 'badge success' }, N.icon('plug', 12), N.el('span', { text: t('sites.ext.badge') })) });
+  // Setup is only needed until the extension connects (and is up to date), so only then can the card fold away.
+  else if (!outdated) N.collapsible(ec, 'extension', { badge: N.el('span', { class: 'badge success' }, N.icon('plug', 12), N.el('span', { text: t('sites.ext.badge') })) });
   c.appendChild(ec);
+
+  /** "1.4.5" is older than "1.4.6" (numeric, part by part; same rule as extfinder.cmpVersion). */
+  function olderVersion(a, b) {
+    const x = String(a).split('.').map((n) => parseInt(n, 10) || 0), y = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0);
+    return false;
+  }
 
   function domainList(key, title, sub, ico, arr, ph) {
     const card = N.card(title, ico);

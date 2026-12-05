@@ -325,8 +325,13 @@ app.whenReady().then(() => {
     getIdleSec: () => powerMonitor.getSystemIdleTime(),
     getCfg: () => store.data.settings.idle,
     log: (ev, data) => lifeLog(ev, data),
-    onPaused: () => {
+    onPaused: (idleSec, backSec, remainingSec) => {
       store.mutate((dd) => addFeed(dd, { kind: 'info', text: T('main.feed.idlePaused') }));
+      /* Say so: handing the away minutes back moves the timer (0:39 left after 2 away minutes shows 2:39),
+         which looked like a bug when it happened without a word. */
+      const rem = Math.max(0, Math.round(Number(remainingSec) || 0));
+      const vars = { min: Math.max(1, Math.round((Number(idleSec) || 0) / 60)), time: Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0') };
+      notify(T('main.n.idlePaused.t'), T('main.n.idlePaused.d', vars));
       pushSnapshot();
     },
     onResumed: () => {

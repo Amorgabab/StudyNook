@@ -7,7 +7,10 @@
    The first input afterwards resumes it by itself. Nothing is
    asked and the session never ends: pausing only stops the
    clock, blocking stays on (SessionEngine rule). A pause made
-   by hand is never resumed here.
+   by hand is never resumed here. Pausing shows a notification
+   that says where the timer now stands, because handing the
+   away minutes back moves it (paused at 0:39 after 2 away
+   minutes shows 2:39).
    The input source is the OS idle time (Electron powerMonitor),
    so typing in another program counts as being here.
    decide() is pure so the rules are unit-tested without Electron.
@@ -43,7 +46,7 @@ function decide(input) {
 class IdleWatch {
   /**
    * hooks: getIdleSec() → seconds, getCfg() → settings.idle, session (SessionEngine),
-   *        onPaused(awaySec), onResumed(), log(event, data)
+   *        onPaused(awaySec, backSec, remainingSec), onResumed(), log(event, data)
    */
   constructor(hooks) { this.hooks = hooks; this.timer = null; this.awaySince = 0; }
   start() { this.stop(); this.timer = setInterval(() => this.check(), CHECK_MS); }
@@ -59,8 +62,9 @@ class IdleWatch {
       // hand back the minutes nobody was here; blocking stays on (a paused focus keeps blocking)
       s.pause({ by: 'idle', rewindSec: idleSec });
       this.awaySince = (now || Date.now()) - idleSec * 1000;
-      if (h.log) h.log('idle-paused', { idleSec });
-      if (h.onPaused) h.onPaused(idleSec);
+      const backSec = Number(s.lastRewindSec) || 0;
+      if (h.log) h.log('idle-paused', { idleSec, backSec, remainingSec: s.remainingSec() });
+      if (h.onPaused) h.onPaused(idleSec, backSec, s.remainingSec());
     } else if (action === 'resume') {
       s.resume();
       if (h.log) h.log('idle-resumed', { awaySec: this.awaySince ? Math.round(((now || Date.now()) - this.awaySince) / 1000) : null });

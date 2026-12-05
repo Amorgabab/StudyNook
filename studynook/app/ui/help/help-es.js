@@ -39,7 +39,7 @@
           '**Pausa** detiene el reloj. El bloqueo de apps y sitios sigue activo.',
           '**Terminar sesión** acaba antes de tiempo. Los minutos que ya te concentraste cuentan, pero pierdes la bonificación por completar.',
           '**Saltar descanso** pasa directamente a la siguiente ronda.',
-          '**Lejos del PC:** tras un rato sin usar el ratón ni el teclado (Ajustes → Temporizador), el temporizador se pausa solo y esos minutos no cuentan. Se reanuda en cuanto mueves el ratón o pulsas una tecla.'
+          '**Lejos del PC:** tras un rato sin usar el ratón ni el teclado (Ajustes → Temporizador), el temporizador se pausa solo y esos minutos no cuentan. Se reanuda en cuanto mueves el ratón o pulsas una tecla. Una notificación te avisa de la pausa y de lo que marca ahora el temporizador: los minutos de ausencia se devuelven, así que 0:39 restantes tras 2 minutos fuera pasan a 2:39.'
         ] },
         { h: 'Modo estricto' },
         { p: 'Con el modo estricto, terminar una ronda antes de tiempo no da XP por esa ronda. Actívalo en **Ajustes → Temporizador**.' },
@@ -200,7 +200,7 @@
         { ul: [
           'Comprueba que StudyNook está abierto.',
           'Comprueba que el código de la página Sitios web coincide con el que escribiste en la extensión.',
-          'Usa **Comprobar extensión** en la página Sitios web: te dice si está instalada, desactivada o ausente.',
+          'Usa **Comprobar extensión** en la página Sitios web: te dice si está conectada, instalada, desactivada, ausente, cargada desde otra carpeta o desactualizada. Una copia desactualizada también se avisa en la página Sitios web: quítala en chrome://extensions y carga la carpeta indicada.',
           'Carga la extensión desde la carpeta que aparece en la página Sitios web, no desde una copia antigua.'
         ] },
         { h: '«Error de enlace» o «el puerto 47470 está ocupado»' },

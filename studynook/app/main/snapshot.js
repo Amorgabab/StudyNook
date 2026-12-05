@@ -13,6 +13,13 @@ const PKG_VERSION = require('../../package.json').version;
 
 function createSnapshots(ctx) {
   const { app, nativeTheme, store, session, guardian, server, EXT_DIR, SOUNDS_DIR } = ctx;
+  /* The extension version this app ships (its own folder), read once: the Sites page compares it with the
+     version the connected extension reports, to spot a browser running an older copy. */
+  let bundledExt;
+  const bundledExtVersion = () => {
+    if (bundledExt === undefined) { try { bundledExt = require('./extfinder.js').validateFolder(EXT_DIR).version || ''; } catch (e) { bundledExt = ''; } }
+    return bundledExt;
+  };
   const look = () => ({ theme: store.data.settings.theme, language: store.data.settings.language });
 
   function full() {
@@ -33,7 +40,7 @@ function createSnapshots(ctx) {
       },
       session: session.publicState(),
       guardian: { armed: guardian.isArmed(), pausedMinLeft: guardian.pausedMinLeft() },
-      ext: { connected: ctx.extConnected, lastSeen: d.ext.lastSeen, version: d.ext.version, code: d.ext.code, bridgeError: server.error || null },
+      ext: { connected: ctx.extConnected, lastSeen: d.ext.lastSeen, version: d.ext.version, bundledVersion: bundledExtVersion(), code: d.ext.code, bridgeError: server.error || null },
       extPath: EXT_DIR,
       soundsPath: SOUNDS_DIR,
       pendingReminder: guardian.pendingReminder

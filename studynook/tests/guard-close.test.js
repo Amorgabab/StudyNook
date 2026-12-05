@@ -24,6 +24,7 @@ function guard(opts) {
     onEvent: (ev) => state.events.push(ev),
     showReminder: (p) => state.shown.push(p),
     hideReminder: () => { state.hidden++; },
+    settleMs: 0,
     listProcesses: async () => { state.lists++; return state.procs.slice(); },
     killProcess: async (pid) => {
       state.kills.push(pid);
@@ -79,6 +80,25 @@ suite('guard · Close now tells the truth', () => {
     expect(n).toBe(2);
     expect(state.events.some((e) => e.type === 'kill-failed')).toBe(false);
   });
+  test('an app still shutting down when the kill returns is closed, not "runs as administrator" (ChatGPT)', async () => {
+    const { g, state } = guard({ procs: [P(1, 'chatgpt'), P(2, 'chatgpt'), P(3, 'chatgpt')], block: ['chatgpt'], label: 'ChatGPT', cfg: { action: 'instant' } });
+    // taskkill /t reports failure for every part of the tree and the processes leave the list a moment later
+    g.hooks.killProcess = async (pid) => { state.kills.push(pid); setTimeout(() => { state.procs = state.procs.filter((p) => p.pid !== pid); }, 5); return false; };
+    g.hooks.settleMs = 30;
+    await g.scan();
+    expect(state.events.some((e) => e.type === 'kill-failed')).toBe(false);
+    expect(state.shown.some((p) => p.stuck)).toBe(false);
+    expect(state.events.filter((e) => e.type === 'kill').length).toBe(1);
+    expect(g.hooks.store.data.counters.kills).toBe(3);
+  });
+  test('a kill that only works the second time is a close, not a failure', async () => {
+    const { g, state } = guard({ procs: [P(1, 'chatgpt')], block: ['chatgpt'], label: 'ChatGPT' });
+    let tries = 0;
+    g.hooks.killProcess = async (pid) => { state.kills.push(pid); if (++tries === 1) return false; state.procs = []; return true; };
+    const n = await g.killNow('chatgpt');
+    expect(n).toBe(1);
+    expect(state.events.some((e) => e.type === 'kill-failed')).toBe(false);
+  });
 });
 
 suite('guard · an app that cannot be closed is not retried every scan', () => {
@@ -87,7 +107,7 @@ suite('guard · an app that cannot be closed is not retried every scan', () => {
     await g.scan();
     await g.scan();
     await g.scan();
-    expect(state.kills).toEqual([10]);
+    expect(state.kills).toEqual([10, 10]);   // one close: the kill and one retry after the settle wait
     expect(state.events.filter((e) => e.type === 'kill-failed').length).toBe(1);
   });
   test('once it is closed by hand and opened again, it is closed again', async () => {
@@ -97,7 +117,7 @@ suite('guard · an app that cannot be closed is not retried every scan', () => {
     await g.scan();                                    // pid 10 gone: forgotten
     state.procs = [P(11, 'bcuninstaller')];
     await g.scan();
-    expect(state.kills).toEqual([10, 11]);
+    expect(state.kills).toEqual([10, 10, 11]);
   });
   test('after a real close, reopening the app warns again at once (no 90 s silence)', async () => {
     const { g, state } = guard({ procs: [P(10, 'bcuninstaller')] });

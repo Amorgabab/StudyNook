@@ -41,7 +41,7 @@
           '**Pause** stops the clock. App and website blocking keep running.',
           '**End session** stops early. Minutes you already focused still count, but you miss the completion bonus.',
           '**Skip break** jumps straight to the next round.',
-          '**Away from the PC:** after a while with no mouse or keyboard use (Settings → Focus timer), the timer pauses by itself and those minutes do not count. It resumes as soon as you move the mouse or press a key.'
+          '**Away from the PC:** after a while with no mouse or keyboard use (Settings → Focus timer), the timer pauses by itself and those minutes do not count. It resumes as soon as you move the mouse or press a key. A notification tells you when it pauses and what the timer shows now: the away minutes are added back, so 0:39 left after 2 away minutes becomes 2:39.'
         ] },
         { h: 'Strict mode' },
         { p: 'With strict mode on, ending a round early earns no XP for that round. Turn it on in **Settings → Focus timer**.' },
@@ -202,7 +202,7 @@
         { ul: [
           'Make sure StudyNook is running.',
           'Check the pairing code on the Websites page matches what you entered in the extension.',
-          'Use **Check extension** on the Websites page: it tells you whether the extension is installed, turned off or missing.',
+          'Use **Check extension** on the Websites page: it tells you whether the extension is connected, installed, turned off, missing, loaded from another folder or out of date. An out-of-date copy is also flagged on the Websites page: remove it at chrome://extensions and load the folder shown there.',
           'Load the extension from the folder shown on the Websites page, not from an old copy.'
         ] },
         { h: '"Bridge error" or "port 47470 is busy"' },

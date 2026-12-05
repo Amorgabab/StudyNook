@@ -17,8 +17,10 @@
        – app alive, session active   → keep watching
        – app alive, session over     → exit (next session starts a new one)
        – app gone, NO active session → normal quit, exit quietly
-       – app gone, session active    → relaunch the app, log it, and
-         keep watching the new PID. The relaunched app resumes the
+       – app gone, session active    → relaunch the app (through a
+         short launcher hop, so the new app is an orphan too and not
+         grouped with the watchdog in Task Manager), log it, and keep
+         watching the new PID. The relaunched app resumes the
          session from session.json.
    • Crash-loop guard: at most 10 relaunches per 10 minutes (the history
      lives in a file so it survives watchdog restarts), then it gives
@@ -117,9 +119,46 @@ function ensure(opts) {
   return true;
 }
 
+/* ---------- relaunching (two hops, like the watchdog itself) ----------
+   The relaunched app must NOT be a child of the watchdog. Task Manager's Processes tab groups a
+   program with its child processes, and "End task" on that group ends all of them: an app the
+   watchdog had spawned directly was grouped with the watchdog, so the second End task killed both
+   and nothing came back (the first one worked because the person had started that app). So the
+   watchdog runs a short-lived launcher (--launch), the launcher starts the app detached, prints its
+   PID and exits, and the app is left with no living parent, exactly like the watchdog. */
+function relaunchOrphan(launch, log) {
+  try {
+    const { spawnSync } = require('child_process');
+    const env = Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' });
+    const r = spawnSync(process.execPath, [__filename, '--launch', JSON.stringify(launch)], {
+      env, windowsHide: true, timeout: 15000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']
+    });
+    const pid = parseInt(String(r.stdout || '').trim(), 10);
+    if (Number.isInteger(pid) && pid > 0) return pid;
+    log('relaunch launcher gave no pid', { status: r.status, error: r.error ? r.error.message : null });
+    return null;
+  } catch (e) { log('relaunch threw', e.message); return null; }
+}
+
+/** The launcher hop: start the app detached (without ELECTRON_RUN_AS_NODE, or it would start as plain
+    Node), print its PID for the watchdog, and exit so the app has no living parent. */
+function launchApp(launchJson) {
+  let launch;
+  try { launch = JSON.parse(launchJson); } catch (e) { launch = null; }
+  if (!Array.isArray(launch) || !launch.length) return process.exit(2);
+  const env = Object.assign({}, process.env);
+  delete env.ELECTRON_RUN_AS_NODE;
+  const child = spawn(launch[0], launch.slice(1).concat('--restarted-by-watchdog'), { detached: true, stdio: 'ignore', env });
+  child.on('error', () => process.exit(3));
+  child.unref();
+  if (!child.pid) return process.exit(3);
+  process.stdout.write(String(child.pid) + '\n', () => process.exit(0));
+}
+
 /* ---------- running as the watchdog process ---------- */
 function run(argv) {
   const a = argv.slice();
+  if (a[0] === '--launch') return launchApp(a[1]);
   const stage1 = a[0] === '--stage1';
   if (stage1) a.shift();
   const mainPid = parseInt(a[0], 10);
@@ -159,17 +198,7 @@ function run(argv) {
     readSession: () => require('./seal.js').watchView(dataDir),
     readHistory: () => { try { const h = JSON.parse(fs.readFileSync(histFile, 'utf8')); return Array.isArray(h) ? h.filter(Number.isFinite) : []; } catch (e) { return []; } },
     writeHistory: (h) => { try { fs.writeFileSync(histFile, JSON.stringify(h)); } catch (e) {} },
-    relaunch: () => {
-      try {
-        // The watchdog runs with ELECTRON_RUN_AS_NODE=1 — the app must NOT inherit it or it would start as plain Node.
-        const env = Object.assign({}, process.env);
-        delete env.ELECTRON_RUN_AS_NODE;
-        const child = spawn(launch[0], launch.slice(1).concat('--restarted-by-watchdog'), { detached: true, stdio: 'ignore', env });
-        child.on('error', (e) => log('relaunch spawn error', e.message));
-        child.unref();
-        return child.pid || null;
-      } catch (e) { log('relaunch threw', e.message); return null; }
-    },
+    relaunch: () => relaunchOrphan(launch, log),
     log
   });
 
@@ -189,4 +218,4 @@ function resetHistory(dataDir) {
   try { fs.unlinkSync(path.join(dataDir, 'watchdog-history.json')); } catch (e) { /* none yet */ }
 }
 
-module.exports = { Watchdog, ensure, isRunning, pidAlive, resetHistory, POLL_MS, STALE_MS, MAX_RESTARTS, WINDOW_MS, IDLE_POLLS };
+module.exports = { Watchdog, ensure, relaunchOrphan, isRunning, pidAlive, resetHistory, POLL_MS, STALE_MS, MAX_RESTARTS, WINDOW_MS, IDLE_POLLS };

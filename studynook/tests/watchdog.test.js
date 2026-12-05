@@ -94,7 +94,7 @@ suite('watchdog · real processes', () => {
     fs.writeFileSync(markerScript, [
       "const fs=require('fs'),path=require('path');",
       "const dir=process.argv[2];",
-      "fs.writeFileSync(path.join(dir,'marker.txt'), process.argv.slice(3).join(' ')+'|ERAN='+(process.env.ELECTRON_RUN_AS_NODE||'unset'));",
+      "fs.writeFileSync(path.join(dir,'marker.txt'), process.argv.slice(3).join(' ')+'|ERAN='+(process.env.ELECTRON_RUN_AS_NODE||'unset')+'|PID='+process.pid+'|PPID='+process.ppid+'|');",
       "setInterval(()=>{ if(!fs.existsSync(path.join(dir,'session.json'))) process.exit(0); }, 300);"
     ].join('\n'));
     fs.writeFileSync(sessionFile, JSON.stringify({ active: true, iron: true, savedAt: Date.now() }));
@@ -113,6 +113,21 @@ suite('watchdog · real processes', () => {
       const m = fs.readFileSync(marker, 'utf8');
       expect(m).toContain('--restarted-by-watchdog');
       expect(m).toContain('ERAN=unset');                                    // watchdog's node-mode flag must not leak into the app
+      /* The relaunched app must not be the watchdog's child: Task Manager groups a program with its
+         children, so "End task" on a watchdog-spawned app ended the watchdog too (no second relaunch). */
+      const wdPid = parseInt(fs.readFileSync(path.join(dir, 'watchdog.pid'), 'utf8'), 10);
+      const pidOf = (txt, k) => parseInt((new RegExp('\\|' + k + '=(\\d+)\\|').exec(txt) || [])[1], 10);
+      expect(pidOf(m, 'PPID') !== wdPid).toBe(true);
+
+      // a second and a third kill are relaunched as well, each time by the same watchdog
+      for (let round = 0; round < 2; round++) {
+        const cur = fs.readFileSync(marker, 'utf8');
+        fs.unlinkSync(marker);
+        process.kill(pidOf(cur, 'PID'));
+        expect(await waitFor(() => fs.existsSync(marker), 12000)).toBe(true);
+        expect(pidOf(fs.readFileSync(marker, 'utf8'), 'PPID') !== wdPid).toBe(true);
+      }
+      expect(WD.isRunning(dir)).toBe(true);
 
       fs.unlinkSync(sessionFile);                                          // session ended properly
       expect(await waitFor(() => /watchdog exit/.test(readLog()), 12000)).toBe(true);
@@ -122,6 +137,7 @@ suite('watchdog · real processes', () => {
       expect(await waitFor(() => !WD.isRunning(dir), 4000)).toBe(true);     // pid file released
     } finally {
       try { app.kill(); } catch (e) {}
+      try { const m = fs.readFileSync(marker, 'utf8'); process.kill(parseInt(/\|PID=(\d+)\|/.exec(m)[1], 10)); } catch (e) {}
       try { const p = parseInt(fs.readFileSync(path.join(dir, 'watchdog.pid'), 'utf8'), 10); if (p) process.kill(p); } catch (e) {}
     }
   });

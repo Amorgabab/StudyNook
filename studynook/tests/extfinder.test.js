@@ -105,3 +105,53 @@ suite('extfinder · detecting the extension in browser profiles', () => {
     }
   });
 });
+
+/* "Check extension" said "not installed" while the extension was connected and working: it had been loaded
+   from another folder (a source checkout), so the settings files never named this app's folder. That copy
+   was also older (no study sources). The live connection now wins, and an older or elsewhere copy is named. */
+suite('extfinder · a connected extension, wherever it was loaded from', () => {
+  const oldCopy = (version) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nook-oldext-'));
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'StudyNook Tab Guardian', version }));
+    return dir;
+  };
+  const bundled = Finder.validateFolder(EXT).version;
+  test('a StudyNook extension loaded from another folder is found as other-folder, not "not installed"', () => {
+    const h = fakeHome(); const dir = oldCopy(bundled);
+    h.profile('Default', { Preferences: { extensions: { settings: { qqq: { path: dir } } } } });
+    const r = detect(h);
+    expect(r.status).toBe('other-folder');
+    expect(r.otherPath).toBe(dir);
+  });
+  test('connected + same version from this folder → connected', () => {
+    const h = fakeHome(); h.profile('Default', { Preferences: prefs({}) });
+    expect(Finder.detect({ platform: PLATFORM, env: h.env, home: h.home, extDir: EXT, live: { connected: true, version: bundled } }).status).toBe('connected');
+  });
+  test('connected from another folder, same version → connected-elsewhere', () => {
+    const h = fakeHome(); const dir = oldCopy(bundled);
+    h.profile('Default', { Preferences: { extensions: { settings: { qqq: { path: dir } } } } });
+    expect(Finder.detect({ platform: PLATFORM, env: h.env, home: h.home, extDir: EXT, live: { connected: true, version: bundled } }).status).toBe('connected-elsewhere');
+  });
+  test('connected but older than the copy this app ships → outdated', () => {
+    const h = fakeHome(); const dir = oldCopy('1.4.5');
+    h.profile('Default', { Preferences: { extensions: { settings: { qqq: { path: dir } } } } });
+    const r = Finder.detect({ platform: PLATFORM, env: h.env, home: h.home, extDir: EXT, live: { connected: true, version: '1.4.5' } });
+    expect(r.status).toBe('outdated');
+    expect(r.liveVersion).toBe('1.4.5');
+  });
+  test('connected with no browser profile readable at all → still connected', () => {
+    const h = fakeHome();
+    expect(Finder.detect({ platform: PLATFORM, env: h.env, home: h.home, extDir: EXT, live: { connected: true, version: bundled } }).status).toBe('connected');
+  });
+  test('versions compare part by part', () => {
+    expect(Finder.cmpVersion('1.4.10', '1.4.6')).toBe(1);
+    expect(Finder.cmpVersion('1.4.5', '1.4.6')).toBe(-1);
+    expect(Finder.cmpVersion('1.4.6', '1.4.6')).toBe(0);
+  });
+  test('the extension names its version on every request, so the app sees an outdated copy', () => {
+    const bg = fs.readFileSync(path.join(EXT, 'background.js'), 'utf8');
+    expect(/headers\['x-nook-ext'\]\s*=\s*chrome\.runtime\.getManifest\(\)\.version/.test(bg)).toBe(true);
+    const srv = fs.readFileSync(path.join(__dirname, '..', 'app', 'main', 'sync-server.js'), 'utf8');
+    expect(srv).toContain("req.headers['x-nook-ext']");
+  });
+});
