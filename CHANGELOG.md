@@ -7,7 +7,7 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
-## Unreleased
+## 1.6.1
 
 - **Videos inside web pages play during focus.** Site blocking used to redirect embedded frames too,
   so a lecture page with a YouTube or Vimeo player (or any embed from another site, in allowlist
@@ -25,7 +25,7 @@ the readable version of it.
   switch pages or restart StudyNook, unless the saved data changed in the meantime.
 - Extension 1.4.5: reload it once from `chrome://extensions` after updating.
 
-## 1.5.18
+## 1.5.18 (released as 1.6)
 
 - **Foldable cards.** Ambience and Recent activity on the Focus page, and the Browser extension
   card on the Websites page once the extension is connected, fold away with the arrow at the end

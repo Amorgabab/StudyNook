@@ -1,6 +1,6 @@
 # Releasing StudyNook
 
-Versions go up by one patch number per release (1.5.17 → 1.5.18). The installer is built on GitHub
+Versions go up by one patch number per release (1.6 → 1.6.1; 1.5.18 was published as 1.6). The installer is built on GitHub
 Actions, so no Windows PC is needed.
 
 1. **Bump the version** in `studynook/package.json` and `studynook/package-lock.json` (lines 3 and 9).
