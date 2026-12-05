@@ -235,7 +235,7 @@ window.Mochi = (function () {
 
   // Painted art (img/mochi/<sheet>-<mood>.png, 280x252, transparent). Each growth
   // stage names its sheet; a stage without one is drawn as vector below (the egg).
-  const ART = { 1: 'kitten', 2: 'kitten', 3: 'kitten', 4: 'kitten', 5: 'kitten' };
+  const ART = { 1: 'kitten', 2: 'kitten', 3: 'study', 4: 'study', 5: 'study' };
   const MOODS = ['idle', 'focus', 'break', 'celebrate', 'sad'];
 
   /**
@@ -246,7 +246,7 @@ window.Mochi = (function () {
     if (sheet) {
       const m = MOODS.includes(mood) ? mood : 'idle';
       return `<svg class="mochi-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg"><g class="m-body">`
-        + `<image href="img/mochi/${sheet}-${m}.png" x="0" y="0" width="200" height="180" preserveAspectRatio="xMidYMax meet"/></g></svg>`;
+        + `<image href="img/mochi/${sheet}-${m}.png" x="31" y="22" width="138" height="124" preserveAspectRatio="xMidYMax meet"/></g></svg>`;
     }
     const id = ++uid;
     const cx = 100, base = 150;
