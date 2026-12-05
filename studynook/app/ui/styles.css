@@ -359,9 +359,16 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 @keyframes mochi-wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 @keyframes mochi-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .mochi-box:hover .mochi-svg .m-body { animation: mochi-wave .9s ease-in-out infinite; transform-origin: 50% 90%; transform-box: fill-box; }
+/* Painted Mochi: blink (a closed-eye frame flashed on top) and wave (a paw-up frame swapped in on hover). */
+.mochi-svg .m-blink, .mochi-svg .m-wave { opacity: 0; }
+.mochi-svg .m-blink { animation: mochi-blink 5.2s infinite; }
+@keyframes mochi-blink { 0%, 92%, 100% { opacity: 0; } 94%, 97% { opacity: 1; } }
+.mochi-box:hover .mochi-svg .m-wave { opacity: 1; }
+.mochi-box:hover .mochi-svg .m-base:has(~ .m-wave) { opacity: 0; }
+.mochi-box:hover .mochi-svg .m-blink { animation: none; opacity: 0; }
 .mochi-svg .m-body.m-spin { animation: mochi-spin 1.1s ease-in-out 1; transform-origin: 50% 60%; transform-box: fill-box; }
 @media (prefers-reduced-motion: reduce) {
-  .mochi-box:hover .mochi-svg .m-body, .mochi-svg .m-body.m-spin { animation: none; }
+  .mochi-box:hover .mochi-svg .m-body, .mochi-svg .m-body.m-spin, .mochi-svg .m-blink { animation: none; }
 }
 @keyframes zfloat { 0%, 100% { opacity: .9; transform: translateY(0); } 50% { opacity: .45; transform: translateY(-4px); } }
 #heart-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }

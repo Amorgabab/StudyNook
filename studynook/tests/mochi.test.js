@@ -16,6 +16,30 @@ suite('mochi · drawing and hearts', () => {
       for (const mood of ['idle', 'focus', 'break', 'celebrate', 'sad']) expect(/^<svg class="mochi-svg"/.test(Mochi.build(stage, mood))).toBe(true);
     }
   });
+  test('every painted frame that build() names exists, for every stage and mood', () => {
+    const missing = [];
+    for (let stage = 0; stage < 6; stage++) {
+      for (const mood of ['idle', 'focus', 'break', 'celebrate', 'sad']) {
+        for (const m of Mochi.build(stage, mood).matchAll(/href="(img\/mochi\/[^"]+)"/g)) {
+          if (!fs.existsSync(path.join(ROOT, 'app/ui', m[1]))) missing.push(m[1]);
+        }
+      }
+    }
+    expect(missing.join(', ')).toBe('');
+  });
+  test('idle shows a blink and a wave frame, other moods have no wave and the egg has no blink', () => {
+    expect(/m-blink/.test(Mochi.build(3, 'idle'))).toBe(true);
+    expect(/m-wave/.test(Mochi.build(3, 'idle'))).toBe(true);
+    expect(/m-wave/.test(Mochi.build(3, 'sad'))).toBe(false);
+    expect(/m-blink/.test(Mochi.build(0, 'idle'))).toBe(false);
+  });
+  test('the spin is a class added once, not a CSS rule tied to the celebrate mood', () => {
+    expect(typeof Mochi.spin).toBe('function');
+    const css = read('app/ui/styles.css');
+    expect(/\.m-body\.m-spin\s*\{[^}]*mochi-spin/.test(css)).toBe(true);
+    expect(/data-mood="celebrate"\]\s*\.m-body\s*\{[^}]*animation/.test(css)).toBe(false);
+    expect(/Mochi\.spin\(\)/.test(read('app/ui/js/app.js'))).toBe(true);
+  });
   test('Mochi exposes hearts() and the CSS animates them with the --heart token', () => {
     expect(typeof Mochi.hearts).toBe('function');
     const css = read('app/ui/styles.css');

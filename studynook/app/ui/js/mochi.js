@@ -238,6 +238,9 @@ window.Mochi = (function () {
   const ART = { 0: 'egg', 1: 'baby', 2: 'kitten', 3: 'study', 4: 'scholar', 5: 'legend' };
   const GROW = { 0: 0.8, 1: 0.8, 2: 0.92 };   // Mochi grows: the early stages sit smaller in the box
   const MOODS = ['idle', 'focus', 'break', 'celebrate', 'sad'];
+  // Extra frames per sheet: -idle-blink / -focus-blink (eyes closed) and -wave (a paw raised, for hover).
+  const BLINK = { baby: 1, kitten: 1, study: 1, scholar: 1, legend: 1 };
+  const WAVE = { baby: 1, kitten: 1, study: 1, scholar: 1, legend: 1 };
 
   /**
    * build(stage, mood) → svg markup string (viewBox 200x180)
@@ -247,8 +250,11 @@ window.Mochi = (function () {
     if (sheet) {
       const m = MOODS.includes(mood) ? mood : 'idle';
       const k = GROW[stage] || 1, w = n(138 * k), h = n(124 * k);
-      return `<svg class="mochi-svg" data-mood="${m}" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg"><g class="m-body">`
-        + `<image href="img/mochi/${sheet}-${m}.png" x="${n(100 - w / 2)}" y="${n(146 - h)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/></g></svg>`;
+      const pic = (file, cls) => `<image class="${cls}" href="img/mochi/${file}.png" x="${n(100 - w / 2)}" y="${n(146 - h)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;
+      let pics = pic(`${sheet}-${m}`, 'm-base');
+      if (BLINK[sheet] && (m === 'idle' || m === 'focus')) pics += pic(`${sheet}-${m}-blink`, 'm-blink');   // eyes closed, shown for a moment
+      if (WAVE[sheet] && m === 'idle') pics += pic(`${sheet}-wave`, 'm-wave');                              // shown while the box is hovered
+      return `<svg class="mochi-svg" data-mood="${m}" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg"><g class="m-body">${pics}</g></svg>`;
     }
     const id = ++uid;
     const cx = 100, base = 150;
