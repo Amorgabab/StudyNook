@@ -151,16 +151,14 @@ window.App = (function () {
     const v = document.getElementById('view');
     N.closeSelects();   // an open dropdown belongs to the page that is about to be replaced
     const scroll = v.scrollTop;
-    // Anything typed but not sent yet (new task, note text, a source link…) survives the rebuild.
-    const drafts = {};
-    v.querySelectorAll('[data-draft]').forEach((f) => { drafts[f.dataset.draft] = f.value; });
+    keepInputs(v);   // anything typed or picked but not saved survives the rebuild, a page switch and a restart
     v.innerHTML = '';
     const page = N.el('div', { class: 'page' });
     const fn = { home: Views.home, tasks: Views.tasks, notes: Views.notes, apps: Views.apps, sites: Views.sites, garden: Views.garden, settings: Views.settings, help: Views.help }[App.view] || Views.home;
     fn(page);
     v.appendChild(page);
     v.scrollTop = scroll;
-    restoreDrafts(v, drafts);
+    restoreDrafts(v);
     paintStatus();
     if (focusSel) {
       const el2 = document.querySelector(focusSel);
@@ -168,13 +166,37 @@ window.App = (function () {
     }
   }
 
-  /** Put typed-but-unsent values back into the rebuilt page. A source-link box that was open
-      (it is hidden until you click "Add source") is reopened if it holds text. */
-  function restoreDrafts(root, drafts) {
+  /* ---------------- remembered input ----------------
+     A field with data-draft keeps its unsaved value, stored with the value it was drawn with; it comes
+     back (after a redraw, a page switch or a restart) only while that base is unchanged, so data saved
+     elsewhere (an edited note, an import) wins. Page picks (timer mode, chosen task, tabs, searches)
+     are the App fields in KEEP. Both live in this window's localStorage. */
+  const KEEP = ['freeMode', 'freeMin', 'lastTaskId', 'taskKind', 'taskFilter', 'appsTab', 'noteId', 'noteQuery', 'settingsSection', 'helpQuery', 'helpTopic'];
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const drafts = load('nook.drafts'), ui = load('nook.ui');
+  KEEP.forEach((k) => { if (k in ui) App[k] = ui[k]; });
+  function keepInputs(root) {
     root.querySelectorAll('[data-draft]').forEach((f) => {
-      const k = f.dataset.draft;
-      if (!(k in drafts) || drafts[k] === f.value) return;
-      f.value = drafts[k];
+      if (!('draftBase' in f)) return;
+      if (f.value === f.draftBase) delete drafts[f.dataset.draft]; else drafts[f.dataset.draft] = { v: f.value, b: f.draftBase };
+    });
+    const keep = {};
+    KEEP.forEach((k) => { if (App[k] !== undefined) keep[k] = App[k]; });
+    try { localStorage.setItem('nook.drafts', JSON.stringify(drafts)); localStorage.setItem('nook.ui', JSON.stringify(keep)); } catch (e) { /* convenience only */ }
+  }
+  let keepT = 0;
+  const keepSoon = () => { clearTimeout(keepT); keepT = setTimeout(() => keepInputs(document), 300); };
+  document.addEventListener('input', keepSoon);
+  document.addEventListener('change', keepSoon);
+  window.addEventListener('beforeunload', () => keepInputs(document));
+  /** Put remembered values back into the rebuilt page. A source-link box that was open
+      (it is hidden until you click "Add source") is reopened if it holds text. */
+  function restoreDrafts(root) {
+    root.querySelectorAll('[data-draft]').forEach((f) => {
+      const d = drafts[f.dataset.draft];
+      f.draftBase = f.value;
+      if (!d || d.b !== f.value || d.v === f.value) return;
+      f.value = d.v;
       if (f.hasAttribute('data-draft-sync')) f.dispatchEvent(new Event('change'));   // steppers keep their value in a closure
       const hidden = f.closest('.hidden');
       if (hidden && f.value) hidden.classList.remove('hidden');
