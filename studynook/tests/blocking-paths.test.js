@@ -32,3 +32,19 @@ suite('blocking · path-picked entries', () => {
     assert.equal(presetForProcesses(['discord.exe'], 'win').id, 'discord');
   });
 });
+
+suite('blocking · presets never reach unrelated programs', () => {
+  const { sanitizeData } = require('../app/main/store.js');
+  const catalog = require('../app/shared/catalog.js');
+  test('a generic name (javaw, agent, python...) never becomes a whole preset', () => {
+    for (const n of ['javaw', 'agent', 'python', 'microsoft.media.player']) assert.equal(presetForProcesses([n], 'win'), null);
+    assert.equal(presetForProcesses(['steam'], 'win').id, 'steam');
+  });
+  test('Battle.net no longer closes every agent.exe, Netflix no longer closes Media Player, old saved presets included', () => {
+    const byId = (id) => catalog.DISTRACTION_CATALOG.find((x) => x.id === id).procs.win;
+    assert.equal(byId('battlenet').includes('agent'), false);
+    assert.equal(byId('netflix').includes('microsoft.media.player'), false);
+    const d = sanitizeData({ apps: { block: [{ label: 'Battle.net', catalogId: 'battlenet', procs: ['battle.net', 'agent'] }, { label: 'My agent', procs: ['agent'] }], allow: [] } });
+    assert.deepEqual(d.apps.block.map((e) => e.procs), [['battle.net'], ['agent']]);   // a name you typed yourself stays
+  });
+});

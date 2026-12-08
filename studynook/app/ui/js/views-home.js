@@ -66,7 +66,7 @@ Views.home = function (c) {
     sel.setAttribute('aria-describedby', 'timer-task-optional');
     actions.appendChild(N.el('div', { class: 'task-pick' },
       N.el('div', { class: 'task-pick-heading' },
-        N.el('label', { for: 'home-task', id: 'timer-task-label', class: 'field-label', text: t('home.task') }),
+        N.el('label', { for: 'home-task', id: 'timer-task-label', class: 'field-label', text: t('nav.tasks') }),
         N.el('span', { id: 'timer-task-optional', class: 'caption', text: t('home.task.optional') })), sel));
     const selTask = d.tasks.find(x => x.id === sel.value && !x.done);
     if (selTask) {

@@ -15,6 +15,7 @@ const Iron = require('../shared/iron.js');
 const Prefs = require('../shared/uiprefs.js');
 
 const SourceData = require('./source-data');
+const Catalog = require('../shared/catalog.js');
 const TaskProgress = require('../shared/task-progress');
 
 /** Saved data on top of the defaults, for load and import. A file written before version 2 has no
@@ -226,7 +227,9 @@ function sanitizeData(d) {
       emoji: str(e.emoji, '📦', 8), enabled: e.enabled !== false,
       ...(typeof e.catalogId === 'string' ? { catalogId: e.catalogId.slice(0,80) } : {}),
       ...(Array.isArray(e.paths) && e.paths.some((x) => SourceData.localPath(x)) ? { paths: e.paths.map(SourceData.localPath).filter(Boolean).slice(0, 20) } : {}),
+      // a preset saved before its over-broad alias was dropped (Catalog.DROPPED_ALIASES) loses that alias too
       procs: arr(e.procs).filter((p) => typeof p === 'string').map((p) => p.slice(0, 60))
+        .filter((p) => !(k === 'block' && typeof e.catalogId === 'string' && (Catalog.DROPPED_ALIASES[e.catalogId] || []).includes(p)))
     }));
   }
   apps.allowOnce = obj(apps.allowOnce);

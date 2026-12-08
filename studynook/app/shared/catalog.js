@@ -23,7 +23,7 @@
     { id: 'lol',        label: 'League of Legends', emoji: '🏹', procs: { win: ['league of legends', 'leagueclient', 'leagueclientux', 'riotclientservices'], mac: ['league of legends'], linux: [] } },
     { id: 'valorant',   label: 'Valorant',          emoji: '🎯', procs: { win: ['valorant-win64-shipping', 'valorant', 'riotclientservices'], mac: [], linux: [] } },
     { id: 'cs2',        label: 'Counter-Strike 2',  emoji: '🔫', procs: { win: ['cs2', 'csgo'], mac: ['cs2'], linux: ['cs2'] } },
-    { id: 'battlenet',  label: 'Battle.net',        emoji: '🛡️', procs: { win: ['battle.net', 'agent', 'blizzardbrowser'], mac: ['battle.net'], linux: [] } },
+    { id: 'battlenet',  label: 'Battle.net',        emoji: '🛡️', procs: { win: ['battle.net', 'blizzardbrowser'], mac: ['battle.net'], linux: [] } },
     { id: 'ea',         label: 'EA App',            emoji: '️', procs: { win: ['eadesktop', 'eabackgroundservice', 'origin'], mac: ['origin'], linux: [] } },
     { id: 'genshin',    label: 'Genshin Impact',    emoji: '✨', procs: { win: ['genshinimpact', 'yuanshen'], mac: ['genshin impact'], linux: [] } },
     { id: 'amongus',    label: 'Among Us',          emoji: '🚪', procs: { win: ['among us', 'amongus'], mac: ['among us'], linux: [] } },
@@ -34,7 +34,7 @@
     { id: 'skype',      label: 'Skype',             emoji: '☎️', procs: { win: ['skype', 'skypeapp'], mac: ['skype'], linux: ['skype'] } },
     { id: 'xbox',       label: 'Xbox App',          emoji: '🟩', procs: { win: ['xboxapp', 'gamingapp', 'xboxgameservices'], mac: [], linux: [] } },
     { id: 'wallpaper',  label: 'Wallpaper Engine',  emoji: '🖼️', procs: { win: ['wallpaper32', 'wallpaper64'], mac: [], linux: [] } },
-    { id: 'netflix',    label: 'Netflix App',       emoji: '', procs: { win: ['netflix', 'microsoft.media.player'], mac: ['netflix'], linux: [] } },
+    { id: 'netflix',    label: 'Netflix App',       emoji: '', procs: { win: ['netflix'], mac: ['netflix'], linux: [] } },
     { id: 'obsidian_n', label: 'Obsidian (if you doom-read)', emoji: '️', procs: { win: ['obsidian'], mac: ['obsidian'], linux: ['obsidian'] } }
   ];
 
@@ -91,9 +91,14 @@
 
   /* A typed program name becomes a preset only when the preset blocks every typed name on this
      platform (typing "java" must not turn into a Minecraft entry that blocks only "javaw"). */
+  /* Names many unrelated programs share. Typing one never turns into a whole preset, and presets no longer
+     carry 'agent' (Battle.net) or 'microsoft.media.player' (Netflix): those closed other vendors' agents and the
+     Windows Media Player that lecture videos play in. */
+  const GENERIC = ['java', 'javaw', 'agent', 'python', 'pythonw', 'node', 'electron', 'microsoft.media.player', 'update', 'launcher', 'helper'];
+  const DROPPED_ALIASES = { battlenet: ['agent'], netflix: ['microsoft.media.player'] };
   function presetForProcesses(names, plat) {
     const procs = names.map(normalizeProcName).filter(Boolean);
-    if (!procs.length) return null;
+    if (!procs.length || procs.some((p) => GENERIC.includes(p))) return null;
     const matches = DISTRACTION_CATALOG.filter(item => {
       const aliases = (item.procs[plat || 'win'] && item.procs[plat || 'win'].length ? item.procs[plat || 'win'] : item.procs.win) || [];
       return procs.every(proc => aliases.includes(proc));
@@ -101,5 +106,5 @@
     return matches.length === 1 ? matches[0] : null;
   }
 
-  return { presetForProcesses, DISTRACTION_CATALOG, NEVER_KILL, SAFE_ALLOW_SEED_APPS, SEED_BLOCK_SITES, SEED_ALLOW_SITES, normalizeProcName };
+  return { presetForProcesses, GENERIC, DROPPED_ALIASES, DISTRACTION_CATALOG, NEVER_KILL, SAFE_ALLOW_SEED_APPS, SEED_BLOCK_SITES, SEED_ALLOW_SITES, normalizeProcName };
 });
