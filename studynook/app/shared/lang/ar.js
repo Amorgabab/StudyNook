@@ -8,6 +8,7 @@
   "tasks.meta.roundProgress": "{done} من {est} جولات",
   "set.subjectColor": "لون المادة",
   "set.subjectPalette": "أزرق|أخضر|طوبي|بنفسجي|فيروزي|ذهبي|وردي|رمادي",
+  'source.addFirst': "أضف مصدرًا للدراسة",
   'source.show': "عرض المصادر",
   'source.hide': "إخفاء المصادر",
   'source.heading': "مصادر الدراسة",

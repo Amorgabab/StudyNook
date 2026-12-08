@@ -49,7 +49,7 @@
 :root[data-theme="dark"] {
   --bg: #171513; --surface: #211E1B; --surface-2: #2A2622;
   --border: #38332E; --border-strong: #4A443E;
-  --text: #F2EEE9; --text-muted: #A8A099; --text-faint: #7D766F;
+  --text: #F2EEE9; --text-muted: #A8A099; --text-faint: #958E87;
   --accent: #E08A66; --accent-hover: #EA9A78; --accent-soft: #3A2A22; --on-accent: #1A1310;
   --success: #7DBA89; --success-soft: #22302A;
   --warning: #E0A54A; --warning-soft: #3A2F1C;

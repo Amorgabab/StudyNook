@@ -161,7 +161,7 @@ function sanitizeData(d) {
   d.streak.best = num(d.streak.best, 0, 0, 36500);
   d.streak.lastFocusDay = typeof d.streak.lastFocusDay === 'string' ? d.streak.lastFocusDay : null;
   d.subjects = arr(d.subjects).filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 40);
-  d.subjectColors = Object.fromEntries(Object.entries(obj(d.subjectColors)).filter(([name,color]) => d.subjects.includes(name) && Prefs.SUBJECT_COLORS.includes(color)));
+  d.subjectColors = Object.fromEntries(Object.entries(obj(d.subjectColors)).map(([name,color]) => [name, Prefs.colorKey(color)]).filter(([name,key]) => d.subjects.includes(name) && key));
   d.notes = arr(d.notes).filter((n) => n && typeof n === 'object').map((n) => ({
     id: str(n.id, 'n' + Math.random().toString(36).slice(2), 40), title: str(n.title, '', 120),
     body: str(n.body, '', 50000), updatedAt: num(n.updatedAt, 0, 0, 8.64e15),
@@ -366,6 +366,12 @@ function newestBackup(dir) {
   }
   return null;
 }
+/** A profile with nothing of the user's in it (what a damaged file falls back to without backups). Its daily
+    backup is not written, so 7 days of blank copies can never rotate the last good backups out. */
+function isBlank(d) {
+  return !d || (!(d.xp > 0) && !(d.tasks || []).length && !(d.notes || []).length && !(d.sessions || []).length &&
+    !(d.apps && ((d.apps.block || []).length || (d.apps.allow || []).length)) && !(d.pet && d.pet.totalFocusMin > 0));
+}
 function pruneCorrupt(file) {
   const dir = path.dirname(file), base = path.basename(file) + '.corrupt-';
   const old = fs.readdirSync(dir).filter((f) => f.startsWith(base)).sort();
@@ -478,4 +484,4 @@ class Store {
   }
 }
 
-module.exports = { Store, defaultData, deepMerge, withDefaults, sanitizeData, migrateLegacySchedule, normAt, num, str };
+module.exports = { Store, isBlank, defaultData, deepMerge, withDefaults, sanitizeData, migrateLegacySchedule, normAt, num, str };

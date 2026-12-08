@@ -187,7 +187,9 @@
       if (state.expanded) body.append(N.el('h3',{ text: t('source.heading') }),...sources.map(s => sourceRow(task,s)),
         sourceEditor(task,state,() => { if (row.isConnected) refresh(); else if (App.view === 'tasks') App.render(); }));
       toggle.setAttribute('aria-expanded',String(!!state.expanded));
-      toggle.replaceChildren(N.el('span',{ text: t(state.expanded ? 'source.hide' : 'source.show') }),N.el('span',{ class: 'source-count tnum', text: NookI18n.num(sources.length) }),N.icon('chevron-down',16));
+      // with no sources yet the toggle invites adding one instead of showing "Show sources 0"
+      if (!sources.length && !state.expanded) toggle.replaceChildren(N.icon('plus',14),N.el('span',{ text: t('source.addFirst') }));
+      else toggle.replaceChildren(N.el('span',{ text: t(state.expanded ? 'source.hide' : 'source.show') }),N.el('span',{ class: 'source-count tnum', text: NookI18n.num(sources.length) }),N.icon('chevron-down',16));
     }
     toggle.addEventListener('click',() => { state.expanded = !state.expanded; refresh(); });
     refresh(); row.append(N.el('div',{ class: 'task-sources' },toggle,body)); return row;

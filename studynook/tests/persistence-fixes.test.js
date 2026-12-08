@@ -120,3 +120,23 @@ suite('persistence · a missing Store-app source does not rescan on every redraw
     expect(scans - before).toBe(0);
   });
 });
+
+suite('persistence · subject colours and backups', () => {
+  const Prefs = require('../app/shared/uiprefs.js');
+  const { isBlank } = require('../app/main/store.js');
+  test('a chosen colour is stored by name and survives a palette change', async () => {
+    const r = rig();
+    await r.call('subjects:set', { action: 'add', name: 'Latin', color: Prefs.SUBJECT_COLORS[3] });
+    expect(r.store.data.subjectColors.Latin).toBe('purple');
+    expect(Prefs.subjectColor('Latin', r.store.data.subjectColors)).toBe(Prefs.SUBJECT_COLORS[3]);
+    const old = sanitizeData(withDefaults({ subjects: ['Art'], subjectColors: { Art: Prefs.SUBJECT_COLORS[0], Gone: Prefs.SUBJECT_COLORS[1], Art2: '#123456' } }));
+    expect(old.subjectColors).toEqual({ Art: 'blue' });     // hex from older data → name; removed subjects and unknown colours dropped
+  });
+  test('a blank profile is recognised (its daily backup is skipped so good backups are not rotated out)', () => {
+    expect(isBlank(defaultData())).toBe(true);
+    const d = defaultData(); d.tasks = [{ id: 'x' }];
+    expect(isBlank(d)).toBe(false);
+    const main = fs.readFileSync(path.join(__dirname, '..', 'app', 'main', 'main.js'), 'utf8');
+    expect(/const skip = all\.length > 0 && isBlank\(store\.data\);/.test(main)).toBe(true);
+  });
+});

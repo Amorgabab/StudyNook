@@ -15,7 +15,19 @@ switch ($Provider) {
             foreach ($file in (Get-ChildItem -LiteralPath $folder -Filter '*.lnk' -File -Recurse -ErrorAction SilentlyContinue)) {
                 try {
                     $link = $shell.CreateShortcut($file.FullName)
-                    Emit $file.BaseName $link.TargetPath '' $file.FullName $link.Arguments '' ''
+                    $target = [Environment]::ExpandEnvironmentVariables([string]$link.TargetPath)
+                    $arguments = [string]$link.Arguments
+                    # Squirrel apps (Discord, Slack, the old Teams...) start through Update.exe --processStart X.exe;
+                    # the program that runs (and gets blocked) is X.exe in the newest app-<version> folder.
+                    if ([IO.Path]::GetFileName($target) -ieq 'Update.exe' -and $arguments -match '--processStart(?:AndWait)?\s+"?([^"]+?\.exe)"?(?:\s|$)') {
+                        $inner = $Matches[1]
+                        $root = Split-Path -LiteralPath $target
+                        $real = Get-ChildItem -LiteralPath $root -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
+                            Sort-Object { $v = $null; if ([version]::TryParse($_.Name.Substring(4), [ref]$v)) { $v } else { [version]'0.0' } } -Descending |
+                            ForEach-Object { Join-Path $_.FullName $inner } | Where-Object { [IO.File]::Exists($_) } | Select-Object -First 1
+                        if ($real) { Emit $file.BaseName $real '' $file.FullName '' '' ''; continue }
+                    }
+                    Emit $file.BaseName $target '' $file.FullName $arguments '' ''
                 } catch { continue }
             }
         }

@@ -418,7 +418,7 @@ function registerIpc(ctx) {
       if (Array.isArray(p.list)) d.subjects = [...new Set(p.list.map(x => String(x || '').trim().slice(0,40)).filter(Boolean))].slice(0,40);
       else if (name && p.action === 'add' && !d.subjects.includes(name) && d.subjects.length < 40) d.subjects.push(name);
       else if (name && p.action === 'remove') d.subjects = d.subjects.filter(s => s !== name);
-      if (name && d.subjects.includes(name) && Prefs.SUBJECT_COLORS.includes(p.color)) d.subjectColors = { ...d.subjectColors, [name]: p.color };
+      if (name && d.subjects.includes(name) && Prefs.colorKey(p.color)) d.subjectColors = { ...d.subjectColors, [name]: Prefs.colorKey(p.color) };
       // a removed subject forgets its colour, so adding the name again starts from its default colour
       d.subjectColors = Object.fromEntries(Object.entries(d.subjectColors || {}).filter(([n]) => d.subjects.includes(n)));
     });

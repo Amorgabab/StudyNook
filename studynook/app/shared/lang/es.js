@@ -8,6 +8,7 @@
   "tasks.meta.roundProgress": "{done} de {est} rondas",
   "set.subjectColor": "Color de la asignatura",
   "set.subjectPalette": "Azul|Verde|Terracota|Morado|Verde azulado|Dorado|Rosa|Gris",
+  'source.addFirst': "Añadir una fuente de estudio",
   'source.show': "Mostrar fuentes",
   'source.hide': "Ocultar fuentes",
   'source.heading': "Recursos de estudio",

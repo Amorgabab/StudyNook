@@ -18,7 +18,7 @@ const { IdleWatch } = require('./idle.js');
 const path = require('path');
 const fs = require('fs');
 
-const { Store } = require('./store.js');
+const { Store, isBlank } = require('./store.js');
 const { clampToArea } = require('./bounds.js');
 const { writeFileAtomic } = require('./atomic.js');
 const Watchdog = require('./watchdog.js');
@@ -227,7 +227,9 @@ function ensureBackups() {
     const d = new Date();
     const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     let all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort();
-    if (!all.some((f) => f.includes(today))) { writeBackup(); all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort(); }
+    // a blank profile next to older backups is not backed up: rotating those out would lose the last good data
+    const skip = all.length > 0 && isBlank(store.data);
+    if (!skip && !all.some((f) => f.includes(today))) { writeBackup(); all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort(); }
     while (all.length > 7) fs.unlinkSync(path.join(dir, all.shift()));
   } catch (e) { console.error('[backup]', e.message); }
 }

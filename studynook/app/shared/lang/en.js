@@ -8,6 +8,7 @@
   "tasks.meta.roundProgress": "{done} of {est} rounds",
   "set.subjectColor": "Subject color",
   "set.subjectPalette": "Blue|Green|Terracotta|Purple|Teal|Gold|Rose|Gray",
+  'source.addFirst': "Add a study source",
   'source.show': "Show sources",
   'source.hide': "Hide sources",
   'source.heading': "Study sources",

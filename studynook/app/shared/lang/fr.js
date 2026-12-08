@@ -8,6 +8,7 @@
   "tasks.meta.roundProgress": "{done} sur {est} cycles",
   "set.subjectColor": "Couleur de la matière",
   "set.subjectPalette": "Bleu|Vert|Terre cuite|Violet|Sarcelle|Or|Rose|Gris",
+  'source.addFirst': "Ajouter une source d’étude",
   'source.show': "Afficher les sources",
   'source.hide': "Masquer les sources",
   'source.heading': "Ressources d’étude",
