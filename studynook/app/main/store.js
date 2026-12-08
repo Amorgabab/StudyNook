@@ -18,7 +18,7 @@ const SourceData = require('./source-data');
 const TaskProgress = require('../shared/task-progress');
 
 /** Saved data on top of the defaults, for load and import. A file written before version 2 has no
-    taskSourceVersion; the default (2) must not hide that, or its tasks would never be converted. */
+    taskSourceVersion; the default must not hide that, or its tasks would never be converted. */
 function withDefaults(raw) {
   const old = !!raw && typeof raw === 'object' && !('taskSourceVersion' in raw);   // checked first: deepMerge fills raw in place
   const merged = deepMerge(defaultData(), raw);
@@ -28,7 +28,8 @@ function withDefaults(raw) {
 function defaultData() {
   return {
     v: 1,
-    taskSourceVersion: 2,
+    taskSourceVersion: 3,
+    lastCredit: null,          // {startedAt, round} of the last focus round credited (see salvageInterruptedSession)
     profile: { name: '' },
     pet: { name: 'Mochi', totalFocusMin: 0, stage: 0, pets: 0 },
     xp: 0,
@@ -97,6 +98,7 @@ function num(v, def, min, max) { if (v === null || v === undefined || v === '') 
 function str(v, def, max) { return typeof v === 'string' ? v.slice(0, max) : def; }
 function arr(v) { return Array.isArray(v) ? v : []; }
 function obj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+const TASK_VERSION = 3;   // see the task-plan migrations in sanitizeData
 const t2rounds = (d) => Math.max(1, Math.round(Number(d.settings && d.settings.timer && d.settings.timer.rounds) || 4));
 function sanitizeData(d) {
   d = obj(d);
@@ -167,14 +169,25 @@ function sanitizeData(d) {
     attachments: arr(n.attachments).filter((a) => a && typeof a === 'object' && /^[A-Za-z0-9_-]{1,40}$/.test(a.id)).slice(0, 20)
       .map((a) => ({ id: a.id, name: str(a.name, 'file.pdf', 120), size: num(a.size, 0, 0, 2 ** 40), addedAt: num(a.addedAt, 0, 0, 8.64e15) }))
   }));
+  const lc = d.lastCredit;
+  d.lastCredit = lc && typeof lc === 'object' && Number.isFinite(Number(lc.startedAt)) && Number.isFinite(Number(lc.round))
+    ? { startedAt: Number(lc.startedAt), round: Math.max(0, Math.round(Number(lc.round))) } : null;
   const historical = TaskProgress.historyMinutes(d.sessions);
-  /* Before version 2 a Pomodoro task's `est` counted single focus rounds ("4 Pomodoros" = 4 rounds); now it
-     counts sets of Settings -> Timer -> Rounds. Convert once, rounding up so no planned round is lost.
+  /* Task-plan migrations, in order, each run once (TASK_VERSION is the current step):
+     1 → 2  (1.6.2 and older) `est` counted single focus rounds. The exact goal is kept as `goalRounds`, and `est`
+            becomes the sets it fills (rounded up, for the card), so "6 Pomodoros" stays 6 rounds, not 8.
+     2 → 3  (the Tasks preview) `est` already counted sets, of whatever Settings → Rounds said. That setting is
+            now stored on the task (`roundsPerSet`), so changing Settings later leaves existing plans alone.
      withDefaults() keeps a missing `taskSourceVersion` missing, so data saved by an older build is recognised. */
-  const oldPlans = !(Number(d.taskSourceVersion) >= 2);
-  d.taskSourceVersion = 2;
-  d.tasks = arr(d.tasks).filter((t) => t && typeof t === 'object').map((t) => (oldPlans && t.kind !== 'free' && !(Number(t.min) > 0 && !t.kind)
-    ? Object.assign({}, t, { est: Math.ceil(num(t.est, 1, 1, 99) / t2rounds(d)) }) : t)).map((t) => Object.assign({}, t, {
+  const from = Math.max(1, Math.floor(Number(d.taskSourceVersion) || 1));
+  const setNow = t2rounds(d);
+  d.taskSourceVersion = Math.max(from, TASK_VERSION);
+  d.tasks = arr(d.tasks).filter((t) => t && typeof t === 'object').map((t) => {
+    const kind = t.kind === 'free' || t.kind === 'pomodoro' ? t.kind : (Number(t.min) > 0 ? 'free' : 'pomodoro');
+    if (kind !== 'pomodoro' || from >= TASK_VERSION) return t;
+    if (from < 2) { const rounds = Math.round(num(t.est, 1, 1, 99)); return Object.assign({}, t, { goalRounds: rounds, roundsPerSet: setNow, est: Math.ceil(rounds / setNow) }); }
+    return Object.assign({}, t, { roundsPerSet: setNow });
+  }).map((t) => Object.assign({}, t, {
     id: str(t.id, 't' + Math.random().toString(36).slice(2), 40), text: str(t.text, '', 200),
     subject: str(t.subject, '', 40), est: num(t.est, 1, 1, 99), min: Math.round(num(t.min, 0, 0, TaskProgress.MAX_MIN)),
     kind: t.kind === 'free' || t.kind === 'pomodoro' ? t.kind : (Number(t.min) > 0 ? 'free' : 'pomodoro'),
@@ -185,7 +198,13 @@ function sanitizeData(d) {
     at: normAt(t.at),                          // optional start time 'HH:MM' — garbage becomes null
     studiedMin: num(t.studiedMin, historical.get(t.id) || 0, 0, 1e9),
     sources: SourceData.unique(t.sources, SourceData.source).slice(0, 100)
-  }));
+  })).map((t) => {
+    // the plan of a Pomodoro task: its own set size and, for tasks from 1.6.2, the exact round goal
+    if (t.kind !== 'pomodoro') { delete t.goalRounds; delete t.roundsPerSet; return t; }
+    t.roundsPerSet = Math.round(num(t.roundsPerSet, setNow, 1, 24));
+    if (t.goalRounds !== undefined) t.goalRounds = Math.round(num(t.goalRounds, t.est * t.roundsPerSet, 1, 99 * 24));
+    return t;
+  });
   migrateLegacySchedule(d);
   const sites = obj(d.sites); d.sites = sites;
   sites.enabled = sites.enabled !== false;

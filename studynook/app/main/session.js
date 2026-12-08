@@ -474,7 +474,7 @@ class SessionEngine {
       minutes = completed ? Math.round(s.phaseSec / 60) : Math.floor(phaseFocusedSec / 60);
     }
 
-    this.hooks.onPhaseEnd && this.hooks.onPhaseEnd({
+    if (!this._quiet) this.hooks.onPhaseEnd && this.hooks.onPhaseEnd({
       phase: s.phase, minutes, completed, abandon: false,
       kills: this.killsThisSession, mode: s.mode, taskId: s.taskId,
       label: s.label, startedAt: s.startedAt, roundsDone: s.roundIdx + (wasFocus ? 1 : 0)
@@ -526,6 +526,14 @@ class SessionEngine {
     this._persist();
     this.hooks.onState && this.hooks.onState();
     return this.publicState();
+  }
+
+  /** Boot found the focus round of a restored session already credited in data.json (the app was killed after
+      saving the credit and before session.json moved on): advance to the next phase without crediting it again. */
+  finishCreditedRound() {
+    if (!this.s || this.s.phase !== 'focus') return this.publicState();
+    this._quiet = true;
+    try { return this._endPhase(true); } finally { this._quiet = false; }
   }
 
   /** The session ran to its natural end (free round done, or every Pomodoro round done). Main uses this

@@ -103,6 +103,13 @@ function writeSessionCopies(st) {
   } catch (e) {}
 }
 
+/** Was this saved focus round already credited? handlePhaseEnd saves data.json (credit + lastCredit) before the
+    engine rewrites session.json, so a kill in between leaves a session file in a round that was credited. */
+function roundAlreadyCredited(s) {
+  const lc = store.data.lastCredit;
+  return !!s && s.phase === 'focus' && !!lc && lc.startedAt === Number(s.startedAt) && lc.round === (Number(s.roundIdx) || 0) + 1;
+}
+
 /** Credit + feed note for a session that can't be resumed any more. */
 function salvageInterruptedSession(s, why) {
   if (s && s.startedAt) lastSealedStart = Number(s.startedAt) || lastSealedStart;
@@ -110,7 +117,10 @@ function salvageInterruptedSession(s, why) {
   if (!s || !s.active) return;
   /* Only the open focus round is new: every finished round was credited when it ended (accumSec is the
      whole session, so crediting it counted those rounds twice). The task gets the minutes too. */
-  const minutes = s.phase === 'focus' ? Math.floor(SessionEngine._phaseBankedSec(s) / 60) : 0;
+  /* handlePhaseEnd saves data.json (with the credit and lastCredit) BEFORE the engine rewrites session.json, so
+     a kill in between leaves a session file still in a round that was already credited: count it once. */
+  const credited = roundAlreadyCredited(s);
+  const minutes = s.phase === 'focus' && !credited ? Math.floor(SessionEngine._phaseBankedSec(s) / 60) : 0;
   const iron = store.data.settings.timer.iron;
   if (minutes > 0 && !iron) {
     store.mutate((d) => {
@@ -151,6 +161,7 @@ function recoverInterruptedSession() {
   let st = null;
   try { st = session.restore(s); } catch (e) { console.error('[recover]', e); st = null; }
   if (!st || !st.active) { salvageInterruptedSession(s, 'app closed mid-focus'); return; }
+  if (roundAlreadyCredited(s)) { st = session.finishCreditedRound(); lifeLog('round-already-credited', { round: s.roundIdx + 1 }); if (!st.active) return; }
   session._persist();
   lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec, from: pick.source });
   const fromSeal = pick.source === 'seal' && (pick.conflict || !file);
@@ -168,6 +179,7 @@ function restoreFromExtension(keep) {
   let st = null;
   try { st = session.restore(keep); } catch (e) { st = null; }
   if (!st || !st.active) return false;
+  if (roundAlreadyCredited(keep)) { st = session.finishCreditedRound(); if (!st.active) return false; }
   session._persist();
   lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec, from: 'extension' });
   store.mutate((d) => addFeed(d, { kind: 'warn', text: T('main.feed.restoredExt') }));
@@ -260,6 +272,7 @@ app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
    request they could make (a stray image URL, a future feature, a hostile string) is cancelled here, before
    Chromium opens a connection. The extension bridge is a server on 127.0.0.1 and is not affected. */
 const Offline = require('./offline.js');
+Offline.switches(app);   // before ready: Chromium reads its switches at startup
 app.whenReady().then(() => {
   Offline.install(require('electron').session.defaultSession, lifeLog);
   // A second copy must not boot at all: it would race the first for the data
@@ -602,6 +615,8 @@ function handlePhaseEnd(info) {
       const day = progress.dayStr();
       (dd.daily[day] = dd.daily[day] || { min: 0, sessions: 0, kills: 0, tasks: 0 }).kills += killCount(info.kills);
       TaskProgress.credit(dd.tasks.find(t => t.id === info.taskId), info);
+      // which round was credited last: a kill before session.json moves on must not credit it again at boot
+      dd.lastCredit = { startedAt: Number(info.startedAt) || 0, round: Number(info.roundsDone) || 0 };
       addFeed(dd, { t: now, kind: 'good', xp: r.xpGained, text: T(info.label ? 'main.feed.focusDoneLabel' : 'main.feed.focusDone', { min: mins(info.minutes), label: info.label }) });
       return r;
     });

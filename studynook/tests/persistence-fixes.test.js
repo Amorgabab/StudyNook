@@ -55,30 +55,54 @@ suite('persistence · a damaged data.json falls back to the newest good backup',
 });
 
 suite('persistence · Pomodoro plans saved before sets existed', () => {
-  test('1.6.2 data (est = rounds) is converted once to sets of the configured rounds', () => {
-    const raw = { settings: { timer: { rounds: 4 } }, tasks: [
-      { id: 'a', text: 'a', kind: 'pomodoro', est: 4, pomosDone: 3 },
-      { id: 'b', text: 'b', kind: 'pomodoro', est: 6, pomosDone: 0 },
-      { id: 'c', text: 'c', kind: 'free', min: 45, est: 1 }] };
-    const d = sanitizeData(withDefaults(raw));
-    expect(d.tasks.map((t) => t.est)).toEqual([1, 2, 1]);
+  const v162 = () => ({ settings: { timer: { rounds: 4 } }, tasks: [
+    { id: 'a', text: 'a', kind: 'pomodoro', est: 4, pomosDone: 3 },
+    { id: 'b', text: 'b', kind: 'pomodoro', est: 6, pomosDone: 0 },
+    { id: 'c', text: 'c', kind: 'free', min: 45, est: 1 }] });
+  test('1.6.2 data (est = rounds) keeps its exact round goals and progress', () => {
+    const d = sanitizeData(withDefaults(v162()));
+    expect(d.taskSourceVersion).toBe(3);
+    expect(d.tasks.map((t) => [t.est, t.goalRounds, t.roundsPerSet])).toEqual([[1, 4, 4], [2, 6, 4], [1, undefined, undefined]]);
     expect(TP.measure(d.tasks[0], null, 4)).toEqual({ free: false, goal: 4, actual: 3, percent: 75 });
-    expect(d.taskSourceVersion).toBe(2);
-    const again = sanitizeData(withDefaults(JSON.parse(JSON.stringify(d))));
-    expect(again.tasks.map((t) => t.est)).toEqual([1, 2, 1]);       // never converted twice
+    expect(TP.measure(d.tasks[1], null, 4).goal).toBe(6);              // not rounded up to 8
   });
-  test('data already at version 2, a fresh profile and an import of new data are left alone', () => {
-    const d = sanitizeData(withDefaults({ taskSourceVersion: 2, tasks: [{ id: 'a', text: 'a', kind: 'pomodoro', est: 3 }] }));
-    expect(d.tasks[0].est).toBe(3);
+  test('the migration runs once: loading again changes nothing', () => {
+    const d = sanitizeData(withDefaults(v162()));
+    const again = sanitizeData(withDefaults(JSON.parse(JSON.stringify(d))));
+    expect(again.tasks).toEqual(d.tasks);
+  });
+  test('preview data (version 2: est in sets) keeps its goal and stores the set size it was planned with', () => {
+    const d = sanitizeData(withDefaults({ taskSourceVersion: 2, settings: { timer: { rounds: 5 } }, tasks: [{ id: 'a', text: 'a', kind: 'pomodoro', est: 3 }] }));
+    expect([d.tasks[0].est, d.tasks[0].roundsPerSet, d.tasks[0].goalRounds]).toEqual([3, 5, undefined]);
+    expect(TP.measure(d.tasks[0], null, 5).goal).toBe(15);
+  });
+  test('changing Settings → Rounds later moves no existing goal', async () => {
+    const r = rig();
+    const t = await r.call('tasks:add', { text: 'x', kind: 'pomodoro', est: 2 });
+    expect(t.roundsPerSet).toBe(4);
+    await r.call('settings:set', { section: 'timer', values: { rounds: 6 } });
+    expect(TP.measure(r.store.data.tasks[0], null, 6).goal).toBe(8);
+    const d = sanitizeData(withDefaults(JSON.parse(JSON.stringify(r.store.data))));
+    expect(TP.measure(d.tasks[0], null, 6).goal).toBe(8);
+  });
+  test('a fresh profile is not treated as old data', () => {
     const fresh = defaultData();
-    fresh.tasks = [{ id: 'n', text: 'n', kind: 'pomodoro', est: 2 }];
-    expect(sanitizeData(withDefaults(JSON.parse(JSON.stringify(fresh)))).tasks[0].est).toBe(2);
+    fresh.tasks = [{ id: 'n', text: 'n', kind: 'pomodoro', est: 2, roundsPerSet: 4 }];
+    const d = sanitizeData(withDefaults(JSON.parse(JSON.stringify(fresh))));
+    expect([d.tasks[0].est, d.tasks[0].goalRounds]).toEqual([2, undefined]);
   });
   test('importing a 1.6.2 export converts it too', async () => {
     const r = rig();
     const ok = await r.call('data:import', { json: JSON.stringify({ settings: { timer: { rounds: 2 } }, tasks: [{ id: 'i', text: 'i', kind: 'pomodoro', est: 5 }] }) });
     expect(ok).toBe(true);
-    expect(r.store.data.tasks[0].est).toBe(3);
+    expect([r.store.data.tasks[0].est, r.store.data.tasks[0].goalRounds]).toEqual([3, 5]);
+  });
+  test('Use task time on a migrated task plans exactly the rounds left', async () => {
+    const r = rig();
+    r.store.data = sanitizeData(withDefaults(v162()));
+    const st = await r.call('session:start', { mode: 'pomodoro', useTaskTime: true, taskId: 'b' });
+    expect(st.rounds).toBe(6);
+    r.session.stop({});
   });
 });
 

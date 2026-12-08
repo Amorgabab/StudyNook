@@ -115,3 +115,19 @@ suite('Timer lifecycle: credit, clock changes, recovery', () => {
     assert.equal((await call('session:start', { taskId: task.id, useTaskTime: true })).active, false);
   });
 });
+
+suite('Timer lifecycle: a round credited just before a kill', () => {
+  test('finishCreditedRound moves to the break without reporting the round again', () => {
+    const ends = [];
+    const t = { workMin: 25, shortMin: 5, longMin: 15, rounds: 4, autoStartBreaks: true, autoStartFocus: true, iron: false, ironLockedUntil: 0 };
+    const eng = new SessionEngine({ getSettings: () => t, onPhaseEnd: (i) => ends.push(i) });
+    eng.start({});
+    const st = eng.finishCreditedRound();
+    assert.equal(st.phase, 'short');
+    assert.equal(st.roundIdx, 1);
+    assert.equal(ends.length, 0);
+    eng.finishCreditedRound();                       // not in a focus round: nothing happens
+    assert.equal(eng.publicState().phase, 'short');
+    eng.stop({});
+  });
+});

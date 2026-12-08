@@ -60,7 +60,7 @@ suite('Task progress and compatibility', () => {
   });
   test('Pomodoro progress counts completed rounds and survives switching pages or reloading', async () => {
     const r = fixture();
-    const t = await r.call('tasks:add',{ text:'Theory', kind:'pomodoro', est:4 });
+    const t = await r.call('tasks:add',{ text:'Theory', kind:'pomodoro', est:1 });   // one Pomodoro = one set of the 4 default rounds
     for (const [mode,completed] of [['free',true],['pomodoro',false],['pomodoro',true]]) {
       progress.credit(t,{phase:'focus',minutes:10,mode,completed});
     }

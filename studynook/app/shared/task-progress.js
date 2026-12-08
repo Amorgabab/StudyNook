@@ -12,7 +12,10 @@
   }
   function measure(task, session, roundsPerSet = 1) {
     const free = task.kind ? task.kind === 'free' : task.min > 0;
-    const goal = Math.max(1, Number(free ? task.min : task.est * roundsPerSet) || 1);
+    /* A Pomodoro plan is counted in rounds: the exact goal kept from 1.6.2 (goalRounds), or its sets times the
+       set size stored on the task when it was made (roundsPerSet), so a later Settings change moves no goal. */
+    const rounds = Number(task.goalRounds) > 0 ? Number(task.goalRounds) : task.est * (Number(task.roundsPerSet) || roundsPerSet);
+    const goal = Math.max(1, Number(free ? task.min : rounds) || 1);
     let actual = Math.max(0, Number(free ? task.studiedMin : task.pomosDone) || 0);
     if (free && session?.active && session.phase === 'focus' && session.taskId === task.id) {
       actual += Math.max(0, Math.floor((session.totalSec - session.remainingSec) / 60)) || 0;

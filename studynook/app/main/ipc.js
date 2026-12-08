@@ -183,6 +183,7 @@ function registerIpc(ctx) {
       id: 't' + Date.now() + Math.floor(Math.random() * 999), text: String(payload.text || '').trim().slice(0, 200), subject: String(payload.subject || '').trim().slice(0, 40),
       kind,
       est: kind === 'pomodoro' ? Math.max(1, Math.min(8, parseInt(payload.est, 10) || 1)) : 1,
+      ...(kind === 'pomodoro' ? { roundsPerSet: store.data.settings.timer.rounds } : {}),   // the plan keeps today's set size
       min: kind === 'free' ? TaskProgress.clampMin(payload.min, 25, 5) : 0,
       done: false, pomosDone: 0, studiedMin: 0, sources: [], date: null, createdAt: Date.now(), completedAt: null, xpGiven: false
     };

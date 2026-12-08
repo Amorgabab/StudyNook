@@ -29,6 +29,15 @@ suite('local only · no outbound network', () => {
     }
     expect(logged.length).toBe(3);
   });
+  test("Chromium's background traffic is switched off and spellcheck never downloads dictionaries", () => {
+    const added = []; let spell = null;
+    Offline.switches({ commandLine: { appendSwitch: (s) => added.push(s) } });
+    for (const s of ['disable-background-networking', 'disable-component-update']) expect(added.includes(s)).toBe(true);
+    Offline.install({ webRequest: { onBeforeRequest: () => {} }, setSpellCheckerEnabled: (v) => { spell = v; } });
+    expect(spell).toBe(false);
+    const main = read(path.join(ROOT, 'app', 'main', 'main.js'));
+    expect(main.indexOf('Offline.switches(app)') < main.indexOf('app.whenReady()')).toBe(true);
+  });
   test('main.js installs the guard before any window exists', () => {
     const main = read(path.join(ROOT, 'app', 'main', 'main.js'));
     const at = main.indexOf('Offline.install(');
