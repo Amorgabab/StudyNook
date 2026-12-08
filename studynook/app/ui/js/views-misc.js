@@ -47,12 +47,51 @@ Views.settings = function (c) {
     // subjects
     const block = N.el('div', { class: 'set-block' }, N.el('div', { class: 'set-label', text: t('set.subjects') }), N.el('div', { class: 'set-desc', style: 'margin-bottom:var(--s-3)', text: t('set.subjects.desc') }));
     const chips = N.el('div', { class: 'chips' });
-    for (const sj of (d.subjects || [])) chips.appendChild(N.el('span', { class: 'chip' }, N.el('span', { text: sj }), N.el('button', { type: 'button', 'aria-label': t('set.subjects.remove', { s: sj }), onclick: () => nook.invoke('subjects:set', { list: d.subjects.filter((x) => x !== sj) }) }, N.icon('x', 14))));
+    function colorPicker(name, value, choose) {
+      const group = N.el('span',{ class:'subject-color-picker' });
+      const pop = N.el('div',{ popover:'auto', class:'subject-palette', role:'group', 'aria-label':t('set.subjectColor') });
+      const button = N.el('button',{ type:'button', class:'subject-swatch', style:'--swatch:'+value,
+        'aria-label':t('set.subjectColor') + (name ? ' · '+name : ''), 'aria-expanded':'false' });
+      for (const [i,color] of NookPrefs.SUBJECT_COLORS.entries()) {
+        pop.append(N.el('button',{ type:'button', class:'subject-swatch', style:'--swatch:'+color,
+          'aria-label':t('set.subjectPalette').split('|')[i], 'aria-pressed':String(color === value), onclick:() => {
+            value=color; button.style.setProperty('--swatch',color);
+            [...pop.children].forEach((swatch,j)=>swatch.setAttribute('aria-pressed',String(i===j)));
+            pop.hidePopover(); button.focus(); choose(color);
+          } }));
+      }
+      button.onclick=()=>{
+        if(pop.matches(':popover-open')) { pop.hidePopover(); return; }
+        pop.showPopover();
+        const rect=button.getBoundingClientRect();
+        pop.style.left=Math.max(6,Math.min(rect.left,innerWidth-pop.offsetWidth-6))+'px';
+        pop.style.top=(rect.bottom+pop.offsetHeight+6<innerHeight ? rect.bottom+4 : Math.max(6,rect.top-pop.offsetHeight-4))+'px';
+        (pop.querySelector('[aria-pressed="true"]') || pop.firstElementChild).focus();
+      };
+      pop.addEventListener('toggle',()=>button.setAttribute('aria-expanded',String(pop.matches(':popover-open'))));
+      group.append(button,pop);return group;
+    }
+    for (const name of d.subjects || []) {
+      const color = NookPrefs.subjectColor(name,d.subjectColors);
+      chips.append(N.el('span',{ class:'chip subject-chip', style:'--subject-color:'+color },N.el('span',{text:name}),
+        colorPicker(name,color,color=>nook.invoke('subjects:set',{action:'color',name,color})),
+        N.iconBtn('x',t('set.subjects.remove',{s:name}),()=>nook.invoke('subjects:set',{action:'remove',name}),'btn-ghost')));
+    }
     block.appendChild(chips);
-    const sinp = N.el('input', { class: 'input grow', placeholder: t('set.subjects.add'), maxlength: '40', 'aria-label': t('set.subjects.add'), 'data-draft': 'set:subject' });
-    const addS = () => { const v = sinp.value.trim(); if (v) { nook.invoke('subjects:set', { list: [...(d.subjects || []), v] }); sinp.value = ''; } };
-    sinp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addS(); });
-    block.appendChild(N.el('div', { class: 'row', style: 'margin-top:var(--s-3);max-width:420px' }, sinp, N.btn(t('common.add'), { icon: 'plus', onclick: addS })));
+    const sinp=N.el('input',{class:'input',placeholder:t('set.subjects.add'),maxlength:'40','aria-label':t('set.subjects.add'),'data-draft':'set:subject'});
+    const chosen=colorPicker('',App.subjectDraftColor || NookPrefs.subjectColor('',null),color=>{App.subjectDraftColor=color;});
+    function syncColor() {
+      if (App.subjectDraftColor) return;
+      const value=NookPrefs.subjectColor(sinp.value,null);
+      chosen.firstElementChild.style.setProperty('--swatch',value);
+      [...chosen.lastElementChild.children].forEach((swatch,i)=>swatch.setAttribute('aria-pressed',String(NookPrefs.SUBJECT_COLORS[i]===value)));
+    }
+    sinp.addEventListener('input',syncColor);queueMicrotask(syncColor);
+    const addS=()=>{const name=sinp.value.trim();if(!name||d.subjects.includes(name)||d.subjects.length>=40)return;
+      const color=App.subjectDraftColor || NookPrefs.subjectColor(name,null);App.subjectDraftColor=null;sinp.value='';
+      nook.invoke('subjects:set',{action:'add',name,color});};
+    sinp.addEventListener('keydown',e=>{if(e.key==='Enter')addS();});
+    block.append(N.el('div',{class:'row subject-form'},N.el('div',{class:'subject-name-input'},sinp,chosen),N.btn(t('common.add'),{icon:'plus',onclick:addS})));
     card.appendChild(block);
   }
 

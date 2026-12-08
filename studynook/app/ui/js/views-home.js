@@ -18,7 +18,7 @@ Views.home = function (c) {
   const timer = N.el('section', { class: 'card timer-card', 'aria-label': t('home.timer') });
   if (!ses.active) {
     timer.appendChild(N.seg([['pomodoro', t('home.mode.pomodoro'), 'timer'], ['free', t('home.mode.free'), 'hourglass']], App.freeMode ? 'free' : 'pomodoro',
-      (v) => { App.freeMode = v === 'free'; App.render(); }, { full: true, label: t('home.mode.label') }));
+      (v) => { App.freeMode = v === 'free'; App.taskTimeId = null; App.render(); }, { full: true, label: t('home.mode.label') }));
   }
   const status = N.el('div', { class: 'timer-status', id: 'timer-status' });
   if (ses.active) status.appendChild(phaseBadge(ses));
@@ -34,42 +34,56 @@ Views.home = function (c) {
   svg.appendChild(N.svgEl('circle', { class: 'ring-bg', cx: 120, cy: 120, r: RING_R, fill: 'none', 'stroke-width': 10 }));
   svg.appendChild(N.svgEl('circle', { class: 'ring-fg' + (ses.active && ses.phase !== 'focus' ? ' break' : ''), id: 'ring-fg', cx: 120, cy: 120, r: RING_R, fill: 'none', 'stroke-width': 10, 'stroke-dasharray': RING_C, 'stroke-dashoffset': RING_C * (1 - frac) }));
   const idleMin = App.freeMode ? App.freeMin : tm.workMin;
-  const task = ses.taskId ? d.tasks.find((x) => x.id === ses.taskId) : null;
-  const sub = ses.active
-    ? (task ? task.text : ses.mode === 'free' ? t('home.mode.free') : t('home.round', { n: Math.min(ses.roundIdx + 1, ses.rounds), of: ses.rounds }))
-    : (App.freeMode ? t('home.idle.free', { min: NookI18n.minutes(App.freeMin) }) : t('home.idle.pomodoro', { min: NookI18n.minutes(tm.workMin) }));
-  timer.appendChild(N.el('div', { class: 'ring-wrap' }, svg,
-    N.el('div', { class: 'ring-center' },
-      N.el('div', { class: 'ring-time', id: 'ring-time', role: 'timer', text: N.fmt(ses.active ? ses.remainingSec : idleMin * 60) }),
-      N.el('div', { class: 'ring-sub', title: sub, text: sub }))));
+  const center = N.el('div', { class: 'ring-center' }, timeEl(ses.active ? ses.remainingSec : idleMin * 60));
+  /* Pomodoro round dots (no duration text any more): derived from the session, or before Start from the task
+     whose time is applied, so they survive a pause, a page switch and a restart. None in Free focus. */
+  const applied = !ses.active && !App.freeMode && App.taskTimeId ? d.tasks.find((x) => x.id === App.taskTimeId && !x.done) : null;
+  const dots = ses.active || !App.freeMode ? window.NookTaskProgress.roundDots(ses, tm.rounds, applied) : null;
+  if (dots) center.appendChild(roundDotsEl(dots));
+  timer.appendChild(N.el('div', { class: 'ring-wrap' }, svg, center));
+  // which task this session is for (the picker is hidden while it runs)
+  if (ses.active && ses.label) timer.appendChild(N.el('div', { class: 'timer-task', dir: 'auto', title: ses.label, text: ses.label }));
 
   const actions = N.el('div', { class: 'timer-actions' });
+  let useTaskTime = false;
   if (!ses.active) {
     if (App.freeMode) {
       const row = N.el('div', { class: 'dur-row', role: 'group', 'aria-label': t('home.duration') });
-      for (const m of [15, 25, 45, 60, 90]) row.appendChild(N.el('button', { class: 'dur-chip', type: 'button', 'aria-pressed': App.freeMin === m ? 'true' : 'false', text: NookI18n.minutes(m), onclick: () => { App.freeMin = m; App.render(); } }));
-      row.appendChild(N.stepper(App.freeMin, 1, 600, (v) => { App.freeMin = v; App.render(); }, 5, t('home.duration')));
+      row.appendChild(N.stepper(App.freeMin, 1, window.NookTaskProgress.MAX_MIN, (v) => { App.freeMin = v; App.taskTimeId = null; App.render(); }, 5, t('home.duration')));
       actions.appendChild(row);
     }
     const startBtn = N.btn(t('home.start'), { cls: 'btn-primary btn-lg btn-block', icon: 'play', iconSize: 18, onclick: startSession });
     startBtn.id = 'home-start';   // the welcome tour rings this button
     actions.appendChild(startBtn);
     // custom select: the button keeps id home-task and a native-like .value (startSession reads it)
-    const taskOpts = [['', t('home.task.none')], ...d.tasks.filter((x) => !x.done).map((tk) => [tk.id, (tk.subject ? tk.subject + ' · ' : '') + tk.text])];
+    const taskOpts = [['', t('home.task.none')], ...d.tasks.filter((x) => !x.done).map((tk) => [tk.id, tk.text + (tk.subject ? ' · ' + tk.subject : '')])];   // the name first: a long subject must not hide it
     const sel = N.select(taskOpts, App.lastTaskId || '', (v) => {
       App.lastTaskId = v || null;
-      const tk = d.tasks.find((x) => x.id === App.lastTaskId);
-      if (tk && tk.min > 0 && App.freeMode) App.freeMin = tk.min;
+      App.taskTimeId = null;
       App.render();
     }, { id: 'home-task', label: t('home.task') });
-    actions.appendChild(N.el('label', { class: 'task-pick' }, N.el('span', { class: 'field-label', text: t('home.task') }), sel));
-    const selTask = d.tasks.find((x) => x.id === App.lastTaskId);
-    if (selTask && selTask.min > 0) {
-      const using = App.freeMode && App.freeMin === selTask.min;
-      actions.appendChild(N.el('div', { class: 'row spread' },
-        N.el('span', { class: 'small', text: t('home.planned', { min: NookI18n.minutes(selTask.min) }) }),
-        using ? N.el('span', { class: 'badge success' }, N.icon('check', 12), N.el('span', { text: t('home.planned.using') }))
-          : N.btn(t('home.planned.use'), { cls: 'btn-sm', onclick: () => { App.freeMode = true; App.freeMin = selTask.min; App.render(); } })));
+    sel.setAttribute('aria-labelledby', 'timer-task-label');
+    sel.setAttribute('aria-describedby', 'timer-task-optional');
+    actions.appendChild(N.el('div', { class: 'task-pick' },
+      N.el('div', { class: 'task-pick-heading' },
+        N.el('label', { for: 'home-task', id: 'timer-task-label', class: 'field-label', text: t('home.task') }),
+        N.el('span', { id: 'timer-task-optional', class: 'caption', text: t('home.task.optional') })), sel));
+    const selTask = d.tasks.find(x => x.id === sel.value && !x.done);
+    if (selTask) {
+      const plan = window.NookTaskProgress.measure(selTask, null, tm.rounds);
+      const remaining = Math.max(0, plan.goal - plan.actual);
+      const using = App.taskTimeId === selTask.id && (plan.free ? App.freeMode && App.freeMin === remaining : !App.freeMode);
+      useTaskTime = using;
+      const control = using
+        ? N.el('span', { class: 'badge success' }, N.icon('check', 12), t('home.planned.using'))
+        : N.btn(t('home.planned.use'), { cls: 'btn-sm task-time-button', disabled: !remaining, onclick: () => {
+          App.freeMode = plan.free;
+          if (plan.free) App.freeMin = window.NookTaskProgress.clampMin(remaining, 25);
+          App.taskTimeId = selTask.id; App.render();
+        } });
+      const planned = N.el('div', { class: 'task-time-action' }, control);
+      if (!plan.free) planned.append(N.el('small', { class: 'caption', text: t(remaining === 1 ? 'home.task.oneRound' : 'home.task.roundCount', { n: NookI18n.num(remaining) }) }));
+      actions.appendChild(planned);
     }
   } else {
     const iron = App.ironFocusOn();
@@ -176,7 +190,7 @@ Views.home = function (c) {
   function startSession() {
     const selEl = document.getElementById('home-task');
     App.lastTaskId = selEl && selEl.value ? selEl.value : App.lastTaskId;
-    nook.invoke('session:start', { mode: App.freeMode ? 'free' : 'pomodoro', freeMin: App.freeMin || 25, taskId: App.lastTaskId });
+    nook.invoke('session:start', { mode: App.freeMode ? 'free' : 'pomodoro', freeMin: App.freeMin || 25, useTaskTime, taskId: selEl?.value || null });
   }
 };
 
@@ -185,11 +199,24 @@ function phaseBadge(st) {
   return N.el('span', { class: 'badge ' + (!st.running ? 'warning' : st.phase === 'focus' ? 'accent' : 'success'), id: 'phase-badge', text: st.running ? lbl : t(st.pausedBy === 'idle' ? 'phase.away' : 'phase.paused', { phase: lbl }) });
 }
 
+/* The countdown digits; 9:59:00 is wider than 25:00, so h:mm:ss gets a smaller size that still fits the ring. */
+function timeEl(sec) {
+  const txt = N.fmt(sec);
+  return N.el('div', { class: 'ring-time' + (txt.length > 5 ? ' hours' : ''), id: 'ring-time', role: 'timer', text: txt });
+}
+function roundDotsEl(dots) {
+  const row = N.el('div', { class: 'round-dots', id: 'round-dots', role: 'img', 'aria-label': t('home.rounds.aria', { done: NookI18n.num(dots.filled), total: NookI18n.num(dots.total) }) });
+  for (let i = 0; i < dots.total; i++) row.appendChild(N.el('span', { class: 'round-dot' + (i < dots.filled ? ' done' : '') }));
+  return row;
+}
+
 /* Called every second — updates the timer in place (no full re-render) */
 Views.homeTick = function (st) {
   const time = document.getElementById('ring-time');
   if (!time) return;
-  time.textContent = N.fmt(st.remainingSec);
+  const txt = N.fmt(st.remainingSec);
+  time.textContent = txt;
+  time.classList.toggle('hours', txt.length > 5);
   const fg = document.getElementById('ring-fg');
   if (fg && st.totalSec) {
     fg.setAttribute('stroke-dashoffset', RING_C * (1 - st.remainingSec / st.totalSec));

@@ -89,5 +89,17 @@
     return n.trim();
   }
 
-  return { DISTRACTION_CATALOG, NEVER_KILL, SAFE_ALLOW_SEED_APPS, SEED_BLOCK_SITES, SEED_ALLOW_SITES, normalizeProcName };
+  /* A typed program name becomes a preset only when the preset blocks every typed name on this
+     platform (typing "java" must not turn into a Minecraft entry that blocks only "javaw"). */
+  function presetForProcesses(names, plat) {
+    const procs = names.map(normalizeProcName).filter(Boolean);
+    if (!procs.length) return null;
+    const matches = DISTRACTION_CATALOG.filter(item => {
+      const aliases = (item.procs[plat || 'win'] && item.procs[plat || 'win'].length ? item.procs[plat || 'win'] : item.procs.win) || [];
+      return procs.every(proc => aliases.includes(proc));
+    });
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  return { presetForProcesses, DISTRACTION_CATALOG, NEVER_KILL, SAFE_ALLOW_SEED_APPS, SEED_BLOCK_SITES, SEED_ALLOW_SITES, normalizeProcName };
 });

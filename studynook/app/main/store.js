@@ -14,9 +14,21 @@ const TaskDays = require('../shared/taskdays.js');
 const Iron = require('../shared/iron.js');
 const Prefs = require('../shared/uiprefs.js');
 
+const SourceData = require('./source-data');
+const TaskProgress = require('../shared/task-progress');
+
+/** Saved data on top of the defaults, for load and import. A file written before version 2 has no
+    taskSourceVersion; the default (2) must not hide that, or its tasks would never be converted. */
+function withDefaults(raw) {
+  const old = !!raw && typeof raw === 'object' && !('taskSourceVersion' in raw);   // checked first: deepMerge fills raw in place
+  const merged = deepMerge(defaultData(), raw);
+  if (old) merged.taskSourceVersion = 1;
+  return merged;
+}
 function defaultData() {
   return {
     v: 1,
+    taskSourceVersion: 2,
     profile: { name: '' },
     pet: { name: 'Mochi', totalFocusMin: 0, stage: 0, pets: 0 },
     xp: 0,
@@ -38,7 +50,8 @@ function defaultData() {
       miniWindow: true,
       bridgeAllowOrigins: false   // SECURITY: cross-origin access to the localhost bridge (off = extension-only)
     },
-    apps: { block: [], allow: [], allowOnce: {} },   // allowOnce: {norm: untilMs} (temporary)
+    apps: { block: [], allow: [], allowOnce: {}, manualCatalog: [] },   // allowOnce: {norm: untilMs} (temporary)
+    subjectColors: {},
     subjects: ['Math', 'Science', 'English', 'History', 'Computer science', 'Other'],
     notes: [],              // {id, title, body, dir: auto|ltr|rtl, attachments: [{id, name, size, addedAt}], updatedAt}
     sites: {
@@ -84,14 +97,7 @@ function num(v, def, min, max) { if (v === null || v === undefined || v === '') 
 function str(v, def, max) { return typeof v === 'string' ? v.slice(0, max) : def; }
 function arr(v) { return Array.isArray(v) ? v : []; }
 function obj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
-/* SECURITY: study-source URLs must be plain http(s) links. Anything else
-   (file:, javascript:, custom schemes, garbage) is dropped at load/import —
-   the same rule tasks:addSource applies when you add a link. */
-const NookLinks = require('../shared/links.js');
-function sanitizeSourceUrl(u) {
-  const s = NookLinks.normalize(u);
-  return s ? s.slice(0, 500) : '';
-}
+const t2rounds = (d) => Math.max(1, Math.round(Number(d.settings && d.settings.timer && d.settings.timer.rounds) || 4));
 function sanitizeData(d) {
   d = obj(d);
   const nowMs = Date.now();   // used for allowOnce expiry pruning below
@@ -99,7 +105,7 @@ function sanitizeData(d) {
   d.level = num(d.level, 1, 1, 999);
   const s = obj(d.settings); d.settings = s;
   const t = obj(s.timer); s.timer = t;
-  t.workMin = num(t.workMin, 25, 1, 600); t.shortMin = num(t.shortMin, 5, 1, 120);
+  t.workMin = Math.round(num(t.workMin, 25, 1, TaskProgress.MAX_MIN)); t.shortMin = num(t.shortMin, 5, 1, 120);
   t.longMin = num(t.longMin, 15, 1, 240); t.rounds = num(t.rounds, 4, 1, 24);
   t.autoStartBreaks = !!t.autoStartBreaks; t.autoStartFocus = !!t.autoStartFocus;
   t.strict = !!t.strict;
@@ -153,6 +159,7 @@ function sanitizeData(d) {
   d.streak.best = num(d.streak.best, 0, 0, 36500);
   d.streak.lastFocusDay = typeof d.streak.lastFocusDay === 'string' ? d.streak.lastFocusDay : null;
   d.subjects = arr(d.subjects).filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 40);
+  d.subjectColors = Object.fromEntries(Object.entries(obj(d.subjectColors)).filter(([name,color]) => d.subjects.includes(name) && Prefs.SUBJECT_COLORS.includes(color)));
   d.notes = arr(d.notes).filter((n) => n && typeof n === 'object').map((n) => ({
     id: str(n.id, 'n' + Math.random().toString(36).slice(2), 40), title: str(n.title, '', 120),
     body: str(n.body, '', 50000), updatedAt: num(n.updatedAt, 0, 0, 8.64e15),
@@ -160,16 +167,24 @@ function sanitizeData(d) {
     attachments: arr(n.attachments).filter((a) => a && typeof a === 'object' && /^[A-Za-z0-9_-]{1,40}$/.test(a.id)).slice(0, 20)
       .map((a) => ({ id: a.id, name: str(a.name, 'file.pdf', 120), size: num(a.size, 0, 0, 2 ** 40), addedAt: num(a.addedAt, 0, 0, 8.64e15) }))
   }));
-  d.tasks = arr(d.tasks).filter((t) => t && typeof t === 'object').map((t) => Object.assign({}, t, {
+  const historical = TaskProgress.historyMinutes(d.sessions);
+  /* Before version 2 a Pomodoro task's `est` counted single focus rounds ("4 Pomodoros" = 4 rounds); now it
+     counts sets of Settings -> Timer -> Rounds. Convert once, rounding up so no planned round is lost.
+     withDefaults() keeps a missing `taskSourceVersion` missing, so data saved by an older build is recognised. */
+  const oldPlans = !(Number(d.taskSourceVersion) >= 2);
+  d.taskSourceVersion = 2;
+  d.tasks = arr(d.tasks).filter((t) => t && typeof t === 'object').map((t) => (oldPlans && t.kind !== 'free' && !(Number(t.min) > 0 && !t.kind)
+    ? Object.assign({}, t, { est: Math.ceil(num(t.est, 1, 1, 99) / t2rounds(d)) }) : t)).map((t) => Object.assign({}, t, {
     id: str(t.id, 't' + Math.random().toString(36).slice(2), 40), text: str(t.text, '', 200),
-    subject: str(t.subject, '', 40), est: num(t.est, 1, 1, 99), min: num(t.min, 0, 0, 6000),
+    subject: str(t.subject, '', 40), est: num(t.est, 1, 1, 99), min: Math.round(num(t.min, 0, 0, TaskProgress.MAX_MIN)),
     kind: t.kind === 'free' || t.kind === 'pomodoro' ? t.kind : (Number(t.min) > 0 ? 'free' : 'pomodoro'),
     done: !!t.done, pomosDone: num(t.pomosDone, 0, 0, 1e6),
     // XP for a task is given once: a task already done (or rewarded) never earns it again
     xpGiven: !!t.xpGiven || !!t.done,
     date: TaskDays.normDate(t.date) || null, // optional planned day (kept for legacy data; the schedule UI is gone)
     at: normAt(t.at),                          // optional start time 'HH:MM' — garbage becomes null
-    sources: arr(t.sources).filter((x) => x && typeof x.url === 'string').map((x) => ({ url: sanitizeSourceUrl(x.url), addedAt: num(x.addedAt, 0, 0, 8.64e15) })).filter((x) => x.url)
+    studiedMin: num(t.studiedMin, historical.get(t.id) || 0, 0, 1e9),
+    sources: SourceData.unique(t.sources, SourceData.source).slice(0, 100)
   }));
   migrateLegacySchedule(d);
   const sites = obj(d.sites); d.sites = sites;
@@ -185,10 +200,13 @@ function sanitizeData(d) {
      mid-promise. `mode` (blocklist/allowlist) and `when` stay user choices. */
   Object.assign(sites, Iron.effectiveSites(sites, Iron.isLocked(t.ironLockedUntil, Date.now())));
   const apps = obj(d.apps); d.apps = apps;
+  apps.manualCatalog = SourceData.unique(apps.manualCatalog,SourceData.application).slice(0, 500);
   for (const k of ['block', 'allow']) {
     apps[k] = arr(apps[k]).filter((e) => e && typeof e === 'object').map((e) => ({
       id: str(e.id, 'a' + Math.random().toString(36).slice(2), 40), label: str(e.label, '', 60),
       emoji: str(e.emoji, '📦', 8), enabled: e.enabled !== false,
+      ...(typeof e.catalogId === 'string' ? { catalogId: e.catalogId.slice(0,80) } : {}),
+      ...(Array.isArray(e.paths) && e.paths.some((x) => SourceData.localPath(x)) ? { paths: e.paths.map(SourceData.localPath).filter(Boolean).slice(0, 20) } : {}),
       procs: arr(e.procs).filter((p) => typeof p === 'string').map((p) => p.slice(0, 60))
     }));
   }
@@ -318,6 +336,22 @@ function migrateLegacySchedule(d) {
   return added > 0;
 }
 
+function newestBackup(dir) {
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((f) => /^backup-.*\.json$/.test(f)).sort().reverse(); } catch (e) { return null; }
+  for (const name of names) {
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      if (data && typeof data === 'object' && !Array.isArray(data)) return { name, data };
+    } catch (e) { /* try the next one */ }
+  }
+  return null;
+}
+function pruneCorrupt(file) {
+  const dir = path.dirname(file), base = path.basename(file) + '.corrupt-';
+  const old = fs.readdirSync(dir).filter((f) => f.startsWith(base)).sort();
+  while (old.length > 3) fs.unlinkSync(path.join(dir, old.shift()));
+}
 class Store {
   constructor(filePath) {
     this.file = filePath;
@@ -331,12 +365,19 @@ class Store {
         data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       }
     } catch (e) {
-      // Corrupt file? Keep a backup instead of losing everything.
-      try { fs.copyFileSync(this.file, this.file + '.corrupt-' + Date.now()); } catch (_) {}
+      // Corrupt file? Keep a copy instead of losing everything (only the 3 newest copies are kept).
+      try { fs.copyFileSync(this.file, this.file + '.corrupt-' + Date.now()); pruneCorrupt(this.file); } catch (_) {}
       data = null;
     }
+    /* An empty, truncated or garbled data.json (power loss mid-write) used to start a blank app although
+       backups/ held yesterday's data, and after 7 days the blank backups rotated the good ones out.
+       Take the newest backup that still parses instead; main.js logs it (`restoredFrom`). */
+    if ((!data || typeof data !== 'object') && fs.existsSync(this.file)) {
+      const restored = newestBackup(path.join(path.dirname(this.file), 'backups'));
+      if (restored) { data = restored.data; this.restoredFrom = restored.name; }
+    }
     if (!data || typeof data !== 'object') data = defaultData();
-    else data = sanitizeData(deepMerge(defaultData(), data));
+    else data = sanitizeData(withDefaults(data));
     return data;
   }
   save() { // debounced, atomic
@@ -348,7 +389,9 @@ class Store {
     try {
       fs.mkdirSync(path.dirname(this.file), { recursive: true });
       const tmp = this.file + '.tmp';
-      fs.writeFileSync(tmp, JSON.stringify(this.data, null, 2));
+      /* fsync before the rename: without it a power cut can leave a zero-length data.json behind it. */
+      const fd = fs.openSync(tmp, 'w');
+      try { fs.writeSync(fd, JSON.stringify(this.data, null, 2)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
       fs.renameSync(tmp, this.file);
     } catch (e) {
       console.error('[store] save failed:', e.message);
@@ -416,4 +459,4 @@ class Store {
   }
 }
 
-module.exports = { Store, defaultData, deepMerge, sanitizeData, migrateLegacySchedule, normAt, num, str };
+module.exports = { Store, defaultData, deepMerge, withDefaults, sanitizeData, migrateLegacySchedule, normAt, num, str };

@@ -4,169 +4,6 @@
 'use strict';
 window.Views = window.Views || {};
 
-/* ============================= TASKS ============================= */
-Views.tasks = function (c) {
-  const d = App.state.data;
-  c.appendChild(N.pageHead(t('tasks.title'), t('tasks.sub')));
-
-  /* --- add form --- */
-  const form = N.card(t('tasks.new'), 'plus');
-  const txt = N.el('input', { class: 'input', id: 'task-text', placeholder: t('tasks.placeholder'), 'aria-label': t('tasks.field.task'), 'data-draft': 'tasks:text' });
-  const fx = App.taskFx = App.taskFx || { added: null, leaving: {}, swapIn: false };   // one-shot motion state, outlives page rebuilds
-  const srcOpen = App.srcOpen = App.srcOpen || {};   // task id → its "Add source" box is open (outlives page rebuilds)
-  const L = (p, grant) => (grant ? Object.assign({ grant }, p) : p);
-  /** Same check as tasks:addSource in ipc.js: during Iron, attaching a link the blocker would stop loosens it. */
-  const sourceLoosens = (url) => App.listsFrozen() && NookRules.wouldBlock(Object.assign({}, d.sites, { enabled: true, when: 'always', study: NookRules.studyEntries(d.tasks) }), true, url);
-  const subj = N.select([['', t('tasks.subject.none')], ...(d.subjects || []).map((s) => [s, s])], '', null, { label: t('tasks.field.subject'), draft: 'tasks:subject' });
-  let minVal = 30, estVal = 1;
-  const kind = App.taskKind === 'pomodoro' ? 'pomodoro' : 'free';
-  const add = () => {
-    const v = txt.value.trim();
-    if (!v) { txt.focus(); return; }
-    nook.invoke('tasks:add', { text: v, subject: subj.value, kind, min: kind === 'free' ? minVal : 0, est: kind === 'pomodoro' ? estVal : 1 })
-      .then((r) => {
-        if (!r) { App.toast(t('tasks.addFailed.t'), t('tasks.addFailed.d'), { kind: 'warning' }); return; }
-        // play the entrance once: remember the id (a redraw inside the window rebuilds the row mid-animation) and mark the live row if it is already there
-        fx.added = { id: r.id, t0: Date.now() };
-        const live = document.querySelector('.task-row[data-id="' + r.id + '"]');
-        if (live && !live.classList.contains('task-new')) live.classList.add('task-new');
-      });
-    txt.value = '';   // sent: the redraw must not restore it as a draft
-  };
-  txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
-  /* three rows: the name alone, then the details, then Add on the end side */
-  form.appendChild(N.el('div', { class: 'task-form' },
-    N.el('div', { class: 'task-form-name' }, field(t('tasks.field.task'), txt)),
-    N.el('div', { class: 'task-form-details' },
-      field(t('tasks.field.subject'), subj),
-      field(t('tasks.kind'), N.seg([['free', t('tasks.kind.free'), 'clock'], ['pomodoro', t('tasks.kind.pomodoro'), 'timer']], kind, (v) => { App.taskKind = v; fx.swapIn = true; App.render(); },
-        { label: t('tasks.kind'), onSlide: () => { const w = form.querySelector('[data-swap]'); if (w) w.classList.add('swap-out'); } })),
-      swapField(kind === 'free'
-        ? field(t('tasks.field.planned'), N.el('span', { class: 'row' }, N.stepper(minVal, 5, 600, (v) => { minVal = v; }, 5, t('tasks.field.planned'), 'tasks:planned'), N.el('span', { class: 'stepper-unit', text: t('unit.min') })))
-        : field(t('tasks.field.estimate'), N.stepper(estVal, 1, 8, (v) => { estVal = v; }, 1, t('tasks.field.estimate'), 'tasks:estimate')))),
-    N.el('div', { class: 'task-form-actions' }, N.btn(t('tasks.add'), { cls: 'btn-primary', icon: 'plus', onclick: add }))));
-  c.appendChild(form);
-
-  /* --- list --- */
-  const open = d.tasks.filter((x) => !x.done), done = d.tasks.filter((x) => x.done);
-  const list = N.card(null, null, null);
-  list.style.marginTop = 'var(--s-6)';
-  /* ticking a task deletes it, so Done only ever holds tasks finished before that (old data):
-     show the switch only while there are some, and fall back to Open once they are gone */
-  const showDone = done.length > 0 && App.taskFilter === 'done';
-  if (done.length) {
-    list.appendChild(N.el('div', { class: 'card-head' },
-      N.seg([['open', t('tasks.filter.open', { n: open.length })], ['done', t('tasks.filter.done', { n: done.length })]], showDone ? 'done' : 'open', (v) => { App.taskFilter = v; App.render(); }, { label: t('tasks.filter') })));
-  } else App.taskFilter = 'open';
-  const rows = showDone ? done : open;
-  if (!rows.length) {
-    list.appendChild(showDone ? N.empty('circle-check', t('tasks.empty.done.t'), t('tasks.empty.done.d')) : N.empty('list-checks', t('tasks.empty.open.t'), t('tasks.empty.open.d')));
-  }
-  for (const tk of rows) {
-    const row = N.el('div', { class: 'task-row' + (tk.done ? ' done' : ''), 'data-id': tk.id });
-    const lv = fx.leaving[tk.id];
-    if (lv) {
-      const el = Date.now() - lv.t0;
-      if (el > 900) delete fx.leaving[tk.id];
-      else if (el >= 0) { row.classList.add('leaving'); row.style.setProperty('--h', lv.h + 'px'); row.style.animationDelay = -el + 'ms'; }
-    }
-    if (fx.added && fx.added.id === tk.id) {
-      const el = Date.now() - fx.added.t0;
-      if (el < 450) { row.classList.add('task-new'); row.style.animationDelay = -el + 'ms'; } else fx.added = null;
-    }
-    row.appendChild(N.el('button', {
-      class: 'check', role: 'checkbox', type: 'button', 'aria-checked': tk.done || lv ? 'true' : 'false',
-      'aria-label': tk.done ? t('tasks.reopen') : t('tasks.complete'), title: tk.done ? t('tasks.reopen') : t('tasks.complete'),
-      onclick: () => (tk.done ? nook.invoke('tasks:toggle', { id: tk.id }) : completeTask(tk))
-    }, N.icon('check', 14)));
-    const body = N.el('div', { class: 'grow' }, N.el('div', { class: 'task-title', text: tk.text }));
-    const meta = N.el('div', { class: 'task-meta' });
-    if (tk.subject) meta.appendChild(N.el('span', { class: 'badge accent', text: tk.subject }));
-    const free = tk.kind ? tk.kind === 'free' : tk.min > 0;   // old tasks have no kind: free if they had planned minutes
-    if (free) meta.appendChild(N.el('span', { class: 'badge', title: t('tasks.meta.planned.tip') }, N.icon('clock', 12), N.el('span', { text: NookI18n.minutes(tk.min) })));
-    else {
-      const n = tk.est || 1;
-      meta.appendChild(N.el('span', { class: 'badge', title: t('tasks.meta.pomos.tip') }, N.icon('timer', 12),
-        N.el('span', { text: tk.pomosDone ? t('tasks.meta.pomos', { done: tk.pomosDone, est: n }) : t(n === 1 ? 'tasks.pomodoro.one' : 'tasks.pomodoro.many', { n }) })));
-    }
-    body.appendChild(meta);
-
-    const srcs = N.el('div', { class: 'sources' });
-    (tk.sources || []).forEach((s, i) => {
-      srcs.appendChild(N.el('span', { class: 'chip', title: s.url },
-        N.el('button', { type: 'button', 'aria-label': t('tasks.source.open'), title: t('tasks.source.open'), onclick: () => nook.invoke('open:url', { url: s.url }) }, N.icon('external-link', 14, 'icon-flip')),
-        N.el('span', { text: N.shortUrl(s.url) }),
-        N.el('button', { type: 'button', 'aria-label': t('tasks.source.remove'), title: t('tasks.source.remove'), onclick: () => nook.invoke('tasks:removeSource', { id: tk.id, idx: i }) }, N.icon('x', 14))));
-    });
-    const sInp = N.el('input', { class: 'input', style: 'flex:1', placeholder: t('tasks.source.placeholder'), 'aria-label': t('tasks.source.placeholder'), 'data-draft': 'tasks:src:' + tk.id });
-    /* The box stays open across redraws (every snapshot rebuilds the page; it used to snap shut before
-       you could paste). A link to a blocked site is never blocked once attached, so during Iron it asks
-       for the same wait as allowing that site. */
-    const addSrc = () => {
-      const url = NookLinks.normalize(sInp.value);
-      if (!url) { if (sInp.value.trim()) App.toast(t('tasks.source.bad'), '', { kind: 'warning' }); return; }
-      const send = (grant) => nook.invoke('tasks:addSource', L({ id: tk.id, url }, grant)).then((ok) => {
-        if (!ok) return;
-        delete srcOpen[tk.id];
-        const f = document.querySelector('[data-draft="tasks:src:' + tk.id + '"]');
-        if (f) f.value = '';
-        App.render();
-      });
-      if (sourceLoosens(url)) App.loosen(t('loosen.site.allow', { name: N.shortUrl(url) }), send); else send(undefined);
-    };
-    sInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSrc(); if (e.key === 'Escape') { delete srcOpen[tk.id]; sInp.value = ''; App.render(); } });
-    const srcForm = N.el('div', { class: 'src-form' + (srcOpen[tk.id] ? '' : ' hidden') }, sInp, N.btn(t('common.add'), { cls: 'btn-sm', onclick: addSrc }));
-    srcs.appendChild(N.btn(t('tasks.source.add'), { cls: 'btn-ghost btn-sm', icon: 'link', title: t('tasks.source.tip'), 'aria-expanded': srcOpen[tk.id] ? 'true' : 'false', onclick: () => {
-      // read the box itself: a restored draft can reopen it without srcOpen knowing
-      if (srcForm.classList.contains('hidden')) srcOpen[tk.id] = true; else delete srcOpen[tk.id];
-      srcForm.classList.toggle('hidden', !srcOpen[tk.id]);
-      if (srcOpen[tk.id]) sInp.focus();
-    } }));
-    body.append(srcs, srcForm);
-    row.appendChild(body);
-    row.appendChild(N.iconBtn('trash', t('tasks.delete'), () => App.confirm(t('tasks.delete.confirm'), tk.text, () => vanish(tk.id, 0, () => nook.invoke('tasks:remove', { id: tk.id })), t('common.delete')), 'danger'));
-    list.appendChild(row);
-  }
-  c.appendChild(list);
-
-  /** Ticking a task gives the XP once and deletes it, so ask first unless the person turned that off. */
-  function completeTask(tk) {
-    const go = () => { vanish(tk.id, 140, () => nook.invoke('tasks:complete', { id: tk.id }), true); };
-    if (d.settings.confirmTaskDone === false) return go();
-    const never = N.el('input', { type: 'checkbox', id: 'task-never' });
-    const body = N.el('div', {}, N.el('p', { class: 'small', text: t('tasks.confirm.d') }),
-      N.el('label', { class: 'row small', style: 'margin-top:var(--s-4);gap:var(--s-2)' }, never, N.el('span', { text: t('tasks.confirm.never') })));
-    App.modal(t('tasks.confirm.t'), body, [
-      { label: t('common.cancel'), cls: 'btn-ghost', fn: () => App.closeModal() },
-      { label: t('tasks.confirm.yes'), cls: 'btn-primary', fn: () => {
-        if (never.checked) nook.invoke('settings:set', { section: 'confirmTaskDone', values: false });
-        App.closeModal(); go();
-      } }
-    ]);
-  }
-  /** Play the row's exit, then run the IPC call: the snapshot it triggers would otherwise cut the animation.
-      The row is looked up fresh (a redraw may have replaced it while a confirm modal was open). */
-  function vanish(id, lead, then, ticked) {
-    const row = document.querySelector('.task-row[data-id="' + id + '"]');
-    if (!row || N.reduced()) { then(); return; }
-    const ck = row.querySelector('.check');
-    if (ticked && ck) { ck.setAttribute('aria-checked', 'true'); ck.classList.add('pop'); }
-    fx.leaving[id] = { t0: Date.now() + lead, h: row.offsetHeight };
-    setTimeout(() => {
-      const live = document.querySelector('.task-row[data-id="' + id + '"]');
-      if (live && !live.classList.contains('leaving')) { live.style.setProperty('--h', live.offsetHeight + 'px'); live.classList.add('leaving'); }
-    }, lead);
-    setTimeout(() => { Promise.resolve(then()).then(() => { delete fx.leaving[id]; }, () => { delete fx.leaving[id]; }); }, lead + 290);
-  }
-  /** The kind-dependent field fades in once after the segment switch (flag set by the click, consumed here). */
-  function swapField(node) {
-    node.setAttribute('data-swap', '');
-    if (fx.swapIn) { fx.swapIn = false; node.classList.add('swap-in'); }
-    return node;
-  }
-  function field(label, control) { return N.el('label', { class: 'field' }, N.el('span', { class: 'field-label', text: label }), control); }
-};
-
 /* ============================= NOTES ============================= */
 /* Two panes, like a notes app: the list on the start side (search, newest first) and the open note on
    the other. Each note has its own text direction (auto / LTR / RTL) and can carry PDF attachments. */
@@ -192,19 +29,23 @@ Views.notes = function (c) {
   const select = (id, focusTitle) => { App.noteId = id; App.noteFocusTitle = !!focusTitle; App.render(); };
   const create = () => nook.invoke('notes:add').then((n) => { if (n) select(n.id, true); });
   /* the panel icon at the top start hides the list; while hidden, a slim rail keeps the same icon in the same spot */
-  const sideToggle = () => {
-    const btn = N.iconBtn('panel-left', hidden ? t('notes.side.show') : t('notes.side.hide'), () => {
-      App.notesSideHidden = !hidden;
-      try { localStorage.setItem('nook.notesSide', App.notesSideHidden ? 'hidden' : 'shown'); } catch (e) { /* per-window convenience only */ }
-      App.render();
-    }, 'notes-toggle');
-    btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-    btn.querySelector('svg').classList.add('icon-flip');
-    return btn;
-  };
-  if (hidden) {
-    side.className = 'notes-rail';
-    side.append(sideToggle(), N.iconBtn('file-plus', t('notes.new'), create, 'notes-rail-new'));
+  const toggle = N.iconBtn('panel-left', t('notes.side.hide'), () => {
+    App.notesSideHidden = !App.notesSideHidden;
+    try { localStorage.setItem('nook.notesSide', App.notesSideHidden ? 'hidden' : 'shown'); } catch (e) { /* per-window convenience */ }
+    syncSidebar();
+  }, 'notes-toggle');
+  toggle.querySelector('svg').classList.add('icon-flip');
+  toggle.setAttribute('aria-controls','note-browser');
+  function syncSidebar() {
+    const collapsed = App.notesSideHidden;
+    app.classList.toggle('side-hidden', collapsed);
+    side.classList.toggle('notes-rail', collapsed);
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = t(collapsed ? 'notes.side.show' : 'notes.side.hide');
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    browser.inert = collapsed;
+    browser.setAttribute('aria-hidden', String(collapsed));
   }
 
   /* ---------- list pane ---------- */
@@ -225,14 +66,12 @@ Views.notes = function (c) {
   }
   search.addEventListener('input', () => { App.noteQuery = search.value; paintList(); });
   search.addEventListener('keydown', (e) => { if (e.key === 'Escape' && search.value) { search.value = ''; App.noteQuery = ''; paintList(); } });
-  if (!hidden) {
-    side.append(
-      N.el('div', { class: 'notes-side-head' }, sideToggle(), N.el('h1', { class: 'notes-h grow', text: t('notes.title') }),
-        N.btn(t('notes.new'), { cls: 'btn-primary btn-sm', icon: 'file-plus', onclick: create })),
-      N.el('div', { class: 'notes-search-wrap' }, N.icon('search', 16), search),
-      list);
-    paintList();
-  }
+  const add = N.btn(t('notes.new'), { cls: 'btn-primary btn-sm notes-new', icon: 'file-plus', label: t('notes.new'), title: t('notes.new'), onclick: create });
+  const browser = N.el('div', { class: 'note-browser', id: 'note-browser' },
+    N.el('div', { class: 'notes-search-wrap' }, N.icon('search', 16), search), list);
+  side.append(N.el('div', { class: 'notes-side-head' }, toggle, N.el('h1', { class: 'notes-h grow', text: t('notes.title') }), add), browser);
+  paintList();
+  syncSidebar();
 
   /* ---------- editor pane ---------- */
   if (!sel) {
@@ -396,7 +235,7 @@ Views.apps = function (c) {
   }
   /** Add an app: to the blocked list at once, to the allowed list after the Iron wait. */
   function addApp(list, label, procs, after) {
-    const add = (grant) => { nook.invoke('apps:add', L({ list, label, procs }, grant)); if (after) after(); };
+    const add = async (grant) => { const entry = await nook.invoke('apps:add', L({ list, label, procs }, grant)); if (entry && after) after(); };
     if (list === 'allow') App.loosen(t('loosen.app.allow', { name: label }), add); else add();
   }
 
@@ -404,12 +243,27 @@ Views.apps = function (c) {
     if (frozen) lists.appendChild(N.callout('warning', 'lock', t('apps.frozen')));
     const uc = tab === 'block' ? App.unlockCallout() : null;
     if (uc) { uc.style.marginBottom = 'var(--s-4)'; lists.appendChild(uc); }
+    const choose = N.el('details',{ class: 'library-picker', open: !!App['pickerOpen_' + tab] }, N.el('summary',{ text: t('catalog.pick') }));
+    const drawPicker = () => {
+      if (choose.open && !choose.querySelector('.app-picker')) choose.append(window.AppPicker.picker(App['picker_' + tab] ||= {}, [window.AppPicker.listAction(tab)]));
+    };
+    choose.addEventListener('toggle', () => { if (choose.isConnected) { App['pickerOpen_' + tab] = choose.open; drawPicker(); } });
+    lists.append(choose); drawPicker();
     const entries = d.apps[tab];
     if (!entries.length) lists.appendChild(N.empty(tab === 'block' ? 'ban' : 'circle-check', t('apps.empty.' + tab + '.t'), t('apps.empty.d')));
     const list = N.el('div', { class: 'list' });
+    function appIcon(procs, id) {
+      const preset = NookCatalog.presetForProcesses(procs);
+      const box = N.el('span', { class: 'item-icon' }, N.icon(APP_ICON[id] || APP_ICON[preset?.id] || 'app-window', 18));
+      if (id && !APP_ICON[id]) window.AppPicker.paintIcon(box, id);
+      else if (procs.length) window.AppPicker.installedMatches(procs[0]).then(matches => {
+        if (matches.length === 1) window.AppPicker.paintIcon(box, matches[0].id);
+      });
+      return box;
+    }
     for (const e of entries) {
       list.appendChild(N.el('div', { class: 'item' },
-        N.el('span', { class: 'item-icon' }, N.icon(APP_ICON[e.catalogId] || 'app-window', 18)),
+        appIcon(e.procs, e.catalogId),
         N.el('div', { class: 'grow' }, N.el('div', { class: 'item-title', text: e.label }), N.el('div', { class: 'row wrap', style: 'margin-top:4px;gap:4px' }, ...e.procs.map((p) => N.el('span', { class: 'mono', text: p })))),
         N.toggle(e.enabled !== false, () => toggleEntry(e, tab), { label: t('apps.entry.toggle', { app: e.label }) }),
         trashBtn(e, tab)));
@@ -417,13 +271,52 @@ Views.apps = function (c) {
     lists.appendChild(list);
     const lbl = N.el('input', { class: 'input', placeholder: t('apps.add.name'), 'aria-label': t('apps.add.name'), 'data-draft': 'apps:name:' + tab });
     const procs = N.el('input', { class: 'input', placeholder: t('apps.add.procs'), title: t('apps.add.procs.tip'), 'aria-label': t('apps.add.procs'), 'data-draft': 'apps:procs:' + tab });
-    lists.appendChild(N.el('div', { class: 'add-row' }, lbl, procs,
-      N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus',
-        onclick: () => { if (lbl.value.trim() && procs.value.trim()) addApp(tab, lbl.value, procs.value.split(',').map((s) => s.trim()).filter(Boolean), () => { lbl.value = ''; procs.value = ''; }); } })));
+    const icon = N.el('span', { class: 'manual-app-icon', 'aria-hidden': 'true' });
+    const installations = N.el('select', { class: 'input', id: 'apps-install-pick', 'aria-label': t('catalog.pickCopy'), hidden: true });
+    const pickNote = N.el('label', { class: 'caption', for: 'apps-install-pick', text: t('catalog.pickCopy'), hidden: true });
+    function values() {
+      const raw = procs.value.trim() || (/\.exe$/i.test(lbl.value.trim()) ? lbl.value.trim() : '');
+      return raw.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    let version = 0;
+    async function identify() {
+      const rev = ++version, names = values();
+      icon.replaceChildren(appIcon(names));
+      const matches = names.length === 1 ? await window.AppPicker.installedMatches(names[0]) : [];
+      if (rev !== version) return null;
+      const previous = installations.value;
+      installations.replaceChildren(N.el('option', { value: '', text: t('catalog.pick') }),
+        ...matches.map(a => N.el('option', { value: a.id, text: a.exe })));
+      installations.hidden = pickNote.hidden = matches.length < 2;
+      if (matches.some(a => a.id === previous)) installations.value = previous;
+      const selected = matches.length === 1 ? matches[0] : matches.find(a => a.id === installations.value);
+      if (selected) window.AppPicker.paintIcon(icon.firstChild, selected.id);
+      return { names, selected, ambiguous: matches.length > 1 };
+    }
+    [lbl, procs, installations].forEach(field => field.addEventListener('input', identify));
+    const submit = async () => {
+      const match = await identify();
+      if (!match || !match.names.length) return;
+      if (match.ambiguous && !match.selected) { App.toast(t('catalog.pickCopy'), '', { kind: 'warning' }); installations.focus(); return; }
+      const clear = () => { lbl.value = ''; procs.value = ''; identify(); };
+      const preset = NookCatalog.presetForProcesses(match.names);
+      if (match.selected && (!preset || match.ambiguous || /[\\/]/.test(match.names[0]))) {
+        const result = await window.AppPicker.listAction(tab).run([match.selected]);
+        window.AppPicker.report(result);
+        if (result?.ok) clear();
+      } else addApp(tab, lbl.value.trim() || preset?.label || match.names[0], match.names, clear);
+    };
+    lists.appendChild(N.el('div', { class: 'add-row' }, N.el('div', { class: 'manual-app-name' }, icon, lbl), procs,
+      N.btn(t('common.add'), { cls: 'btn-primary', icon: 'plus', onclick: submit })));
+    lists.appendChild(N.el('div', { class: 'install-pick' }, pickNote, installations));
+    queueMicrotask(identify);
   }
 
   if (tab === 'lib') {
-    lists.appendChild(N.el('p', { class: 'small', style: 'margin-bottom:var(--s-4)', text: t('apps.lib.sub') }));
+    lists.append(N.el('h3',{ class: 'picker-heading', text: t('catalog.installed') }),
+      window.AppPicker.picker(App.libraryPicker ||= {},[window.AppPicker.listAction('block'),window.AppPicker.listAction('allow')]));
+    const presets = N.el('details',{ class: 'library-picker' },N.el('summary',{ text: t('catalog.presets') }));
+    lists.append(presets);
     const grid = N.el('div', { class: 'catalog' });
     for (const item of NookCatalog.DISTRACTION_CATALOG) {
       const inBlock = d.apps.block.some((e) => e.catalogId === item.id);
@@ -437,7 +330,7 @@ Views.apps = function (c) {
               N.btn(t('apps.lib.block'), { cls: 'btn-sm', onclick: () => nook.invoke('apps:addCatalog', { id: item.id, list: 'block' }) }),
               N.btn(t('apps.lib.allow'), { cls: 'btn-sm btn-ghost', onclick: () => App.loosen(t('loosen.app.allow', { name: item.label }), (grant) => nook.invoke('apps:addCatalog', L({ id: item.id, list: 'allow' }, grant))) }))));
     }
-    lists.appendChild(grid);
+    presets.appendChild(grid);
   }
 
   if (tab === 'run') {

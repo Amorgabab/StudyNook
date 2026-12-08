@@ -7,6 +7,46 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## Unreleased (Tasks update)
+
+Not published yet. Data saved by this version is not meant to be opened by 1.6.2 again: 1.6.2 drops
+app, file and folder sources.
+
+- **A Tasks page.** Tasks are created in a dialog (name, subject, Free time or Pomodoro), shown as cards
+  with a progress bar, and carry study sources: websites, files, folders and installed programs.
+  Subjects get a colour. Programs come from a catalog of what is installed (Start menu, registry, Store
+  apps), which the Apps page uses too, so a program can be blocked by its exact location.
+- **Round dots under the countdown.** In Pomodoro the circle shows one dot per round of the set
+  (Settings → Focus timer → Rounds before a long break, 4 by default): a finished round fills one, a
+  short break keeps them, the long break shows the full set, and the next set starts empty. They come
+  from the session itself, so a pause, a page switch or a restart shows the same dots. No dots in Free
+  focus.
+- **No more "25 minutes" under the timer.** The circle holds the countdown and, in Pomodoro, the dots.
+  The task of a running session is named under the circle.
+- **Focus rounds up to 9 h 59 min.** Free focus, a task's planned time, the round length and the
+  session itself stop at 599 minutes (9:59:00). Saved values above that load as 599; a session that is
+  already running keeps its length.
+- **One Pomodoro on a task is one set of rounds.** A task planned for 2 Pomodoros is 8 focus rounds with
+  the default setting. Tasks saved by 1.6.2 (where the number counted single rounds) are converted once,
+  rounding up.
+- **Use task time** starts only what is left: the rounds still to do, or the minutes still to study.
+- **Ending a session no longer counts finished rounds twice.** Ending after one finished round and 10
+  minutes of the next added both rounds again (minutes, XP, Mochi, the task). Only the open round
+  counts now, and nothing when you end during a break. The same was true for a session that could not
+  be resumed after a crash.
+- **Moving the PC clock back no longer adds time to a round.**
+- **A second Start cannot replace a running session** (a double click, or a stale window).
+- **Blocked programs picked by location stay blocked** when they run as administrator (Windows hides
+  their location) or update into a new version folder (Discord, Slack, Store apps), and an allowed
+  program is not closed after it updates.
+- **A damaged data.json no longer starts an empty app.** StudyNook loads the newest backup that still
+  reads, and notes it in `lifecycle.log`. Saves are flushed to disk before they replace the file.
+- **Local only.** StudyNook never connects to another computer by itself: its windows cancel every
+  web request before it leaves the PC (logged as `network-blocked` in `lifecycle.log`), website sources
+  show a globe instead of downloading the site's icon, and network-drive paths (`\\server\share`) are
+  refused as sources and app rules, and dropped from imported data. The extension still talks to the
+  app on 127.0.0.1, and a study link you click opens in your own browser.
+
 ## 1.6.2
 
 - **Iron sessions come back after every Task Manager "End task".** After the watchdog relaunched

@@ -41,5 +41,14 @@
     el.dir = dirFor(lang);
   }
 
-  return { THEMES, LANGS, AUTO_DARK_FROM, AUTO_LIGHT_FROM, resolveTheme, normLang, dirFor, applyToDocument };
+  const SUBJECT_COLORS = ['#4578bc','#528653','#ac6651','#9663ae','#45858b','#b18132','#af6080','#777582'];
+  const standardSubjects = { math:0, mathematics:0, biology:1, science:1, history:2, chemistry:3, english:4, physics:5, art:6, other:7, 'computer science':4 };
+  function subjectColor(name, colors) {
+    if (colors && Object.hasOwn(colors,name) && SUBJECT_COLORS.includes(colors[name])) return colors[name];
+    const key = String(name).trim().toLowerCase();
+    let hash = 0;
+    for (const letter of key) hash = (hash * 31 + letter.codePointAt(0)) >>> 0;
+    return SUBJECT_COLORS[Object.hasOwn(standardSubjects,key) ? standardSubjects[key] : hash % SUBJECT_COLORS.length];
+  }
+  return { SUBJECT_COLORS, subjectColor, THEMES, LANGS, AUTO_DARK_FROM, AUTO_LIGHT_FROM, resolveTheme, normLang, dirFor, applyToDocument };
 });

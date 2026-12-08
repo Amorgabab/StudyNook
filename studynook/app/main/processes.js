@@ -109,6 +109,13 @@ function makeShared(fetchList, now) {
     return inflight;
   };
 }
+async function listIdentifiedProcesses() {
+  const code = "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); @(Get-Process | ForEach-Object { [pscustomobject]@{ pid=$_.Id; name=$_.ProcessName; exe=$_.Path; hasWindow=($_.MainWindowHandle -ne 0) } }) | ConvertTo-Json -Compress";
+  const out = await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',code]);
+  try { return JSON.parse(out).map(p => ({ ...p, norm: catalog.normalizeProcName(p.name) })); }
+  catch { return listProcesses(undefined,{ windows: true }); }
+}
+const listIdentifiedShared = makeShared(listIdentifiedProcesses);
 const listProcessesShared = makeShared(() => listProcesses());
 const listProcessesWindowedShared = makeShared(() => listProcesses(undefined, { windows: true }));   // allowlist mode
 
@@ -136,4 +143,4 @@ async function killProcess(pid, platform) {
   return r.err === null;            // kill prints nothing on success — exit status is the truth
 }
 
-module.exports = { listProcesses, listProcessesShared, listProcessesWindowedShared, listWindowedPids, makeShared, killProcess, parseTasklistCsv, parsePs, parsePidLines };
+module.exports = { listIdentifiedProcesses, listIdentifiedShared, listProcesses, listProcessesShared, listProcessesWindowedShared, listWindowedPids, makeShared, killProcess, parseTasklistCsv, parsePs, parsePidLines };

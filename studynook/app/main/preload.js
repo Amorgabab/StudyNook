@@ -12,6 +12,8 @@ const INVOKE = new Set([
   'get-snapshot',
   'session:start', 'session:pause', 'session:resume', 'session:skip', 'session:stop',
   'settings:set', 'profile:set', 'pet:rename', 'pet:pet',
+  'catalog:list', 'catalog:refresh', 'catalog:browse', 'catalog:icon', 'apps:addDiscovered',
+  'tasks:addApplications', 'tasks:pickPaths', 'tasks:dropPaths', 'tasks:locateSource', 'tasks:openSource', 'tasks:sourceInfo',
   'tasks:add', 'tasks:toggle', 'tasks:complete', 'tasks:remove', 'tasks:addSource', 'tasks:removeSource', 'open:url', 'app:openReleases',
   'subjects:set', 'notes:add', 'notes:save', 'notes:remove',
   'notes:attach', 'notes:attachPaths', 'notes:openAttachment', 'notes:removeAttachment',

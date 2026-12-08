@@ -86,8 +86,7 @@ class SyncServer {
       console.error('[sync] server error:', e.message);
       this.error = e.code === 'EADDRINUSE' ? 'port 47470 is busy — extension pairing unavailable until freed' : (e.message || 'bridge error');
     });
-    this.server.listen(PORT, '127.0.0.1');
-    console.log('[sync] listening on 127.0.0.1:' + PORT);
+    this.server.listen(this.hooks.port ?? PORT, '127.0.0.1', () => console.log('[sync] listening on 127.0.0.1:' + this.server.address().port));
   }
   stop() { if (this.server) this.server.close(); this.server = null; }
 
@@ -156,7 +155,7 @@ class SyncServer {
     const store = this.hooks.store;
 
     if (url === '/ping' && req.method === 'GET') {
-      return this._json(res, 200, { ok: true, app: 'studynook', port: PORT }, req);
+      return this._json(res, 200, { ok: true, app: 'studynook', port: this.server.address().port }, req);
     }
 
     if (url === '/pair' && req.method === 'POST') {

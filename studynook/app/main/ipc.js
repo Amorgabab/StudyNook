@@ -21,6 +21,9 @@ const NookRules = require('../../extension/rules.js');
 const NookLinks = require('../shared/links.js');
 const ExtFinder = require('./extfinder.js');
 const processes = require('./processes.js');
+const TaskProgress = require('../shared/task-progress');
+const { registerSources } = require('./task-sources');
+const SourceData = require('./source-data');
 const NoteFiles = require('./note-files.js');
 
 const dedupe = (arr) => arr.filter((x, i) => arr.indexOf(x) === i);
@@ -45,7 +48,14 @@ function registerIpc(ctx) {
   H('session:start', (p) => {
     ctx.gateCleared = false;
     const task = p.taskId ? store.data.tasks.find((t) => t.id === p.taskId) : null;
-    const st = session.start({ mode: p.mode || 'pomodoro', freeMin: p.freeMin || 0, taskId: p.taskId || null, label: task ? task.text : (p.label || '') });
+    const plan = p.useTaskTime && task && !task.done ? TaskProgress.measure(task, null, store.data.settings.timer.rounds) : null;
+    if (session.isActive()) return session.publicState();   // a double click must not replace the live session
+    /* Task time = what is LEFT of the plan, for both kinds: rounds still to do, or minutes still to study. */
+    const left = plan ? Math.max(0, plan.goal - plan.actual) : null;
+    if (left === 0) return session.publicState();
+    const plannedRounds = plan && !plan.free ? left : null;
+    const mode = plan ? (plan.free ? 'free' : 'pomodoro') : p.mode || 'pomodoro';
+    const st = session.start({ mode, plannedRounds, roundOffset: plannedRounds ? plan.actual % store.data.settings.timer.rounds : 0, freeMin: TaskProgress.clampMin(plan?.free ? left : p.freeMin, 0), taskId: p.taskId || null, label: task ? task.text : (p.label || '') });
     store.mutate((d) => addFeed(d, { kind: 'info', text: T(task ? 'main.feed.startedTask' : 'main.feed.started', { mode: T(st.mode === 'free' ? 'home.mode.free' : 'home.mode.pomodoro'), task: task && task.text }) }));
     pushSnapshot();
     return st;
@@ -93,7 +103,7 @@ function registerIpc(ctx) {
           if (!Object.prototype.hasOwnProperty.call(vals, k)) continue;   // never copy inherited props
           let v = vals[k];
           if (p.section === 'timer') {
-            if (k === 'workMin') v = num(v, 25, 1, 600);
+            if (k === 'workMin') v = Math.round(num(v, 25, 1, TaskProgress.MAX_MIN));
             else if (k === 'shortMin') v = num(v, 5, 1, 120);
             else if (k === 'longMin') v = num(v, 15, 1, 240);
             else if (k === 'rounds') v = num(v, 4, 1, 24);
@@ -173,8 +183,8 @@ function registerIpc(ctx) {
       id: 't' + Date.now() + Math.floor(Math.random() * 999), text: String(payload.text || '').trim().slice(0, 200), subject: String(payload.subject || '').trim().slice(0, 40),
       kind,
       est: kind === 'pomodoro' ? Math.max(1, Math.min(8, parseInt(payload.est, 10) || 1)) : 1,
-      min: kind === 'free' ? Math.max(5, Math.min(600, parseInt(payload.min, 10) || 25)) : 0,
-      done: false, pomosDone: 0, date: null, createdAt: Date.now(), completedAt: null, xpGiven: false
+      min: kind === 'free' ? TaskProgress.clampMin(payload.min, 25, 5) : 0,
+      done: false, pomosDone: 0, studiedMin: 0, sources: [], date: null, createdAt: Date.now(), completedAt: null, xpGiven: false
     };
     if (!t.text) return null;
     store.mutate((d) => { d.tasks.unshift(t); });
@@ -182,6 +192,8 @@ function registerIpc(ctx) {
     return t;
   });
   H('tasks:toggle', (p) => {
+    const before = store.data.tasks.find(t => t.id === p.id);
+    if (before?.done && before.sources?.some(s => s.url && studySourceLoosens(store.data,s.url)) && !mayLoosen(p)) { refused(); return false; }
     const done = store.mutate((d) => {
       const t = d.tasks.find((t) => t.id === p.id);
       if (!t) return null;
@@ -225,7 +237,7 @@ function registerIpc(ctx) {
   });
   /** Would this link be blocked during a focus right now (so attaching it unblocks something)? */
   function studySourceLoosens(d, u) {
-    return NookRules.wouldBlock(Object.assign({}, d.sites, { enabled: true, when: 'always', study: NookRules.studyEntries(d.tasks) }), true, u);
+    return NookLinks.needsGrant(d,u,NookRules);
   }
   function countTaskDone(d) {
     d.counters.tasksDone = (d.counters.tasksDone || 0) + 1;
@@ -235,24 +247,23 @@ function registerIpc(ctx) {
   H('tasks:remove', (p) => { store.mutate((d) => { d.tasks = d.tasks.filter((t) => t.id !== p.id); }); pushSnapshot(); return true; });
   H('tasks:addSource', (p) => {
     const u = NookLinks.normalize(p.url);
-    if (!u) return false;
+    const task = store.data.tasks.find(t => t.id === p.id);
+    if (!u || !task) return false;
+    if (task.sources?.some(s => s.url === u)) return true;
     /* A task's study source is never blocked (the extension allows it above every block rule), so
        attaching a link to a blocked site loosens the guard: during Iron it needs the same 60-second
        wait as allowing that site. */
     if (studySourceLoosens(store.data, u) && !mayLoosen(p)) { refused(); return false; }
-    store.mutate((d) => {
-      const t = d.tasks.find((t) => t.id === p.id);
-      if (!t) return;
-      t.sources = t.sources || [];
-      if (!t.sources.some((s) => s.url === u)) t.sources.push({ url: u, addedAt: Date.now() });
-    });
+    store.mutate(() => SourceData.addSources(task,[{ type: 'website', url: u, addedAt: Date.now() }]));
     pushSnapshot();
     return true;
   });
   H('tasks:removeSource', (p) => {
     store.mutate((d) => {
       const t = d.tasks.find((t) => t.id === p.id);
-      if (t && t.sources) t.sources.splice(Math.max(0, parseInt(p.idx, 10) || 0), 1);
+      if (!t?.sources) return;
+      const index = p.sourceId ? t.sources.findIndex(s => s.id === p.sourceId) : p.idx;
+      if (Number.isInteger(index) && index >= 0 && index < t.sources.length) t.sources.splice(index,1);
     });
     pushSnapshot();
     return true;
@@ -289,7 +300,13 @@ function registerIpc(ctx) {
     return true;
   };
   const refused = () => { broadcast('list-frozen', {}); pushSnapshot(); return null; };
+  registerSources(H,ctx,{ mayLoosen, refused });
   H('apps:add', (p) => {
+    /* Only the blocklist takes a preset for a typed name: on the allowlist it would allow more
+       programs than were typed (typing "steamwebhelper" would allow all of Steam). */
+    const plat = process.platform === 'darwin' ? 'mac' : process.platform === 'linux' ? 'linux' : 'win';
+    const preset = p.list !== 'allow' && catalog.presetForProcesses(Array.isArray(p.procs) ? p.procs : [], plat);
+    if (preset) return addPreset(p, preset);
     if (p.list === 'allow' && !mayLoosen(p)) return refused();   // a new allowed app loosens the guard
     const list = p.list === 'allow' ? 'allow' : 'block';
     const entry = { id: 'a' + Date.now() + Math.floor(Math.random() * 999), label: String(p.label || '').slice(0, 60), emoji: p.emoji || '📦', procs: (p.procs || []).map((x) => catalog.normalizeProcName(x)).filter(Boolean), enabled: true };
@@ -298,21 +315,21 @@ function registerIpc(ctx) {
     pushSnapshot();
     return entry;
   });
-  H('apps:addCatalog', (p) => {
-    const c = catalog.DISTRACTION_CATALOG.find((c) => c.id === p.id);
+  H('apps:addCatalog', (p) => addPreset(p, catalog.DISTRACTION_CATALOG.find(c => c.id === p.id)));
+  function addPreset(p, c) {
     if (!c) return null;
     if (p.list === 'allow' && !mayLoosen(p)) return refused();
     const plat = process.platform === 'darwin' ? 'mac' : process.platform === 'linux' ? 'linux' : 'win';
     const procs = (c.procs[plat] && c.procs[plat].length ? c.procs[plat] : c.procs.win).slice();
     const list = p.list === 'allow' ? 'allow' : 'block';
     const entry = { id: 'a' + Date.now(), label: c.label, emoji: c.emoji || '📦', procs, enabled: true, catalogId: c.id };
-    store.mutate((d) => {
-      if (d.apps[list].some((e) => e.catalogId === c.id)) return;
-      d.apps[list].push(entry);
-    });
+    const existing = store.data.apps[list].find(e => e.catalogId === c.id);
+    if (existing && (existing.enabled !== false || list === 'allow')) return existing;
+    if (existing) { store.mutate(d => { const e = d.apps.block.find(x => x.id === existing.id); if (e) e.enabled = true; }); pushSnapshot(); return existing; }   // re-adding a switched-off blocked preset switches it back on (tightening)
+    store.mutate(d => { d.apps[list].push(entry); });
     pushSnapshot();
     return entry;
-  });
+  }
   H('apps:remove', (p) => {
     // Removing a blocked app loosens the guard; removing an allowed one only tightens it.
     if (p.list !== 'allow' && !mayLoosen(p)) { refused(); return false; }
@@ -395,7 +412,15 @@ function registerIpc(ctx) {
 
   /* ---- subjects & notes ---- */
   H('subjects:set', (p) => {
-    store.mutate((d) => { d.subjects = (Array.isArray(p.list) ? p.list : []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 40); });
+    store.mutate(d => {
+      const name = String(p.name || '').trim().slice(0,40);
+      if (Array.isArray(p.list)) d.subjects = [...new Set(p.list.map(x => String(x || '').trim().slice(0,40)).filter(Boolean))].slice(0,40);
+      else if (name && p.action === 'add' && !d.subjects.includes(name) && d.subjects.length < 40) d.subjects.push(name);
+      else if (name && p.action === 'remove') d.subjects = d.subjects.filter(s => s !== name);
+      if (name && d.subjects.includes(name) && Prefs.SUBJECT_COLORS.includes(p.color)) d.subjectColors = { ...d.subjectColors, [name]: p.color };
+      // a removed subject forgets its colour, so adding the name again starts from its default colour
+      d.subjectColors = Object.fromEntries(Object.entries(d.subjectColors || {}).filter(([n]) => d.subjects.includes(n)));
+    });
     pushSnapshot();
     return true;
   });
@@ -515,8 +540,8 @@ function registerIpc(ctx) {
     try {
       const obj2 = JSON.parse(String(p.json || ''));
       if (!obj2 || typeof obj2 !== 'object') throw new Error('bad');
-      const { defaultData, deepMerge, sanitizeData } = require('./store.js');
-      store.data = sanitizeData(deepMerge(defaultData(), obj2));
+      const { withDefaults, sanitizeData } = require('./store.js');
+      store.data = sanitizeData(withDefaults(obj2));
       store.saveNow();
       NoteFiles.pruneAttachments(ATTACH_DIR, store.data.notes);   // PDFs of notes the import replaced
       pushSnapshot();

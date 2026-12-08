@@ -1,0 +1,54 @@
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
+  else root.NookTaskProgress = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  function historyMinutes(rows) {
+    const totals = new Map();
+    for (const r of Array.isArray(rows) ? rows : []) {
+      if (r?.taskId && Number.isFinite(Number(r.min))) totals.set(r.taskId, (totals.get(r.taskId) || 0) + Math.max(0,Number(r.min)));
+    }
+    return totals;
+  }
+  function measure(task, session, roundsPerSet = 1) {
+    const free = task.kind ? task.kind === 'free' : task.min > 0;
+    const goal = Math.max(1, Number(free ? task.min : task.est * roundsPerSet) || 1);
+    let actual = Math.max(0, Number(free ? task.studiedMin : task.pomosDone) || 0);
+    if (free && session?.active && session.phase === 'focus' && session.taskId === task.id) {
+      actual += Math.max(0, Math.floor((session.totalSec - session.remainingSec) / 60)) || 0;
+    }
+    return { free, goal, actual, percent: Math.min(100,Math.round(actual / goal * 100)) };
+  }
+  function credit(task, info) {
+    if (!task || info.phase !== 'focus') return;
+    task.studiedMin = (task.studiedMin || 0) + Math.max(0, Number(info.minutes) || 0);
+    if (info.completed && info.mode === 'pomodoro') task.pomosDone = (task.pomosDone || 0) + 1;
+  }
+  /* The longest focus round anyone can set: 9 h 59 min. Free focus, a task's planned time, the work-length
+     setting and session:start all clamp to it. A session that is already running (or being recovered) keeps
+     the length it started with. */
+  const MAX_MIN = 599;
+  function clampMin(v, fallback, min = 1) {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) && n > 0 ? Math.max(min, Math.min(MAX_MIN, n)) : fallback;
+  }
+  /* The Pomodoro round dots under the countdown, derived only from the session (or, before Start, the task
+     whose time is applied). No counter of its own: the engine's roundIdx (completed focus rounds this session)
+     plus roundOffset (the task's rounds already done when it started) is the truth, and both are persisted.
+     Returns null in Free focus. During a long break the finished set stays full; the next focus resets it. */
+  function roundDots(session, settingsRounds, appliedTask) {
+    const per = (n) => Math.max(1, Math.min(24, Math.round(Number(n)) || 4));
+    if (session && session.active) {
+      if (session.mode === 'free') return null;
+      const total = per(session.roundsPerSet || settingsRounds);
+      const done = Math.max(0, Math.round(Number(session.roundIdx) || 0) + Math.round(Number(session.roundOffset) || 0));
+      let filled = done % total;
+      if (session.phase === 'long' && filled === 0 && done > 0) filled = total;
+      return { total, filled };
+    }
+    const total = per(settingsRounds);
+    const prior = appliedTask && appliedTask.kind !== 'free' ? Math.max(0, Math.round(Number(appliedTask.pomosDone) || 0)) : 0;
+    return { total, filled: prior % total };
+  }
+  return { MAX_MIN, clampMin, historyMinutes, measure, credit, roundDots };
+});

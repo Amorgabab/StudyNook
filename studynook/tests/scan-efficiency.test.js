@@ -13,6 +13,7 @@ function guard(apps, over) {
   };
   const calls = { list: 0, kill: [] };
   const g = new Guardian({
+    platform: 'win32',
     store,
     session: { isFocusing: () => true, isIronFocus: () => false, ironActive: () => false, recordKill: () => {} },
     onEvent: () => {},
@@ -98,7 +99,8 @@ suite('processes · one shared list', () => {
   test('killing always re-verifies against a fresh list, never the shared one', async () => {
     const fresh = [];
     const store = { data: { settings: { guardian: { enabled: true, mode: 'block', action: 'instant', scanSec: 1, onlyDuringSessions: false } }, apps: { block: [], allow: [], allowOnce: {} }, counters: { kills: 0 } }, mutate(fn) { return fn(this.data); } };
-    const g = new Guardian({ store, session: { isFocusing: () => true, recordKill: () => {} }, onEvent: () => {}, listProcesses: async () => { fresh.push(1); return []; }, killProcess: async () => true });
+    const g = new Guardian({
+    platform: 'win32', store, session: { isFocusing: () => true, recordKill: () => {} }, onEvent: () => {}, listProcesses: async () => { fresh.push(1); return []; }, killProcess: async () => true });
     await g._killGroup({ label: 'x', pids: [9], norms: ['x'] });
     expect(fresh.length).toBe(1);
   });

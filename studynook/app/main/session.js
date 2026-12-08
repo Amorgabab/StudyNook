@@ -10,6 +10,8 @@
    ============================================================ */
 'use strict';
 
+const TaskProgress = require('../shared/task-progress.js');
+const MAX_ROUNDS = 99 * 24;      // largest stored task estimate (99 sets) x largest set (24 rounds)
 const TICK_MS = 500;           // how often the engine checks the clock
 const SLEEP_GAP_MS = 20000;    // a silence this long between ticks means the PC slept: that time is not focus time
 
@@ -102,14 +104,21 @@ class SessionEngine {
       A normal session has none of these. */
   isIronSession() { return !!(this.s && this.s.iron); }
 
-  start({ mode = 'pomodoro', freeMin = 0, taskId = null, label = '' } = {}) {
+  start({ mode = 'pomodoro', freeMin = 0, plannedRounds = null, roundOffset = 0, taskId = null, label = '' } = {}) {
+    /* One session at a time: a second Start (double click, a stale window) must not silently replace a live
+       session, and above all not an Iron one, whose only exits are its gate or its natural end. */
+    if (this.s) return this.publicState();
     const t = this.hooks.getSettings();
+    const clampInt = (v, lo, hi, def) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo ? Math.min(hi, n) : def; };
+    plannedRounds = plannedRounds == null ? null : clampInt(plannedRounds, 1, MAX_ROUNDS, null);
+    roundOffset = clampInt(roundOffset, 0, MAX_ROUNDS, 0);
     /* You choose iron or no-iron HERE, when you press Start: the stored
        switch (kept true by the self-lock while your promise runs) is frozen
        into the session. Editing data.json mid-session can't change it. */
     const Iron = require('../shared/iron.js');
     const ironOn = Iron.resolveIron(t.iron, t.ironLockedUntil, Date.now());
-    const workSec = (mode === 'free' ? (freeMin || t.workMin) : t.workMin) * 60;
+    /* Never longer than 9 h 59 min (TaskProgress.MAX_MIN), whatever the caller or an old data.json says. */
+    const workSec = TaskProgress.clampMin(mode === 'free' ? freeMin : t.workMin, TaskProgress.clampMin(t.workMin, 25)) * 60;
     this.s = {
       mode,
       running: true,
@@ -118,7 +127,8 @@ class SessionEngine {
       endsAt: Date.now() + workSec * 1000,
       pausedRemaining: null,
       roundIdx: 0,
-      rounds: mode === 'free' ? 1 : t.rounds,
+      rounds: mode === 'free' ? 1 : plannedRounds || t.rounds,
+      roundsPerSet: t.rounds, roundOffset,
       startedAt: Date.now(),
       sessionFocusSec: 0,        // focused seconds across the whole session
       phaseAccumStart: 0,        // sessionFocusSec snapshot at phase start
@@ -193,9 +203,12 @@ class SessionEngine {
     if (!this.s) return null;
     const s = this.s;
     if (s.running) s.sessionFocusSec += this._focusedSecInPhase();
-    const minutes = Math.floor(s.sessionFocusSec / 60);
+    /* Only the focus round that is still open: rounds already finished were credited at their own
+       _endPhase(true), and main.js treats this as an unfinished focus, so the whole-session total counted
+       them twice (daily minutes, XP, pet, task time). Ending in a break adds nothing. */
+    const minutes = s.phase === 'focus' ? Math.floor(Math.max(0, s.sessionFocusSec - s.phaseAccumStart) / 60) : 0;
     const info = {
-      phase: 'session-stop', minutes, completed: false, abandon,
+      phase: 'session-stop', minutes, sessionMin: Math.floor(s.sessionFocusSec / 60), completed: false, abandon,
       kills: this.killsThisSession, mode: s.mode, taskId: s.taskId,
       label: s.label, startedAt: s.startedAt, roundsDone: s.roundIdx
     };
@@ -303,6 +316,8 @@ class SessionEngine {
       pausedRemaining: Number(st.pausedRemaining) || 0,
       roundIdx: Math.max(0, Number(st.roundIdx) || 0),
       rounds: Math.max(1, Number(st.rounds) || 4),
+      roundOffset: Math.max(0, Number(st.roundOffset) || 0),
+      roundsPerSet: Math.max(1, Number(st.roundsPerSet) || Number(st.rounds) || 4),
       startedAt: Number(st.startedAt) || Date.now(),
       sessionFocusSec: liveFocus ? Math.max(0, accum - phaseBanked) : accum,
       phaseAccumStart: Math.max(0, accum - phaseBanked),
@@ -319,7 +334,8 @@ class SessionEngine {
       // a running break: honour its original end if it hasn't fully elapsed
       this.s.endsAt = Math.max(Date.now(), Number(st.endsAt) || Date.now());
     } else {
-      this.s.pausedRemaining = Math.min(this.s.phaseSec, this.s.pausedRemaining || this.s.phaseSec);
+      const pr = st.pausedRemaining == null || st.pausedRemaining === '' ? NaN : Number(st.pausedRemaining);
+      this.s.pausedRemaining = Math.min(this.s.phaseSec, Number.isFinite(pr) && pr >= 0 ? pr : this.s.phaseSec);
     }
     this.ironAtStart = iron;
     this._lastRem = null;
@@ -391,6 +407,9 @@ class SessionEngine {
     const gap = this._lastTickAt ? now - this._lastTickAt - TICK_MS : 0;
     this._lastTickAt = now;
     if (gap > SLEEP_GAP_MS) this._skipGap(gap);
+    /* The wall clock moved BACK (time zone fix, manual change, NTP): the countdown must not grow. Move the
+       running clock back by the same amount; the check below only caught jumps bigger than the whole round. */
+    else if (gap < -1000 && this.s.running) { this.s.endsAt += gap; this.s.phaseStartAt += gap; this._lastRem = null; }
     let rem = this.remainingSec();
     // wall-clock jump protection: if remaining exceeds the phase length
     // (clock moved backwards), resync from the last sane remainder
@@ -415,7 +434,7 @@ class SessionEngine {
     return {
       active: true, mode: s.mode, running: s.running, phase: s.phase,
       phaseSec: s.phaseSec, endsAt: s.endsAt, pausedRemaining: s.pausedRemaining,
-      roundIdx: s.roundIdx, rounds: s.rounds, taskId: s.taskId, label: s.label,
+      roundIdx: s.roundIdx, rounds: s.rounds, roundsPerSet: s.roundsPerSet, roundOffset: s.roundOffset, taskId: s.taskId, label: s.label,
       startedAt: s.startedAt,
       phaseStartAt: s.phaseStartAt,
       accumSec: s.sessionFocusSec + this._focusedSecInPhase(),
@@ -486,7 +505,7 @@ class SessionEngine {
 
     if (wasFocus) {
       s.roundIdx += 1;
-      const isLong = s.roundIdx % Math.max(2, t.rounds) === 0;
+      const isLong = (s.roundIdx + (s.roundOffset || 0)) % Math.max(1, s.roundsPerSet || t.rounds) === 0;
       beginPhase(isLong ? 'long' : 'short', (isLong ? t.longMin : t.shortMin) * 60);
     } else {
       if (s.roundIdx >= s.rounds) {          // whole plan finished 🎉
@@ -518,7 +537,7 @@ class SessionEngine {
   }
 
   publicState() {
-    if (!this.s) return { active: false, running: false, blockActive: false, phase: 'idle', remainingSec: 0, totalSec: 0, roundIdx: 0, rounds: 0, mode: null, taskId: null, label: '', iron: false };
+    if (!this.s) return { active: false, running: false, blockActive: false, phase: 'idle', remainingSec: 0, totalSec: 0, roundIdx: 0, rounds: 0, roundsPerSet: 0, roundOffset: 0, mode: null, taskId: null, label: '', iron: false };
     const s = this.s;
     return {
       active: true,
@@ -533,6 +552,8 @@ class SessionEngine {
       totalSec: s.phaseSec,
       roundIdx: s.roundIdx,
       rounds: s.rounds,
+      roundsPerSet: s.roundsPerSet,      // the round dots under the countdown (TaskProgress.roundDots)
+      roundOffset: s.roundOffset || 0,
       mode: s.mode,
       taskId: s.taskId,
       label: s.label,

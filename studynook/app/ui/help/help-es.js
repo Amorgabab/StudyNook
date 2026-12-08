@@ -29,8 +29,8 @@
       blocks: [
         { h: 'Pomodoro y concentración libre' },
         { table: { head: ['Modo', 'Cómo funciona'], rows: [
-          ['Pomodoro', 'Rondas de concentración (25 min por defecto) separadas por descansos cortos, con un descanso largo tras cierto número de rondas. Cambia las duraciones en **Ajustes → Temporizador**.'],
-          ['Concentración libre', 'Un solo bloque continuo. Elige de 15 a 90 minutos con los botones o escribe cualquier duración de hasta 600 minutos.']
+          ['Pomodoro', 'Rondas de concentración (25 min por defecto) separadas por descansos cortos, con un descanso largo tras cierto número de rondas. Cambia las duraciones en **Ajustes → Temporizador**. Los puntos bajo la cuenta atrás son las rondas de la serie actual: cada ronda terminada rellena uno, un descanso corto los mantiene y vuelven a vaciarse tras el descanso largo.'],
+          ['Concentración libre', 'Un solo bloque continuo. Ajusta la duración con − y +, o escribe cualquier duración de hasta 599 minutos (9 h 59 min).']
         ] } },
         { h: 'Ambiente' },
         { p: 'En la página Concentración, usa el interruptor de la tarjeta **Ambiente** para iniciar o detener el sonido. Reproduce el último sonido elegido (lluvia al principio). Elegir un sonido también lo activa. El control de volumen aparece mientras suena. La flecha al final de la cabecera de la tarjeta la contrae (el interruptor sigue visible), y **Actividad reciente** se contrae igual. StudyNook recuerda lo que contraes.' },
@@ -120,8 +120,8 @@
         { h: 'Tareas' },
         { ul: [
           '**Asignatura**: elige entre las asignaturas de **Ajustes → General**.',
-          '**Tiempo libre**: indica los minutos que calculas (5–600). En concentración libre, elegir la tarea fija la duración de la sesión.',
-          '**Pomodoro**: indica cuántas rondas calculas (1–8). Las rondas completadas se cuentan respecto a ello.',
+          '**Tiempo libre**: indica los minutos que calculas (5–599). **Usar tiempo de la tarea** en la página Concentración inicia una concentración libre con los minutos que faltan.',
+          '**Pomodoro**: indica cuántos Pomodoros planeas (1–8). Un Pomodoro es una serie de las rondas de **Ajustes → Temporizador** (4 por defecto), así que 2 Pomodoros son 8 rondas. **Usar tiempo de la tarea** planifica las rondas que faltan y los puntos muestran en qué punto de la serie estás.',
           '**Fuentes**: adjunta enlaces a vídeos de clase, artículos o páginas del libro y ábrelos con un clic. Una página enlazada sigue abierta durante el enfoque, aunque su sitio esté bloqueado (durante Iron, enlazar una página bloqueada pide antes la espera de 60 segundos).'
         ] },
         { p: 'Elige una tarea en la lista **Tarea** de la página Concentración antes de empezar y la sesión contará para ella. Al marcar una tarea se pide confirmación (puedes marcar **No volver a preguntar** y reactivar la pregunta en **Ajustes → General**). Completar una tarea da 5 XP una sola vez y elimina la tarea.' },

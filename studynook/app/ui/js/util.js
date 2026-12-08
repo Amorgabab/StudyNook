@@ -189,7 +189,7 @@ window.N = (function () {
         o.addEventListener('click', () => choose(i));
         pop.appendChild(o);
       });
-      document.body.appendChild(pop);
+      (trigger.closest('#modal-root,#tour-root') || document.body).appendChild(pop);
       trigger.setAttribute('aria-controls', uid);
       trigger.setAttribute('aria-expanded', 'true');
       trigger.classList.add('open');

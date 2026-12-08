@@ -32,13 +32,17 @@ const progress = require('../shared/progress.js');
 const Lifecycle = require('./lifecycle.js');
 const I18n = require('../shared/i18n.js');
 const Prefs = require('../shared/uiprefs.js');
+const TaskProgress = require('../shared/task-progress');
 const { registerIpc } = require('./ipc.js');
 const { createWatch } = require('./watch.js');
 const { createSnapshots } = require('./snapshot.js');
 
 const APP_ROOT = path.join(__dirname, '..', '..');          // project folder
 // Packaged (installed) apps keep data in the user's AppData room; dev keeps it in the project folder.
-const DATA_DIR = app.isPackaged ? app.getPath('userData') : path.join(APP_ROOT, 'data');
+// NOOK_DATA_DIR (tests and side-by-side checks only) points both StudyNook's files and Chromium's profile at
+// a throwaway folder, so a check never touches the installed app's data.
+const DATA_DIR = process.env.NOOK_DATA_DIR || (app.isPackaged ? app.getPath('userData') : path.join(APP_ROOT, 'data'));
+if (process.env.NOOK_DATA_DIR) { fs.mkdirSync(DATA_DIR, { recursive: true }); app.setPath('userData', DATA_DIR); }
 const SOUNDS_DIR = app.isPackaged ? path.join(app.getPath('userData'), 'sounds') : path.join(APP_ROOT, 'assets', 'sounds');
 // The recordings that ship with the installer (copied by electron-builder's extraResources). Files the user
 // puts in SOUNDS_DIR win over these; in dev SOUNDS_DIR is already assets/sounds.
@@ -104,10 +108,15 @@ function salvageInterruptedSession(s, why) {
   if (s && s.startedAt) lastSealedStart = Number(s.startedAt) || lastSealedStart;
   writeSessionCopies(null);
   if (!s || !s.active) return;
-  const minutes = Math.floor((s.accumSec || 0) / 60);
+  /* Only the open focus round is new: every finished round was credited when it ended (accumSec is the
+     whole session, so crediting it counted those rounds twice). The task gets the minutes too. */
+  const minutes = s.phase === 'focus' ? Math.floor(SessionEngine._phaseBankedSec(s) / 60) : 0;
   const iron = store.data.settings.timer.iron;
   if (minutes > 0 && !iron) {
-    store.mutate((d) => progress.focusRewards(d, minutes, false, { abandoned: true }));
+    store.mutate((d) => {
+      progress.focusRewards(d, minutes, false, { abandoned: true });
+      TaskProgress.credit(d.tasks.find((t) => t.id === s.taskId), { phase: 'focus', minutes, completed: false, mode: s.mode });
+    });
   }
   const whyKey = { 'the focus round finished while the app was closed': 'main.why.finished', 'unknown phase in saved state': 'main.why.corrupt' }[why] || 'main.why.closed';
   store.mutate((d) => addFeed(d, { kind: 'warn', text: T(iron ? 'main.feed.interruptedIron' : 'main.feed.interrupted', { why: T(whyKey), min: mins(minutes) }) }));
@@ -214,7 +223,7 @@ function ensureBackups() {
 /* Everything the extracted modules (ipc.js, watch.js, snapshot.js) need.
    Live objects (store, session, guardian, server) are added in whenReady. */
 const ctx = {
-  app, ipcMain, shell, dialog, nativeTheme, DATA_DIR, SOUNDS_DIR, BUNDLED_SOUNDS_DIR, EXT_DIR,
+  app, ipcMain, shell, dialog, nativeTheme, nativeImage, DATA_DIR, SOUNDS_DIR, BUNDLED_SOUNDS_DIR, EXT_DIR,
   extConnected: false,     // is the Chrome extension talking to the bridge?
   gateCleared: false,      // iron session: window-close gate passed?
   T, notify, broadcast, pushSnapshot, addFeed, lifeLog, snapshotFor,
@@ -247,7 +256,12 @@ function startWatchdogEarly() {
 if (gotLock && !process.env.NOOK_SMOKE) startWatchdogEarly();
 app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
 
+/* Local only: StudyNook's windows load files from the app folder and nothing else. Any http(s)/ws(s)/ftp
+   request they could make (a stray image URL, a future feature, a hostile string) is cancelled here, before
+   Chromium opens a connection. The extension bridge is a server on 127.0.0.1 and is not affected. */
+const Offline = require('./offline.js');
 app.whenReady().then(() => {
+  Offline.install(require('electron').session.defaultSession, lifeLog);
   // A second copy must not boot at all: it would race the first for the data
   // files, session.json recovery and the bridge port while it quits.
   if (!gotLock) return;
@@ -260,6 +274,7 @@ app.whenReady().then(() => {
   migrateOldData();
   store = new Store(path.join(DATA_DIR, 'data.json'));
   lifeLog('boot', { version: app.getVersion(), packaged: app.isPackaged, afterWatchdogRelaunch: process.argv.includes('--restarted-by-watchdog') });
+  if (store.restoredFrom) { lifeLog('data-restored-from-backup', { backup: store.restoredFrom }); store.saveNow(); }
   // A person opened the app: earlier relaunches no longer count against the crash-loop budget.
   if (!process.argv.includes('--restarted-by-watchdog')) Watchdog.resetHistory(DATA_DIR);
   progress.refreshStreak(store.data);
@@ -586,10 +601,11 @@ function handlePhaseEnd(info) {
       if (dd.sessions.length > 500) dd.sessions.length = 500;
       const day = progress.dayStr();
       (dd.daily[day] = dd.daily[day] || { min: 0, sessions: 0, kills: 0, tasks: 0 }).kills += killCount(info.kills);
-      if (info.taskId) { const t = dd.tasks.find((t) => t.id === info.taskId); if (t) t.pomosDone = (t.pomosDone || 0) + 1; }
+      TaskProgress.credit(dd.tasks.find(t => t.id === info.taskId), info);
       addFeed(dd, { t: now, kind: 'good', xp: r.xpGained, text: T(info.label ? 'main.feed.focusDoneLabel' : 'main.feed.focusDone', { min: mins(info.minutes), label: info.label }) });
       return r;
     });
+    store.saveNow();   // the round's credit is on disk before anything else (session.json already moved on)
     sendRewardEvents(res.events);
     broadcast('session-event', { kind: 'focus-complete', minutes: info.minutes, xp: res.xpGained, kills: info.kills });
     notify(T('main.n.focusDone.t'), T('main.n.focusDone.d', { min: mins(info.minutes), name: d.pet.name }), 'focusEnd');
@@ -606,6 +622,7 @@ function handlePhaseEnd(info) {
     const res = store.mutate((dd) => {
       if (info.abandon) dd.counters.abandons = (dd.counters.abandons || 0) + 1;
       const r = progress.focusRewards(dd, minutes, false, { kills: killCount(info.kills), abandoned: true, iron: !!(session && session.ironAtStart === true) });
+      TaskProgress.credit(dd.tasks.find(t => t.id === info.taskId), info);
       if (info.minutes > 0) {
         dd.sessions.unshift({ id: now, start: info.startedAt, end: now, min: info.minutes, completed: false, kills: info.kills, taskId: info.taskId, label: info.label, mode: info.mode });
         if (dd.sessions.length > 500) dd.sessions.length = 500;
@@ -613,6 +630,7 @@ function handlePhaseEnd(info) {
       addFeed(dd, { t: now, kind: strict ? 'warn' : 'good', xp: strict ? 0 : r.xpGained, text: T(strict ? 'main.feed.endedStrict' : 'main.feed.ended', { min: mins(info.minutes) }) });
       return r;
     });
+    store.saveNow();
     sendRewardEvents(res.events);
     broadcast('session-event', { kind: 'abandon', minutes: info.minutes });
   }

@@ -42,11 +42,11 @@ function check(name, cond) {
     onEvent: () => {}, showReminder: () => {}, hideReminder: () => {}
   });
   guardian.start();
-  const server = new SyncServer({ store, session, guardianArmed: () => guardian.isArmed(), onExtStatus: () => {} });
+  const server = new SyncServer({ port: 0, store, session, guardianArmed: () => guardian.isArmed(), onExtStatus: () => {} });
   server.start();
 
-  const BASE = 'http://127.0.0.1:47470';
-  await new Promise((r) => setTimeout(r, 300));
+  await new Promise((resolve,reject) => { server.server.once('listening',resolve); server.server.once('error',reject); });
+  const BASE = 'http://127.0.0.1:' + server.server.address().port;
 
   // 1 · ping
   const ping = await (await fetch(BASE + '/ping')).json();
