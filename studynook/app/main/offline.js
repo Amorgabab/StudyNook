@@ -30,6 +30,10 @@ function install(session, log) {
   if (!session || !session.webRequest) return false;
   // spellcheck would download Hunspell dictionaries from Google; StudyNook's windows never spellcheck
   if (typeof session.setSpellCheckerEnabled === 'function') session.setSpellCheckerEnabled(false);
+  /* The browser process fetches Hunspell dictionaries itself (webRequest never sees it, and turning spellcheck
+     off does not stop it on Linux): no languages, and a download address that goes nowhere off this PC. */
+  try { if (typeof session.setSpellCheckerLanguages === 'function') session.setSpellCheckerLanguages([]); } catch (e) { /* macOS: OS checker */ }
+  try { if (typeof session.setSpellCheckerDictionaryDownloadURL === 'function') session.setSpellCheckerDictionaryDownloadURL('http://127.0.0.1:9/'); } catch (e) { /* macOS */ }
   session.webRequest.onBeforeRequest({ urls: NET.concat(['file://*/*']) }, (details, done) => {
     if (/^file:/i.test(details.url) && !isRemoteFile(details.url)) return done({});   // the app's own pages
     if (log) { try { log('network-blocked', { url: String(details.url).slice(0, 200) }); } catch (e) { /* logging only */ } }

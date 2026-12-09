@@ -278,3 +278,15 @@ suite('Second audit: 8.3 short paths', () => {
     }
   });
 });
+
+suite('Second audit: no dictionary download', () => {
+  test('Offline.install empties the spell-check languages and points the dictionary download at nothing', () => {
+    const calls = {};
+    const fake = { webRequest: { onBeforeRequest: () => {} }, setSpellCheckerEnabled: (v) => { calls.enabled = v; },
+      setSpellCheckerLanguages: (l) => { calls.langs = l; }, setSpellCheckerDictionaryDownloadURL: (u) => { calls.url = u; } };
+    Offline.install(fake);
+    assert.equal(calls.enabled, false);
+    assert.deepEqual(calls.langs, []);
+    assert.match(calls.url, /^http:\/\/127\.0\.0\.1:/);
+  });
+});
