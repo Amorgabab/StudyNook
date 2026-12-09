@@ -10,7 +10,7 @@ suite('catalog · Windows Start menu (real PowerShell)', () => {
   test('a Squirrel shortcut is listed as the program it starts, in the newest version folder', async () => {
     if (process.platform !== 'win32') return;   // the provider only runs on Windows
     const { ApplicationCatalog } = require('../app/main/application-catalog.js');
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'NookSquirrel-'));
+    const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'NookSquirrel-')));
     const exe = process.execPath;   // any real .exe will do
     fs.copyFileSync(exe, path.join(root, 'Update.exe'));
     for (const v of ['app-1.0.9', 'app-1.0.10']) { fs.mkdirSync(path.join(root, v)); fs.copyFileSync(exe, path.join(root, v, 'NookFakeChat.exe')); }
