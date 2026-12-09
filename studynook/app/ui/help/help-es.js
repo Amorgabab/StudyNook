@@ -20,7 +20,7 @@
         ] },
         { h: 'Dónde está el temporizador' },
         { p: 'Al cerrar la ventana, StudyNook se cierra cuando nada necesita seguir activo. Se oculta en la bandeja (abajo a la derecha de la barra de tareas) si hay una sesión en curso, si el guardián o el bloqueo de sitios funcionan todo el tiempo, o si activas Ajustes → General → Seguir en la bandeja. Durante una sesión, un pequeño **minitemporizador** queda por encima de las demás ventanas; haz clic en él para volver a StudyNook.' },
-        { note: 'Durante una sesión normal puedes cerrar o salir de StudyNook cuando quieras: cerrar lo oculta en la bandeja y el temporizador sigue, y **Salir** en el menú de la bandeja termina la sesión. Solo una sesión Iron mantiene StudyNook abierto hasta que termina.', kind: 'info' }
+        { note: 'Durante una sesión normal puedes cerrar o salir de StudyNook cuando quieras: cerrar lo oculta en la bandeja y el temporizador sigue, y **Salir** en el menú de la bandeja cierra StudyNook pero conserva la sesión: abre StudyNook de nuevo y sigue donde la dejaste (el tiempo que estuvo cerrado no cuenta). Usa **Terminar sesión** cuando acabes. Solo una sesión Iron mantiene StudyNook abierto hasta que termina.', kind: 'info' }
       ]
     },
     {

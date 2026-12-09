@@ -503,7 +503,7 @@ function createMainWindow() {
       broadcast('close-blocked', {});
       return;
     }
-    if (session && session.isActive()) {
+    if (session && session.isActive() && !quittingKeepsSession) {   // Quit from the tray: let the window go
       e.preventDefault();
       win.hide();
       trayHint();
@@ -595,13 +595,22 @@ function buildTrayMenu() {
     { label: T('tray.breathe'), click: () => { guardian.pauseFor(5); pushSnapshot(); } },
     { type: 'separator' },
     { label: T('tray.quit'), click: () => {
-      // An Iron session (even a PAUSED one) must end through the gate before
-      // StudyNook can quit. A normal session simply ends here, then the app quits.
+      // An Iron session (even a PAUSED one) must end through the gate before StudyNook can quit.
+      // A normal session is KEPT: it is saved as it is and the next launch continues it (restore();
+      // time while closed does not count). Quitting used to end it, which looked like a lost session.
       if (session && session.isIronSession()) { notify(T('main.n.running.t'), T('main.n.running.d')); return; }
-      if (session && session.isActive()) session.stop({ abandon: false });
-      app.quit();
+      quitKeepingSession();
     } }
   ]));
+}
+/** Quit from the tray: a normal session is saved (session.json and the seal) and continued at the next launch. */
+let quittingKeepsSession = false;   // set by Quit in the tray: the window's close must not turn the quit into a hide
+function quitKeepingSession() {
+  quittingKeepsSession = true;
+  if (session && session.isActive()) {
+    try { session._persist(); lifeLog('quit-keeping-session', { phase: session.publicState().phase }); } catch (e) { /* quitting anyway */ }
+  }
+  app.quit();
 }
 /** "Start with Windows" (installed app only — a dev run would register electron.exe). */
 function applyLoginItem() {

@@ -20,7 +20,7 @@
         ] },
         { h: 'Où se trouve le minuteur' },
         { p: 'Fermer la fenêtre quitte StudyNook quand rien n’a besoin de continuer. Il se masque dans la barre des tâches (en bas à droite) si une session est en cours, si le garde ou le blocage de sites fonctionne en permanence, ou si vous activez Réglages → Général → Rester dans la barre des tâches. Pendant une session, un petit **mini minuteur** reste au-dessus des autres fenêtres ; cliquez dessus pour rouvrir StudyNook.' },
-        { note: 'Pendant une session normale, vous pouvez fermer ou quitter StudyNook à tout moment : fermer le cache dans la zone de notification et le chrono continue, et **Quitter** dans le menu de l’icône termine la session. Seule une session Iron garde StudyNook ouvert jusqu’à la fin.', kind: 'info' }
+        { note: 'Pendant une session normale, vous pouvez fermer ou quitter StudyNook à tout moment : fermer le cache dans la zone de notification et le chrono continue, et **Quitter** dans le menu de l’icône ferme StudyNook mais garde la session : rouvrez StudyNook et elle reprend là où vous l’aviez laissée (le temps passé fermé ne compte pas). Utilisez **Terminer la session** quand vous avez fini. Seule une session Iron garde StudyNook ouvert jusqu’à la fin.', kind: 'info' }
       ]
     },
     {

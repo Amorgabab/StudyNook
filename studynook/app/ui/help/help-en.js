@@ -22,7 +22,7 @@
         ] },
         { h: 'Where the timer lives' },
         { p: 'Closing the window quits StudyNook when nothing needs to keep running. It hides to the tray (bottom-right of the taskbar) if a session is running, if the guard or website blocking is set to run all the time, or if you turn on Settings → General → Keep running in the tray. While a session runs, a small **mini timer** stays on top of other windows; click it to bring StudyNook back.' },
-        { note: 'During a normal session you can close or quit StudyNook at any time: closing hides it to the tray and the timer keeps going, and **Quit** in the tray menu ends the session. Only an Iron session keeps StudyNook open until it ends.', kind: 'info' }
+        { note: 'During a normal session you can close or quit StudyNook at any time: closing hides it to the tray and the timer keeps going, and **Quit** in the tray menu closes StudyNook but keeps the session: open StudyNook again and it continues where you left off (time while it was closed does not count). Use **End session** when you are done. Only an Iron session keeps StudyNook open until it ends.', kind: 'info' }
       ]
     },
     {

@@ -54,6 +54,10 @@ and folder sources and reads a task's Pomodoros as single rounds. If you do go b
 - **Importing your own export keeps the extension paired.** Exports never carry the pairing token, and
   importing one used to leave the extension unable to pair again. An import cannot set the token or open
   the bridge to web pages either, and web pages can no longer use up the pairing attempts.
+- **Quit keeps a normal session.** Quit StudyNook in the tray menu (the ^ arrow on the taskbar) used to
+  end a running normal session. It now saves it, and the next launch continues where you left off; the
+  time StudyNook was closed does not count. Use End session when you are done. An Iron session still has
+  to end before StudyNook can quit.
 - **Start always starts.** Once a task's planned time is used up, Start begins a normal session for the
   task instead of doing nothing.
 - **A round that ends at the moment the app is killed** is restored and counted once as a finished

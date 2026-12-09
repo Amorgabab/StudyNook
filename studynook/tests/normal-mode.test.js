@@ -32,8 +32,14 @@ suite('normal mode · session-wide locks are Iron only', () => {
   test('the window close and the tray only refuse during an Iron session', () => {
     const main = read('app/main/main.js');
     expect(/if \(session && session\.isIronSession\(\)\) \{\s*e\.preventDefault\(\);\s*broadcast\('close-blocked'/.test(main)).toBe(true);
-    expect(/if \(session && session\.isActive\(\)\) \{\s*e\.preventDefault\(\);\s*win\.hide\(\);/.test(main)).toBe(true);
-    expect(/if \(session && session\.isIronSession\(\)\) \{ notify[\s\S]{0,80}return; \}\s*if \(session && session\.isActive\(\)\) session\.stop\(\{ abandon: false \}\);\s*app\.quit\(\);/.test(main)).toBe(true);
+    expect(/if \(session && session\.isActive\(\) && !quittingKeepsSession\) \{[^\n]*\n\s*e\.preventDefault\(\);\s*win\.hide\(\);/.test(main)).toBe(true);
+    /* without the flag the window's close turned Quit into a hide and the app never quit */
+    expect(/function quitKeepingSession\(\) \{\s*quittingKeepsSession = true;/.test(main)).toBe(true);
+    /* Quit from the tray keeps a normal session (saved, continued at the next launch); Iron still refuses. */
+    expect(/if \(session && session\.isIronSession\(\)\) \{ notify[\s\S]{0,80}return; \}\s*quitKeepingSession\(\);/.test(main)).toBe(true);
+    const keep = main.slice(main.indexOf('function quitKeepingSession'), main.indexOf('function applyLoginItem'));
+    expect(/session\._persist\(\)/.test(keep)).toBe(true);
+    expect(/session\.stop\(/.test(keep)).toBe(false);
     expect(/tray\.stop'\), click: \(\) => \{[\s\S]{0,200}session\.isIronSession\(\)/.test(main)).toBe(true);
   });
 });
