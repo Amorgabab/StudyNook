@@ -2,7 +2,7 @@ name: Build installer
 
 # Builds StudyNook-Setup-<version>.exe from the repository on a GitHub-hosted Windows runner, so the
 # installer can be traced to a commit. Run it by hand (Actions > Build installer > Run workflow) or by
-# pushing a version tag such as v1.5.11. It only uploads the installer as a workflow artifact; it does
+# pushing a version tag such as v1.7.0. It only uploads the installer as a workflow artifact; it does
 # not publish a release (the repo owner does that) and it does not sign anything yet.
 on:
   workflow_dispatch:

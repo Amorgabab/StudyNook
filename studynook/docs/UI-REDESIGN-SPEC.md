@@ -195,7 +195,7 @@ button) and is validated in the main process (`settings:set`) and on load
 | Appearance (`palette`) | Theme | segmented | System · Light · Dark · Auto | System | `settings.theme` |
 | | (info) | — | Auto = dark from 19:00 to 07:00 | — | — |
 | | Mini floating timer | toggle | — | on | `settings.miniWindow` |
-| Focus timer (`timer`) | Focus length | stepper | 5–180 min | 25 | `settings.timer.workMin` |
+| Focus timer (`timer`) | Focus length | stepper | 1–599 min | 25 | `settings.timer.workMin` |
 | | Short break | stepper | 1–60 | 5 | `shortMin` |
 | | Long break | stepper | 5–90 | 15 | `longMin` |
 | | Rounds before long break | stepper | 2–12 | 4 | `rounds` |
@@ -218,9 +218,9 @@ button) and is validated in the main process (`settings:set`) and on load
 | | Ambience volume | slider | 0–100 % | 60 % | `settings.sound.volume` |
 | | Ambience files | button "Open sounds folder" | — | — | (action) |
 | Data & privacy (`database`) | Back up now · Open backups folder | buttons | — | — | (action) |
-| | Export / Import backup | buttons | — | — | (action) |
+| | Export / Import backup | buttons (Import disabled during a session or while Iron holds the data) | — | — | (action) |
 | | Open data folder | button | — | — | (action) |
-| | Reset all data | danger button + confirm | — | — | (action) |
+| | Reset all data | danger button + confirm (disabled like Import) | — | — | (action) |
 | About (`info`) | Version, local-first statement, Replay welcome tour, Open Help | text + buttons | — | — | — |
 
 Removed: the old "Safety & emergency" card (its pause buttons live in Blocking),
@@ -242,10 +242,10 @@ by title and body text. All articles are translated (en/ar/fr/es).
 | Focus sessions | `timer` | Pomodoro vs free focus, rounds, breaks, pause/resume, ending early, strict mode, Iron session and the end gate, what counts toward XP. |
 | Blocking apps | `app-window` | Blocklist vs allowlist, warn/instant/warn-only, warning time, library and running list, emergency pause, what is never closed. |
 | Blocking websites | `globe` | Lists and paths (`youtube.com/shorts`), during focus vs always, installing + pairing the extension, Iron behaviour if the extension is removed. |
-| Tasks & notes | `list-checks` | Adding tasks, estimates, planned time, linking a task to a session, study sources, notes autosave. |
+| Tasks & notes | `list-checks` | Adding tasks, planned minutes or Pomodoro sets (one Pomodoro = one set of rounds), Use task time, linking a task to a session, study sources, notes autosave, PDF attachments. |
 | Progress | `chart-column` | XP, levels, streaks, daily goal, companion stages (table), achievements. |
 | Settings reference | `settings` | Every setting from §4 with its effect. |
-| Data & privacy | `database` | Files on disk, backups, export/import, lifecycle log, auto-restart watchdog, no network/telemetry. |
+| Data & privacy | `database` | Files on disk, backups, export/import (refused while Iron holds the data), lifecycle log, auto-restart watchdog (Iron only), no network connections or telemetry. |
 | Troubleshooting | `wrench` | Extension not connected, port in use, timer missing, sounds silent, app closed unexpectedly, allowlist closed something. |
 
 ---

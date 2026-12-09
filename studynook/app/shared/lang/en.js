@@ -307,7 +307,7 @@
   'tour.5.t': 'Your companion', 'tour.5.d': 'Your companion grows as your total focus time adds up. Click it to send up a few hearts. You can rename it in Settings.',
   'tour.6.t': 'Your streak', 'tour.6.d': 'The flame counts your days of focus in a row.',
   'tour.7.t': 'Track progress', 'tour.7.d': 'The Progress page shows your history, your level and your achievements. Help explains everything in detail.',
-  'tour.8.t': 'Tasks and notes', 'tour.8.d': 'Keep your tasks and plain-text notes here. Notes save as you type, and you can attach PDFs.',
+  'tour.8.t': 'Tasks and notes', 'tour.8.d': 'Plan what to study on the Tasks page: each task shows its progress and opens its study sources in one click. Notes, the next page, saves plain text as you type and can hold PDFs.',
   'tour.9.t': 'Stay in control', 'tour.9.d': 'In Settings you can turn on an Iron session: a promise to yourself that makes ending a session early take a 60-second wait and a typed sentence. The floating mini timer is there too: drag it by the pill and click the round icon to open StudyNook.',
   'tour.10.t': 'You are ready', 'tour.10.d': 'That is it. Replay this tour from Settings, under About, and open Help for guides to every feature. StudyNook keeps everything on this PC.',
   'tour.skip': 'Skip', 'tour.finish': 'Get started',

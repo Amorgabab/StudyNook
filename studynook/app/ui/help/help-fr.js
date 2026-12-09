@@ -122,7 +122,7 @@
           '**Matière** : choisissez parmi les matières de **Réglages → Général**.',
           '**Temps libre** : indiquez les minutes prévues (5–599). **Utiliser la durée de la tâche** sur la page Concentration lance une concentration libre pour les minutes restantes.',
           '**Pomodoro** : indiquez le nombre de Pomodoros prévus (1–8). Un Pomodoro est une série des tours réglés dans **Réglages → Minuteur** (4 par défaut) : 2 Pomodoros font 8 tours. **Utiliser la durée de la tâche** planifie les tours restants, et les points montrent où vous en êtes dans la série.',
-          '**Sources** : joignez des liens vers des vidéos de cours, des articles ou des pages de manuel et ouvrez-les en un clic. Une page liée reste ouverte pendant la concentration, même si son site est bloqué (pendant Iron, lier une page bloquée demande d’abord l’attente de 60 secondes).'
+          '**Sources** : joignez ce qui vous sert à étudier (sites web comme des vidéos de cours, fichiers, dossiers et programmes installés) et ouvrez-les en un clic depuis la carte de la tâche. Une page liée reste ouverte pendant la concentration, même si son site est bloqué (pendant Iron, lier une page bloquée demande d’abord l’attente de 60 secondes).'
         ] },
         { p: 'Choisissez une tâche dans la liste **Tâches** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },
         { h: 'Notes' },
@@ -173,7 +173,7 @@
     },
     {
       id: 'data', icon: 'database', title: 'Données et confidentialité',
-      lead: 'StudyNook n’a pas de compte et n’envoie rien sur Internet. Toutes les données restent dans un dossier de votre ordinateur.',
+      lead: 'StudyNook n’a pas de compte et n’ouvre aucune connexion Internet de lui-même. Toutes les données restent dans un dossier de votre ordinateur.',
       blocks: [
         { h: 'Fichiers' },
         { table: { head: ['Fichier', 'Contenu'], rows: [
@@ -185,9 +185,9 @@
         ] } },
         { p: 'Ouvrez le dossier depuis **Réglages → Données et confidentialité → Ouvrir le dossier**.' },
         { h: 'Export et import' },
-        { p: '**Exporter** télécharge tout dans un fichier JSON, sans le secret d’association de l’extension. **Importer** remplace vos données par un fichier exporté. L’import et la réinitialisation sont indisponibles pendant une session.' },
+        { p: '**Exporter** télécharge tout dans un fichier JSON, sans le secret d’association de l’extension. **Importer** remplace vos données par un fichier exporté. L’import et la réinitialisation sont indisponibles pendant une session, et tant que le mode Iron protège vos données (verrou Iron ou listes protégées).' },
         { h: 'Reprise automatique' },
-        { p: 'Si StudyNook est fermé ou plante pendant une session, un petit assistant en arrière-plan le rouvre et la session reprend là où elle s’était arrêtée. Arrêter une session normalement arrête l’assistant.' },
+        { p: 'Pendant une session Iron, si StudyNook est fermé ou plante, un petit assistant en arrière-plan le rouvre et la session reprend là où elle s’était arrêtée. Une session normale n’est jamais rouverte pour vous : rouvrez StudyNook et la session reprend (le temps où il était fermé ne compte pas). Arrêter une session normalement arrête l’assistant.' },
         { h: 'L’extension' },
         { p: 'L’extension communique uniquement avec StudyNook sur votre propre ordinateur (`127.0.0.1`, port 47470), protégée par le code d’association.' }
       ]

@@ -295,7 +295,7 @@
   'tour.5.t': 'Votre compagnon', 'tour.5.d': 'Votre compagnon grandit avec votre temps de concentration total. Cliquez dessus pour faire s’envoler quelques cœurs. Vous pouvez le renommer dans les Réglages.',
   'tour.6.t': 'Votre série', 'tour.6.d': 'La flamme compte vos jours de concentration d’affilée.',
   'tour.7.t': 'Suivre vos progrès', 'tour.7.d': 'La page Progression montre votre historique, votre niveau et vos succès. L’aide explique tout en détail.',
-  'tour.8.t': 'Tâches et notes', 'tour.8.d': 'Gardez ici vos tâches et vos notes en texte brut. Les notes s’enregistrent pendant que vous écrivez, et vous pouvez y joindre des PDF.',
+  'tour.8.t': 'Tâches et notes', 'tour.8.d': 'Planifiez vos révisions sur la page Tâches : chaque tâche montre sa progression et ouvre ses sources d’étude en un clic. Les Notes, la page suivante, enregistrent votre texte pendant que vous écrivez et peuvent contenir des PDF.',
   'tour.9.t': 'Garder le contrôle', 'tour.9.d': 'Dans les Réglages, vous pouvez activer une session Iron : une promesse qui impose, pour arrêter une session plus tôt, une attente de 60 secondes et une phrase à taper. Le mini minuteur flottant s’y trouve aussi : faites-le glisser par la pastille et cliquez sur l’icône ronde pour ouvrir StudyNook.',
   'tour.10.t': 'Vous êtes prêt', 'tour.10.d': 'C’est tout. Revoyez cette visite depuis les Réglages, section À propos, et ouvrez l’aide pour des guides sur chaque fonction. StudyNook garde tout sur cet ordinateur.',
   'tour.skip': 'Passer', 'tour.finish': 'Commencer',

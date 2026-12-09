@@ -122,7 +122,7 @@
           '**Asignatura**: elige entre las asignaturas de **Ajustes → General**.',
           '**Tiempo libre**: indica los minutos que calculas (5–599). **Usar tiempo de la tarea** en la página Concentración inicia una concentración libre con los minutos que faltan.',
           '**Pomodoro**: indica cuántos Pomodoros planeas (1–8). Un Pomodoro es una serie de las rondas de **Ajustes → Temporizador** (4 por defecto), así que 2 Pomodoros son 8 rondas. **Usar tiempo de la tarea** planifica las rondas que faltan y los puntos muestran en qué punto de la serie estás.',
-          '**Fuentes**: adjunta enlaces a vídeos de clase, artículos o páginas del libro y ábrelos con un clic. Una página enlazada sigue abierta durante el enfoque, aunque su sitio esté bloqueado (durante Iron, enlazar una página bloqueada pide antes la espera de 60 segundos).'
+          '**Fuentes**: adjunta lo que usas para estudiar (sitios web como vídeos de clase, archivos, carpetas y programas instalados) y ábrelos con un clic desde la tarjeta de la tarea. Una página enlazada sigue abierta durante el enfoque, aunque su sitio esté bloqueado (durante Iron, enlazar una página bloqueada pide antes la espera de 60 segundos).'
         ] },
         { p: 'Elige una tarea en la lista **Tareas** de la página Concentración antes de empezar y la sesión contará para ella. Al marcar una tarea se pide confirmación (puedes marcar **No volver a preguntar** y reactivar la pregunta en **Ajustes → General**). Completar una tarea da 5 XP una sola vez y elimina la tarea.' },
         { h: 'Notas' },
@@ -173,7 +173,7 @@
     },
     {
       id: 'data', icon: 'database', title: 'Datos y privacidad',
-      lead: 'StudyNook no tiene cuentas y no envía nada a internet. Todos los datos se quedan en una carpeta de tu equipo.',
+      lead: 'StudyNook no tiene cuentas y no abre ninguna conexión a internet por su cuenta. Todos los datos se quedan en una carpeta de tu equipo.',
       blocks: [
         { h: 'Archivos' },
         { table: { head: ['Archivo', 'Contenido'], rows: [
@@ -185,9 +185,9 @@
         ] } },
         { p: 'Abre la carpeta desde **Ajustes → Datos y privacidad → Abrir carpeta de datos**.' },
         { h: 'Exportar e importar' },
-        { p: '**Exportar** descarga todo en un archivo JSON, sin el secreto de vinculación de la extensión. **Importar** sustituye tus datos por un archivo exportado. Importar y restablecer no están disponibles durante una sesión.' },
+        { p: '**Exportar** descarga todo en un archivo JSON, sin el secreto de vinculación de la extensión. **Importar** sustituye tus datos por un archivo exportado. Importar y restablecer no están disponibles durante una sesión, ni mientras el modo Iron protege tus datos (el bloqueo Iron o las listas protegidas).' },
         { h: 'Recuperación automática' },
-        { p: 'Si StudyNook se cierra o falla durante una sesión, un pequeño asistente en segundo plano lo vuelve a abrir y la sesión continúa donde se quedó. Terminar una sesión de forma normal detiene el asistente.' },
+        { p: 'En una sesión Iron, si StudyNook se cierra o falla, un pequeño asistente en segundo plano lo vuelve a abrir y la sesión continúa donde se quedó. Una sesión normal nunca se reabre sola: abre StudyNook de nuevo y la sesión continúa (el tiempo que estuvo cerrado no cuenta). Terminar una sesión de forma normal detiene el asistente.' },
         { h: 'La extensión' },
         { p: 'La extensión solo se comunica con StudyNook en tu propio equipo (`127.0.0.1`, puerto 47470), protegida por el código de vinculación.' }
       ]
