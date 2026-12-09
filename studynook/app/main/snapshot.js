@@ -33,7 +33,7 @@ function createSnapshots(ctx) {
       data: {
         v: d.v, profile: d.profile, pet: d.pet, xp: d.xp, level: d.level,
         streak: d.streak, settings: d.settings, apps: d.apps, sites: d.sites,
-        subjects: d.subjects, notes: d.notes,
+        subjects: d.subjects, subjectColors: d.subjectColors, notes: d.notes,
         tasks: d.tasks, sessions: d.sessions.slice(0, 60), daily: d.daily,
         counters: d.counters, achievements: d.achievements, onboarded: d.onboarded, listsUnlockUntil: d.listsUnlockUntil || 0,
         feed: d.feed || []

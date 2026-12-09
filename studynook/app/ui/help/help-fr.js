@@ -10,7 +10,7 @@
         { ol: [
           'Ouvrez **Tâches** et ajoutez ce que vous voulez étudier (facultatif).',
           'Dans **Concentration**, choisissez **Pomodoro** (tours avec pauses) ou **Concentration libre** (un seul bloc de la durée voulue).',
-          'Choisissez une tâche dans la liste **Tâche** si vous voulez que le temps lui soit compté.',
+          'Choisissez une tâche dans la liste **Tâches** si vous voulez que le temps lui soit compté.',
           'Appuyez sur **Commencer**. Le minuteur continue même si vous masquez la fenêtre.'
         ] },
         { h: 'Activer le blocage' },
@@ -20,7 +20,7 @@
         ] },
         { h: 'Où se trouve le minuteur' },
         { p: 'Fermer la fenêtre quitte StudyNook quand rien n’a besoin de continuer. Il se masque dans la barre des tâches (en bas à droite) si une session est en cours, si le garde ou le blocage de sites fonctionne en permanence, ou si vous activez Réglages → Général → Rester dans la barre des tâches. Pendant une session, un petit **mini minuteur** reste au-dessus des autres fenêtres ; cliquez dessus pour rouvrir StudyNook.' },
-        { note: 'Pendant une session normale, vous pouvez fermer ou quitter StudyNook à tout moment : fermer le cache dans la zone de notification et le chrono continue, et **Quitter** dans le menu de l’icône termine la session. Seule une session Iron garde StudyNook ouvert jusqu’à la fin.', kind: 'info' }
+        { note: 'Pendant une session normale, vous pouvez fermer ou quitter StudyNook à tout moment : fermer le cache dans la zone de notification et le chrono continue, et **Quitter** dans le menu de l’icône ferme StudyNook mais garde la session : rouvrez StudyNook et elle reprend là où vous l’aviez laissée (le temps passé fermé ne compte pas). Utilisez **Terminer la session** quand vous avez fini. Seule une session Iron garde StudyNook ouvert jusqu’à la fin.', kind: 'info' }
       ]
     },
     {
@@ -29,8 +29,8 @@
       blocks: [
         { h: 'Pomodoro et concentration libre' },
         { table: { head: ['Mode', 'Fonctionnement'], rows: [
-          ['Pomodoro', 'Des tours de concentration (25 min par défaut) séparés par des pauses courtes, avec une pause longue après un certain nombre de tours. Modifiez les durées dans **Réglages → Minuteur**.'],
-          ['Concentration libre', 'Un seul bloc continu. Choisissez 15 à 90 minutes avec les boutons, ou saisissez une durée jusqu’à 600 minutes.']
+          ['Pomodoro', 'Des tours de concentration (25 min par défaut) séparés par des pauses courtes, avec une pause longue après un certain nombre de tours. Modifiez les durées dans **Réglages → Minuteur**. Les points sous le décompte sont les tours de la série en cours : chaque tour terminé en remplit un, une pause courte les garde, et ils repartent à vide après la pause longue.'],
+          ['Concentration libre', 'Un seul bloc continu. Réglez la durée avec − et +, ou saisissez une durée jusqu’à 599 minutes (9 h 59 min).']
         ] } },
         { h: 'Ambiance' },
         { p: 'Sur la page Concentration, utilisez l’interrupteur de la carte **Ambiance** pour lancer ou arrêter le son. Il joue le dernier son choisi (la pluie au début). Choisir un son le lance aussi. Le curseur de volume apparaît pendant la lecture. La flèche au bout de l’en-tête de la carte la replie (l’interrupteur reste visible), et **Activité récente** se replie de la même façon. StudyNook se souvient de ce que vous avez replié.' },
@@ -120,11 +120,11 @@
         { h: 'Tâches' },
         { ul: [
           '**Matière** : choisissez parmi les matières de **Réglages → Général**.',
-          '**Temps libre** : indiquez les minutes prévues (5–600). En concentration libre, choisir la tâche règle la durée de la session.',
-          '**Pomodoro** : indiquez le nombre de tours prévu (1–8). Les tours terminés y sont comptés.',
+          '**Temps libre** : indiquez les minutes prévues (5–599). **Utiliser la durée de la tâche** sur la page Concentration lance une concentration libre pour les minutes restantes.',
+          '**Pomodoro** : indiquez le nombre de Pomodoros prévus (1–8). Un Pomodoro est une série des tours réglés dans **Réglages → Minuteur** (4 par défaut) : 2 Pomodoros font 8 tours. **Utiliser la durée de la tâche** planifie les tours restants, et les points montrent où vous en êtes dans la série.',
           '**Sources** : joignez des liens vers des vidéos de cours, des articles ou des pages de manuel et ouvrez-les en un clic. Une page liée reste ouverte pendant la concentration, même si son site est bloqué (pendant Iron, lier une page bloquée demande d’abord l’attente de 60 secondes).'
         ] },
-        { p: 'Choisissez une tâche dans la liste **Tâche** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },
+        { p: 'Choisissez une tâche dans la liste **Tâches** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },
         { h: 'Notes' },
         { p: 'Les notes sont en texte brut et s’enregistrent automatiquement pendant que vous tapez. Elles sont stockées avec le reste de vos données sur cet ordinateur.' },
         { ul: [

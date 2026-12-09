@@ -43,7 +43,7 @@ never hard-code colours.
 | `--border-strong` | `#D4CDC5` | `#4A443E` | Input borders, hover |
 | `--text` | `#1F1B18` | `#F2EEE9` | Primary text |
 | `--text-muted` | `#6B625B` | `#A8A099` | Secondary text |
-| `--text-faint` | `#958B83` | `#7D766F` | Placeholders, disabled |
+| `--text-faint` | `#958B83` | `#958E87` | Placeholders, disabled |
 | `--accent` | `#C8643F` | `#E08A66` | Primary actions, focus, timer ring |
 | `--accent-hover` | `#B4552F` | `#EA9A78` | Primary hover |
 | `--accent-soft` | `#F8E9E2` | `#3A2A22` | Selected nav, soft badges |
@@ -106,7 +106,7 @@ Contrast: body text ≥ 7:1, muted text ≥ 4.5:1, accent buttons ≥ 4.5:1 in b
 
 | Page (nav label) | Icon | Content |
 |---|---|---|
-| Focus | `house` | Two columns (1.2fr / 1fr). Left: Timer card (mode tabs, ring 240 px, Start 48 px, task picker, duration chips in Free mode). Right: Today card (daily goal progress bar + 4 stats), Companion card (pet 120 px, stage, progress to next stage). Full width: Ambience card (5 sound buttons + volume), Activity card (last 8 events). |
+| Focus | `house` | Two columns (1.2fr / 1fr). Left: Timer card (mode tabs; ring 240 px with the countdown and, in Pomodoro, one 8 px round dot per round of the set under it (hollow = to do, filled `--text` = done; full during the long break; none in Free focus); no duration text under the countdown; a 9:59:00 countdown drops to 44 px; Start 48 px; under Start the narrow task picker with "Tasks" on the start side and "Optional" on the end side, and the small centred "Use task time" button; a 1–599 minute stepper in Free mode; while a session runs, the task name under the ring). Right: Today card (daily goal progress bar + 4 stats), Companion card (pet 120 px, stage, progress to next stage). Full width: Ambience card (4 sound buttons + volume), Activity card (last 8 events). Every focus length is capped at 599 minutes. |
 | Tasks | `list-checks` | Add form card in three rows: the task name alone (75% wide); subject, Free/Pomodoro and planned minutes or estimate; Add on the end side. Segmented Open/Done only while finished tasks exist (ticking a task deletes it, so normally only Open shows). List rows: checkbox, title, meta badges, sources, delete. Empty states with one sentence + action. |
 | Notes | `notebook-pen` | Header action "New note". Grid of note cards (min 300 px). Autosave indicator "Saved · 2 min ago". |
 | Apps | `app-window` | Status card (guard on/off toggle, armed state, "Pause guard 5 min"). Tabs: Blocked · Allowed · Library · Running. Fine-tuning lives in Settings → Blocking. |

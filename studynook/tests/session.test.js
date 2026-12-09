@@ -248,15 +248,38 @@ suite('session · kill recovery (End task / crash)', () => {
     eng2.stop({});
   });
 
-  test('fully elapsed focus round is not resumed (salvage path)', () => {
+  test('a focus round saved with 0 s left is restored and ends as a completed round once', () => {
+    /* The round-ending tick saves with 0 s left, so a kill there always looks like this. It used to be
+       salvaged as an abandoned partial (no round, no break, Iron ended without the gate). */
     const eng = makeEngine(S);
     eng.start({ mode: 'pomodoro' });
-    eng.s.phaseStartAt = Date.now() - 30 * 60 * 1000;   // 30 min into a 25-min round
-    eng.s.endsAt = Date.now() - 5 * 60 * 1000;          // countdown already over
+    eng.s.phaseStartAt = Date.now() - 25 * 60 * 1000;
+    eng.s.endsAt = Date.now();
     const snap = snapshotFrom(eng, Date.now());
-    const chk = SessionEngine.recoverable(snap);
-    expect(chk.ok).toBeFalsy();
-    expect(chk.why).toContain('finished while the app was closed');
+    eng._stopLoop();
+    expect(SessionEngine.recoverable(snap).ok).toBeTruthy();
+    const events = [];
+    const eng2 = new SessionEngine({ getSettings: () => S, onTick: () => {}, onState: () => {}, onPhaseEnd: (i) => events.push(i) });
+    const st = eng2.restore(snap);
+    expect(st.phase).toBe('focus');
+    expect(st.remainingSec).toBe(0);
+    eng2._tick();
+    expect(events.length).toBe(1);
+    expect(events[0].completed).toBe(true);
+    expect(eng2.publicState().phase).toBe('short');
+    eng2.stop({});
+  });
+
+  test('a session saved by an older build (no roundsPerSet) uses the Rounds setting, not the plan length', () => {
+    const eng = makeEngine(S);
+    eng.start({ mode: 'pomodoro', plannedRounds: 6 });
+    const snap = snapshotFrom(eng, Date.now());
+    eng._stopLoop();
+    delete snap.roundsPerSet;
+    const eng2 = makeEngine(S);
+    const st = eng2.restore(snap);
+    expect(st.roundsPerSet).toBe(4);
+    eng2.stop({});
   });
 
   test('corrupt/legacy snapshots recover without throwing', () => {

@@ -9,3 +9,8 @@ studynook/data/
 # editor / tool state
 .claude/
 .vscode/
+
+# side-by-side preview builds and their profiles (never part of a release)
+Preview-Data/
+Windows-Preview/
+Start-Preview.cmd

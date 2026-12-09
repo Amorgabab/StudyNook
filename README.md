@@ -20,7 +20,7 @@ English · العربية · Français · Español
 
 Free and open source · no account · no ads · no tracking
 
-<img src="docs/assets/demo.gif" alt="A 15-second tour of StudyNook: starting a 25-minute focus round, then the Tasks, Apps, Websites and Progress pages" width="880">
+<img src="docs/assets/demo.gif" alt="A short tour of StudyNook: picking a task, using its planned time, starting a 25-minute focus round with its round dots, then the Tasks, Apps, Websites and Progress pages" width="880">
 
 </div>
 
@@ -47,7 +47,7 @@ If StudyNook helps you study, please **[give it a star](https://github.com/Amorg
 
 <table>
   <tr>
-    <td><img src="docs/assets/tasks-light.png" alt="Tasks page with a new-task form and a list of tasks" width="440"></td>
+    <td><img src="docs/assets/tasks-light.png" alt="Tasks page with study progress for each task and its study sources" width="440"></td>
     <td><img src="docs/assets/websites-dark.png" alt="Websites page in dark mode with blocked and allowed site lists" width="440"></td>
   </tr>
   <tr>

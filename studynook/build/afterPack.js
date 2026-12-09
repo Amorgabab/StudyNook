@@ -13,10 +13,10 @@ exports.default = async function afterPack(context) {
   await rcedit(exe, {
     icon: path.join(context.packager.projectDir, 'assets', 'icon.ico'),
     'version-string': {
-      ProductName: 'StudyNook',
-      FileDescription: 'StudyNook',
-      OriginalFilename: 'StudyNook.exe',
-      InternalName: 'StudyNook'
+      ProductName: context.packager.appInfo.productName,
+      FileDescription: context.packager.appInfo.productName,
+      OriginalFilename: path.basename(exe),
+      InternalName: context.packager.appInfo.productFilename
     },
     'file-version': version,
     'product-version': version

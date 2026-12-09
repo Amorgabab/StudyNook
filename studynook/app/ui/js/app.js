@@ -32,13 +32,13 @@ window.App = (function () {
   /* ---------------- boot ---------------- */
   document.addEventListener('DOMContentLoaded', async () => {
     nook.on('snapshot', (s) => { App.state = s; applyPrefs(); renderView(); });
-    nook.on('tick', (st) => { App.state.session = st; Views.homeTick && Views.homeTick(st); });
+    nook.on('tick', (st) => { App.state.session = st; Views.homeTick && Views.homeTick(st); if (App.view === 'tasks') Views.tasksTick(st); });
     nook.on('session-event', onSessionEvent);
     nook.on('reward', onReward);
     nook.on('guard', onGuard);
     nook.on('iron-gate', () => App.ironGate(() => nook.invoke('win:close')));
     nook.on('close-blocked', () => App.toast(t('toast.closeBlocked.t'), t('toast.closeBlocked.d'), { kind: 'warning' }));
-    nook.on('data-blocked', () => App.toast(t('toast.dataBlocked.t'), t('toast.dataBlocked.d'), { kind: 'warning' }));
+    nook.on('data-blocked', (p) => p && p.iron ? App.toast(t('toast.dataIron.t'), t('toast.dataIron.d'), { kind: 'warning' }) : App.toast(t('toast.dataBlocked.t'), t('toast.dataBlocked.d'), { kind: 'warning' }));
     nook.on('list-frozen', () => App.toast(t('toast.listFrozen.t'), t('toast.listFrozen.d'), { kind: 'warning' }));
     nook.on('toast', (p) => { if (p && p.title) App.toast(String(p.title), p.msg ? String(p.msg) : '', { ms: 12000, kind: 'warning' }); });
     const snap = await nook.invoke('get-snapshot');
@@ -149,7 +149,7 @@ window.App = (function () {
     const focusSel = active && active.dataset && active.dataset.draft ? '[data-draft="' + CSS.escape(active.dataset.draft) + '"]' : active && active.id ? '#' + CSS.escape(active.id) : null;
     const caret = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
     const v = document.getElementById('view');
-    N.closeSelects();   // an open dropdown belongs to the page that is about to be replaced
+    if (!document.querySelector('#modal-root.open, #tour-root.open')) N.closeSelects();
     const scroll = v.scrollTop;
     keepInputs(v);   // anything typed or picked but not saved survives the rebuild, a page switch and a restart
     v.innerHTML = '';
@@ -160,7 +160,7 @@ window.App = (function () {
     v.scrollTop = scroll;
     restoreDrafts(v);
     paintStatus();
-    if (focusSel) {
+    if (focusSel && !document.querySelector('#modal-root.open, #tour-root.open')) {
       const el2 = document.querySelector(focusSel);
       if (el2) { el2.focus(); try { if (caret !== null) el2.setSelectionRange(caret, caret); } catch (e) {} }
     }
@@ -171,10 +171,11 @@ window.App = (function () {
      back (after a redraw, a page switch or a restart) only while that base is unchanged, so data saved
      elsewhere (an edited note, an import) wins. Page picks (timer mode, chosen task, tabs, searches)
      are the App fields in KEEP. Both live in this window's localStorage. */
-  const KEEP = ['freeMode', 'freeMin', 'lastTaskId', 'taskKind', 'taskFilter', 'appsTab', 'noteId', 'noteQuery', 'settingsSection', 'helpQuery', 'helpTopic'];
+  const KEEP = ['freeMode', 'freeMin', 'lastTaskId', 'taskTimeId', 'taskKind', 'taskFilter', 'appsTab', 'noteId', 'noteQuery', 'settingsSection', 'helpQuery', 'helpTopic'];
   const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   const drafts = load('nook.drafts'), ui = load('nook.ui');
   KEEP.forEach((k) => { if (k in ui) App[k] = ui[k]; });
+  App.freeMin = window.NookTaskProgress.clampMin(App.freeMin, 25);   // a value kept by an older build may be over 9 h 59 min
   function keepInputs(root) {
     root.querySelectorAll('[data-draft]').forEach((f) => {
       if (!('draftBase' in f)) return;
@@ -321,21 +322,54 @@ window.App = (function () {
   };
 
   /* ---------------- modal & confirm ---------------- */
-  App.modal = function (title, bodyNode, buttons) {
+  let restoreFocus = null, restoreId = '', afterModal = null;
+  const backgroundInert = value => { document.querySelector('.shell').inert = value; document.querySelector('.titlebar').inert = value; };
+  App.modal = function (title, bodyNode, buttons, options = {}) {
     const root = document.getElementById('modal-root');
-    root.innerHTML = '';
-    const m = N.el('div', { class: 'modal' }, N.el('h3', { text: title }), bodyNode);
+    if (document.getElementById('tour-root').classList.contains('open')) App.endTour?.();
+    if (!root.classList.contains('open')) {
+      restoreFocus = options.trigger || document.activeElement; restoreId = restoreFocus?.id || '';
+    } else if (afterModal) afterModal();
+    afterModal = options.onClose || null;
+    N.closeSelects(); root.replaceChildren();
+    root.setAttribute('aria-labelledby','dialog-heading');
+    const heading = N.el('h3',{ id: 'dialog-heading' },options.icon ? N.icon(options.icon,18) : null,title);
+    const header = options.close ? N.el('div',{ class: 'dialog-header' },heading,
+      N.iconBtn('x',t('source.close'), () => App.closeModal(),'btn-ghost')) : heading;
+    const m = N.el('div',{ class: 'modal ' + (options.cls || '') },header,bodyNode);
     const row = N.el('div', { class: 'modal-actions' });
     for (const b of buttons || []) row.appendChild(N.btn(b.label, { cls: b.cls || '', onclick: b.fn }));
-    m.appendChild(row);
+    if (row.childElementCount) m.appendChild(row);
     root.appendChild(m);
-    root.classList.add('open');
+    root.classList.add('open'); backgroundInert(true);
     root.onclick = (e) => { if (e.target === root) App.closeModal(); };
     const first = m.querySelector('input, textarea, .modal-actions .btn:last-child');
     if (first) first.focus();
     return m;
   };
-  App.closeModal = function () { const r = document.getElementById('modal-root'); r.classList.remove('open'); r.innerHTML = ''; };
+  App.closeModal = function () {
+    const root = document.getElementById('modal-root');
+    if (!root.classList.contains('open')) return;
+    if (afterModal) afterModal();
+    afterModal = null; N.closeSelects(); root.classList.remove('open'); root.replaceChildren(); backgroundInert(false);
+    const target = restoreFocus?.isConnected ? restoreFocus : document.getElementById(restoreId);
+    target?.focus({ preventScroll: true }); restoreFocus = null; restoreId = '';
+  };
+  App.restoreDrafts = restoreDrafts;
+  App.keepInputs = keepInputs;
+  App.clearDrafts = root => {
+    root.querySelectorAll('[data-draft]').forEach(f => { delete drafts[f.dataset.draft]; f.draftBase = f.value; });
+    keepInputs(root);
+  };
+  document.addEventListener('keydown', e => {
+    const root = document.querySelector('#modal-root.open, #tour-root.open');
+    if (e.key !== 'Tab' || !root) return;
+    const nodes = [...root.querySelectorAll('button:not(:disabled),input:not(:disabled),select,textarea,[tabindex="0"]')].filter(el => el.getClientRects().length);
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (first && (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+      e.preventDefault(); (e.shiftKey ? last : first).focus();
+    }
+  });
   App.confirm = function (title, text, onYes, yesLabel) {
     App.modal(title, N.el('p', { class: 'small', text }), [
       { label: t('common.cancel'), cls: 'btn-ghost', fn: () => App.closeModal() },
@@ -430,6 +464,8 @@ window.App = (function () {
   App.startTour = function () {
     const root = document.getElementById('tour-root');
     if (root.classList.contains('open')) return;
+    if (document.getElementById('modal-root').classList.contains('open')) App.closeModal();
+    backgroundInert(true);
     let i = 0, ring = null, card = null, timer = null;
     root.classList.add('open');
     const find = (s) => {
@@ -467,8 +503,10 @@ window.App = (function () {
       window.removeEventListener('resize', place);
       document.removeEventListener('keydown', onKey, true);
       root.classList.remove('open', 'spot'); root.innerHTML = '';
+      backgroundInert(false); App.endTour = null;
       nook.invoke('onboarding:done');
     };
+    App.endTour = end;
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); end(); } };
     const draw = () => {
       const s = TOUR[i], last = i === TOUR.length - 1;

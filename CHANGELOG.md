@@ -7,6 +7,70 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## 1.7.0 (Tasks update)
+
+**No downgrade.** Data saved by 1.7.0 is not meant to be opened by 1.6.2 again: 1.6.2 drops app, file
+and folder sources and reads a task's Pomodoros as single rounds. If you do go back and make tasks in
+1.6.2, 1.7.0 recognises those tasks when you upgrade again and keeps their round goals.
+
+- **A Tasks page.** Tasks are created in a dialog (name, subject, Free time or Pomodoro), shown as cards
+  with a progress bar, and carry study sources: websites, files, folders and installed programs.
+  Subjects get a colour. Programs come from a catalog of what is installed (Start menu, registry, Store
+  apps), which the Apps page uses too, so a program can be blocked by its exact location.
+- **Round dots under the countdown.** In Pomodoro the circle shows one dot per round of the set
+  (Settings → Focus timer → Rounds before a long break, 4 by default): a finished round fills one, a
+  short break keeps them, the long break shows the full set, and the next set starts empty. They come
+  from the session itself, so a pause, a page switch or a restart shows the same dots. No dots in Free
+  focus.
+- **No more "25 minutes" under the timer.** The circle holds the countdown and, in Pomodoro, the dots.
+  The task of a running session is named under the circle.
+- **Focus rounds up to 9 h 59 min.** Free focus, a task's planned time, the round length and the
+  session itself stop at 599 minutes (9:59:00). Saved values above that load as 599; a session that is
+  already running keeps its length.
+- **One Pomodoro on a task is one set of rounds.** A task planned for 2 Pomodoros is 8 focus rounds with
+  the default setting. Tasks saved by 1.6.2 (where the number counted single rounds) are converted once,
+  rounding up.
+- **Use task time** starts only what is left: the rounds still to do, or the minutes still to study.
+- **Ending a session no longer counts finished rounds twice.** Ending after one finished round and 10
+  minutes of the next added both rounds again (minutes, XP, Mochi, the task). Only the open round
+  counts now, and nothing when you end during a break. The same was true for a session that could not
+  be resumed after a crash.
+- **Moving the PC clock back no longer adds time to a round.**
+- **A second Start cannot replace a running session** (a double click, or a stale window).
+- **Blocked programs picked by location stay blocked** when they run as administrator (Windows hides
+  their location) or update into a new version folder (Discord, Slack, Store apps), and an allowed
+  program is not closed after it updates.
+- **A damaged data.json no longer starts an empty app.** StudyNook loads the newest backup that still
+  reads, and notes it in `lifecycle.log`. Saves are flushed to disk before they replace the file.
+- **Local only.** StudyNook never connects to another computer by itself: its windows cancel every
+  web request before it leaves the PC (logged as `network-blocked` in `lifecycle.log`), website sources
+  show a globe instead of downloading the site's icon, and network-drive paths (`\\server\share`) are
+  refused as sources and app rules, and dropped from imported data. The extension still talks to the
+  app on 127.0.0.1, and a study link you click opens in your own browser. The installed-programs scan
+  skips network paths too, and pages from a network share are not opened.
+- **Iron's lock covers Import and Reset.** While the multi-day lock runs (or Iron guards your lists),
+  Settings → Data → Import and Reset are unavailable, so they cannot clear the lock or empty the lists.
+  During an Iron focus, switching the app guard to Allowlist no longer stops it closing blocked apps.
+- **Importing your own export keeps the extension paired.** Exports never carry the pairing token, and
+  importing one used to leave the extension unable to pair again. An import cannot set the token or open
+  the bridge to web pages either, and web pages can no longer use up the pairing attempts.
+- **Quit keeps a normal session.** Quit StudyNook in the tray menu (the ^ arrow on the taskbar) used to
+  end a running normal session. It now saves it, and the next launch continues where you left off; the
+  time StudyNook was closed does not count. Use End session when you are done. An Iron session still has
+  to end before StudyNook can quit.
+- **Start always starts.** Once a task's planned time is used up, Start begins a normal session for the
+  task instead of doing nothing.
+- **A round that ends at the moment the app is killed** is restored and counted once as a finished
+  round, with its break, instead of being dropped as an unfinished one.
+- **A locked data.json is left alone.** If another program holds the file at startup, StudyNook no
+  longer replaces it with an older backup; when a backup really is loaded, the activity feed says which.
+  Backups are now also made while StudyNook stays open for days, and a profile that only blocks websites
+  is backed up too.
+- **The Minecraft preset no longer closes every Java program** (BlueJ, school projects). Pick the
+  game's install from the app picker to block the Java edition by its location.
+- **Keyboard focus shows on steppers**, Help notes keep bold words in their sentence, and Settings →
+  Focus timer allows the full 1–599 minutes.
+
 ## 1.6.2
 
 - **Iron sessions come back after every Task Manager "End task".** After the watchdog relaunched

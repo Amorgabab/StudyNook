@@ -18,7 +18,7 @@ const { IdleWatch } = require('./idle.js');
 const path = require('path');
 const fs = require('fs');
 
-const { Store } = require('./store.js');
+const { Store, isBlank } = require('./store.js');
 const { clampToArea } = require('./bounds.js');
 const { writeFileAtomic } = require('./atomic.js');
 const Watchdog = require('./watchdog.js');
@@ -32,13 +32,19 @@ const progress = require('../shared/progress.js');
 const Lifecycle = require('./lifecycle.js');
 const I18n = require('../shared/i18n.js');
 const Prefs = require('../shared/uiprefs.js');
+const TaskProgress = require('../shared/task-progress');
 const { registerIpc } = require('./ipc.js');
 const { createWatch } = require('./watch.js');
 const { createSnapshots } = require('./snapshot.js');
 
 const APP_ROOT = path.join(__dirname, '..', '..');          // project folder
 // Packaged (installed) apps keep data in the user's AppData room; dev keeps it in the project folder.
-const DATA_DIR = app.isPackaged ? app.getPath('userData') : path.join(APP_ROOT, 'data');
+// NOOK_DATA_DIR (tests and side-by-side checks only) points both StudyNook's files and Chromium's profile at
+// a throwaway folder, so a check never touches the installed app's data.
+// Dev runs only: the installed app always uses its own folder (a packaged test profile uses --user-data-dir).
+const TEST_DIR = !app.isPackaged && process.env.NOOK_DATA_DIR ? process.env.NOOK_DATA_DIR : '';
+const DATA_DIR = TEST_DIR || (app.isPackaged ? app.getPath('userData') : path.join(APP_ROOT, 'data'));
+if (TEST_DIR) { fs.mkdirSync(DATA_DIR, { recursive: true }); app.setPath('userData', DATA_DIR); }
 const SOUNDS_DIR = app.isPackaged ? path.join(app.getPath('userData'), 'sounds') : path.join(APP_ROOT, 'assets', 'sounds');
 // The recordings that ship with the installer (copied by electron-builder's extraResources). Files the user
 // puts in SOUNDS_DIR win over these; in dev SOUNDS_DIR is already assets/sounds.
@@ -90,6 +96,12 @@ let seal = null;
 let lastSealedStart = 0;   // startedAt of the session the seal last held, for its "ended" record
 function writeSessionCopies(st) {
   if (st) lastSealedStart = Number(st.startedAt) || lastSealedStart;
+  /* A session that ended is remembered by its start, so the extension's copy of it is never restored
+     (finished rounds also log rows with that start, so the history alone cannot tell). */
+  else if (lastSealedStart && store && !(store.data.endedStarts || []).includes(lastSealedStart)) {
+    const ended = lastSealedStart;
+    store.mutate((d) => { d.endedStarts = [ended].concat(d.endedStarts || []).slice(0, 20); });
+  }
   try { if (seal) seal.save(st, lastSealedStart); } catch (e) { /* session.json still gets written */ }
   try {
     const f = SESSION_FILE();
@@ -99,18 +111,36 @@ function writeSessionCopies(st) {
   } catch (e) {}
 }
 
+/** Was this saved focus round already credited? handlePhaseEnd saves data.json (credit + lastCredit) before the
+    engine rewrites session.json, so a kill in between leaves a session file in a round that was credited. */
+function roundAlreadyCredited(s) {
+  const lc = store.data.lastCredit;
+  return !!s && s.phase === 'focus' && !!lc && lc.startedAt === Number(s.startedAt) && lc.round === (Number(s.roundIdx) || 0) + 1;
+}
+
 /** Credit + feed note for a session that can't be resumed any more. */
 function salvageInterruptedSession(s, why) {
   if (s && s.startedAt) lastSealedStart = Number(s.startedAt) || lastSealedStart;
-  writeSessionCopies(null);
-  if (!s || !s.active) return;
-  const minutes = Math.floor((s.accumSec || 0) / 60);
-  const iron = store.data.settings.timer.iron;
+  if (!s || !s.active) { writeSessionCopies(null); return; }
+  /* Only the open focus round is new: every finished round was credited when it ended (accumSec is the
+     whole session, so crediting it counted those rounds twice). The task gets the minutes too. */
+  /* handlePhaseEnd saves data.json (with the credit and lastCredit) BEFORE the engine rewrites session.json, so
+     a kill in between leaves a session file still in a round that was already credited: count it once. */
+  const credited = roundAlreadyCredited(s);
+  const minutes = s.phase === 'focus' && !credited ? Math.floor(SessionEngine._phaseBankedSec(s) / 60) : 0;
+  const iron = !!s.iron;   // the saved session's own mode, not the switch as it is now
   if (minutes > 0 && !iron) {
-    store.mutate((d) => progress.focusRewards(d, minutes, false, { abandoned: true }));
+    store.mutate((d) => {
+      progress.focusRewards(d, minutes, false, { abandoned: true });
+      TaskProgress.credit(d.tasks.find((t) => t.id === s.taskId), { phase: 'focus', minutes, completed: false, mode: s.mode });
+      d.lastCredit = { startedAt: Number(s.startedAt), round: (Number(s.roundIdx) || 0) + 1 };   // a kill before the copies go cannot credit it again
+    });
   }
   const whyKey = { 'the focus round finished while the app was closed': 'main.why.finished', 'unknown phase in saved state': 'main.why.corrupt' }[why] || 'main.why.closed';
   store.mutate((d) => addFeed(d, { kind: 'warn', text: T(iron ? 'main.feed.interruptedIron' : 'main.feed.interrupted', { why: T(whyKey), min: mins(minutes) }) }));
+  /* The credit is on disk before the session copies go: a kill in between must not lose the round's minutes. */
+  store.saveNow();
+  writeSessionCopies(null);
 }
 
 let watchdogAsked = false;   // true while the current session has already triggered a watchdog check
@@ -142,6 +172,7 @@ function recoverInterruptedSession() {
   let st = null;
   try { st = session.restore(s); } catch (e) { console.error('[recover]', e); st = null; }
   if (!st || !st.active) { salvageInterruptedSession(s, 'app closed mid-focus'); return; }
+  if (roundAlreadyCredited(s)) { st = session.finishCreditedRound(); lifeLog('round-already-credited', { round: s.roundIdx + 1 }); if (!st.active) return; }
   session._persist();
   lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec, from: pick.source });
   const fromSeal = pick.source === 'seal' && (pick.conflict || !file);
@@ -152,13 +183,17 @@ function recoverInterruptedSession() {
     no session and its own copies are gone: someone deleted session.json and the seal. */
 function restoreFromExtension(keep) {
   if (!session || session.isActive()) return false;
-  const endedStarts = (store.data.sessions || []).map((x) => Number(x.start));
+  /* Ended sessions, recorded when each one ends. History rows cannot tell: a finished or skipped round logs a
+     row with its session's start while the session goes on. (Sessions that ended before 1.7.0 are older than
+     the staleness limit, which acceptExtensionCopy checks too.) */
+  const endedStarts = store.data.endedStarts || [];
   const sealRes = seal ? seal.load() : { ok: false, why: 'missing' };
   if (!Seal.acceptExtensionCopy(keep, sealRes, endedStarts, Date.now(), STALE_MS)) return false;
   if (!SessionEngine.recoverable(keep).ok) return false;
   let st = null;
   try { st = session.restore(keep); } catch (e) { st = null; }
   if (!st || !st.active) return false;
+  if (roundAlreadyCredited(keep)) { st = session.finishCreditedRound(); if (!st.active) return false; }
   session._persist();
   lifeLog('session-restored', { phase: st.phase, remainingSec: st.remainingSec, from: 'extension' });
   store.mutate((d) => addFeed(d, { kind: 'warn', text: T('main.feed.restoredExt') }));
@@ -206,7 +241,9 @@ function ensureBackups() {
     const d = new Date();
     const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     let all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort();
-    if (!all.some((f) => f.includes(today))) { writeBackup(); all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort(); }
+    // a blank profile next to older backups is not backed up: rotating those out would lose the last good data
+    const skip = all.length > 0 && isBlank(store.data);
+    if (!skip && !all.some((f) => f.includes(today))) { writeBackup(); all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort(); }
     while (all.length > 7) fs.unlinkSync(path.join(dir, all.shift()));
   } catch (e) { console.error('[backup]', e.message); }
 }
@@ -214,7 +251,7 @@ function ensureBackups() {
 /* Everything the extracted modules (ipc.js, watch.js, snapshot.js) need.
    Live objects (store, session, guardian, server) are added in whenReady. */
 const ctx = {
-  app, ipcMain, shell, dialog, nativeTheme, DATA_DIR, SOUNDS_DIR, BUNDLED_SOUNDS_DIR, EXT_DIR,
+  app, ipcMain, shell, dialog, nativeTheme, nativeImage, DATA_DIR, SOUNDS_DIR, BUNDLED_SOUNDS_DIR, EXT_DIR,
   extConnected: false,     // is the Chrome extension talking to the bridge?
   gateCleared: false,      // iron session: window-close gate passed?
   T, notify, broadcast, pushSnapshot, addFeed, lifeLog, snapshotFor,
@@ -247,7 +284,18 @@ function startWatchdogEarly() {
 if (gotLock && !process.env.NOOK_SMOKE) startWatchdogEarly();
 app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
 
+/* Local only: StudyNook's windows load files from the app folder and nothing else. Any http(s)/ws(s)/ftp
+   request they could make (a stray image URL, a future feature, a hostile string) is cancelled here, before
+   Chromium opens a connection. The extension bridge is a server on 127.0.0.1 and is not affected. */
+const Offline = require('./offline.js');
+Offline.switches(app);   // before ready: Chromium reads its switches at startup
+/* Every window (main, mini timer, warning card) opens no popups and only shows the app's own local pages. */
+app.on('web-contents-created', (_e, wc) => {
+  wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+  wc.on('will-navigate', (e, url) => { if (!/^file:/i.test(String(url || '')) || Offline.isRemoteFile(url)) e.preventDefault(); });
+});
 app.whenReady().then(() => {
+  Offline.install(require('electron').session.defaultSession, lifeLog);
   // A second copy must not boot at all: it would race the first for the data
   // files, session.json recovery and the bridge port while it quits.
   if (!gotLock) return;
@@ -260,10 +308,22 @@ app.whenReady().then(() => {
   migrateOldData();
   store = new Store(path.join(DATA_DIR, 'data.json'));
   lifeLog('boot', { version: app.getVersion(), packaged: app.isPackaged, afterWatchdogRelaunch: process.argv.includes('--restarted-by-watchdog') });
+  store.onSaveError = (e) => lifeLog('save-failed', { error: String(e && (e.code || e.message)) });
+  if (store.restoredFrom) {
+    lifeLog('data-restored-from-backup', { backup: store.restoredFrom });
+    store.mutate((d) => addFeed(d, { kind: 'warn', text: T('main.feed.restoredBackup', { name: store.restoredFrom }) }));
+    store.saveNow();
+  }
+  /* data.json exists but could not be read (locked by another program): nothing is saved over it this run. */
+  if (store.unreadable) {
+    lifeLog('data-unreadable', { error: store.unreadable });
+    store.mutate((d) => addFeed(d, { kind: 'warn', text: T('main.feed.unreadable') }));
+  }
   // A person opened the app: earlier relaunches no longer count against the crash-loop budget.
   if (!process.argv.includes('--restarted-by-watchdog')) Watchdog.resetHistory(DATA_DIR);
   progress.refreshStreak(store.data);
   ensureBackups();
+  setInterval(ensureBackups, 60 * 60 * 1000);   // an app that lives in the tray for weeks still gets its daily backup
   applyLoginItem();
   // "System" theme: follow Windows live; every window re-resolves from the snapshot.
   nativeTheme.on('updated', () => pushSnapshot());
@@ -443,7 +503,7 @@ function createMainWindow() {
       broadcast('close-blocked', {});
       return;
     }
-    if (session && session.isActive()) {
+    if (session && session.isActive() && !quittingKeepsSession) {   // Quit from the tray: let the window go
       e.preventDefault();
       win.hide();
       trayHint();
@@ -462,7 +522,7 @@ function createMainWindow() {
   win.webContents.on('will-navigate', (e, url) => {
     // The UI is loaded from file:// and never navigates on its own; anything
     // else (http/file pushes from a compromised page) is refused.
-    if (!/^file:/.test(String(url || ''))) e.preventDefault();
+    if (!/^file:/.test(String(url || '')) || Offline.isRemoteFile(url)) e.preventDefault();
   });
 }
 
@@ -535,13 +595,22 @@ function buildTrayMenu() {
     { label: T('tray.breathe'), click: () => { guardian.pauseFor(5); pushSnapshot(); } },
     { type: 'separator' },
     { label: T('tray.quit'), click: () => {
-      // An Iron session (even a PAUSED one) must end through the gate before
-      // StudyNook can quit. A normal session simply ends here, then the app quits.
+      // An Iron session (even a PAUSED one) must end through the gate before StudyNook can quit.
+      // A normal session is KEPT: it is saved as it is and the next launch continues it (restore();
+      // time while closed does not count). Quitting used to end it, which looked like a lost session.
       if (session && session.isIronSession()) { notify(T('main.n.running.t'), T('main.n.running.d')); return; }
-      if (session && session.isActive()) session.stop({ abandon: false });
-      app.quit();
+      quitKeepingSession();
     } }
   ]));
+}
+/** Quit from the tray: a normal session is saved (session.json and the seal) and continued at the next launch. */
+let quittingKeepsSession = false;   // set by Quit in the tray: the window's close must not turn the quit into a hide
+function quitKeepingSession() {
+  quittingKeepsSession = true;
+  if (session && session.isActive()) {
+    try { session._persist(); lifeLog('quit-keeping-session', { phase: session.publicState().phase }); } catch (e) { /* quitting anyway */ }
+  }
+  app.quit();
 }
 /** "Start with Windows" (installed app only — a dev run would register electron.exe). */
 function applyLoginItem() {
@@ -586,10 +655,13 @@ function handlePhaseEnd(info) {
       if (dd.sessions.length > 500) dd.sessions.length = 500;
       const day = progress.dayStr();
       (dd.daily[day] = dd.daily[day] || { min: 0, sessions: 0, kills: 0, tasks: 0 }).kills += killCount(info.kills);
-      if (info.taskId) { const t = dd.tasks.find((t) => t.id === info.taskId); if (t) t.pomosDone = (t.pomosDone || 0) + 1; }
+      TaskProgress.credit(dd.tasks.find(t => t.id === info.taskId), info);
+      // which round was credited last: a kill before session.json moves on must not credit it again at boot
+      dd.lastCredit = { startedAt: Number(info.startedAt) || 0, round: Number(info.roundsDone) || 0 };
       addFeed(dd, { t: now, kind: 'good', xp: r.xpGained, text: T(info.label ? 'main.feed.focusDoneLabel' : 'main.feed.focusDone', { min: mins(info.minutes), label: info.label }) });
       return r;
     });
+    store.saveNow();   // the round's credit is on disk before anything else (session.json already moved on)
     sendRewardEvents(res.events);
     broadcast('session-event', { kind: 'focus-complete', minutes: info.minutes, xp: res.xpGained, kills: info.kills });
     notify(T('main.n.focusDone.t'), T('main.n.focusDone.d', { min: mins(info.minutes), name: d.pet.name }), 'focusEnd');
@@ -606,6 +678,7 @@ function handlePhaseEnd(info) {
     const res = store.mutate((dd) => {
       if (info.abandon) dd.counters.abandons = (dd.counters.abandons || 0) + 1;
       const r = progress.focusRewards(dd, minutes, false, { kills: killCount(info.kills), abandoned: true, iron: !!(session && session.ironAtStart === true) });
+      TaskProgress.credit(dd.tasks.find(t => t.id === info.taskId), info);
       if (info.minutes > 0) {
         dd.sessions.unshift({ id: now, start: info.startedAt, end: now, min: info.minutes, completed: false, kills: info.kills, taskId: info.taskId, label: info.label, mode: info.mode });
         if (dd.sessions.length > 500) dd.sessions.length = 500;
@@ -613,6 +686,7 @@ function handlePhaseEnd(info) {
       addFeed(dd, { t: now, kind: strict ? 'warn' : 'good', xp: strict ? 0 : r.xpGained, text: T(strict ? 'main.feed.endedStrict' : 'main.feed.ended', { min: mins(info.minutes) }) });
       return r;
     });
+    store.saveNow();
     sendRewardEvents(res.events);
     broadcast('session-event', { kind: 'abandon', minutes: info.minutes });
   }

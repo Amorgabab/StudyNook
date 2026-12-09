@@ -12,7 +12,7 @@
         { ol: [
           'Open **Tasks** and add what you want to study (optional).',
           'On **Focus**, choose **Pomodoro** (rounds with breaks) or **Free focus** (one block of any length).',
-          'Pick a task in the **Task** list if you want the time counted against it.',
+          'Pick a task in the **Tasks** list if you want the time counted against it.',
           'Press **Start focus**. The timer keeps running even if you hide the window.'
         ] },
         { h: 'Turn on blocking' },
@@ -22,7 +22,7 @@
         ] },
         { h: 'Where the timer lives' },
         { p: 'Closing the window quits StudyNook when nothing needs to keep running. It hides to the tray (bottom-right of the taskbar) if a session is running, if the guard or website blocking is set to run all the time, or if you turn on Settings → General → Keep running in the tray. While a session runs, a small **mini timer** stays on top of other windows; click it to bring StudyNook back.' },
-        { note: 'During a normal session you can close or quit StudyNook at any time: closing hides it to the tray and the timer keeps going, and **Quit** in the tray menu ends the session. Only an Iron session keeps StudyNook open until it ends.', kind: 'info' }
+        { note: 'During a normal session you can close or quit StudyNook at any time: closing hides it to the tray and the timer keeps going, and **Quit** in the tray menu closes StudyNook but keeps the session: open StudyNook again and it continues where you left off (time while it was closed does not count). Use **End session** when you are done. Only an Iron session keeps StudyNook open until it ends.', kind: 'info' }
       ]
     },
     {
@@ -31,8 +31,8 @@
       blocks: [
         { h: 'Pomodoro and Free focus' },
         { table: { head: ['Mode', 'How it works'], rows: [
-          ['Pomodoro', 'Focus rounds (25 min by default) separated by short breaks, with a long break after a set number of rounds. Change the lengths in **Settings → Focus timer**.'],
-          ['Free focus', 'One continuous block. Pick 15–90 minutes with the chips, or type any length up to 600 minutes.']
+          ['Pomodoro', 'Focus rounds (25 min by default) separated by short breaks, with a long break after a set number of rounds. Change the lengths in **Settings → Focus timer**. The dots under the countdown are the rounds of the current set: each finished round fills one, a short break keeps them, and they start empty again after the long break.'],
+          ['Free focus', 'One continuous block. Set the length with − and +, or type any length up to 599 minutes (9 h 59 min).']
         ] } },
         { h: 'Ambience' },
         { p: 'On the Focus page, use the switch on the **Ambience** card to start or stop sound. It plays the last sound you chose (Rain at first). Choosing a sound also turns it on. The volume slider appears while a sound is playing. The arrow at the end of the card’s header folds it away (the switch stays), and **Recent activity** folds the same way. StudyNook remembers what you folded.' },
@@ -122,11 +122,11 @@
         { h: 'Tasks' },
         { ul: [
           '**Subject**: choose from the subjects in **Settings → General**.',
-          '**Free time**: set the minutes you expect (5–600). In Free focus, picking the task sets the session length.',
-          '**Pomodoro**: set how many rounds you expect (1–8). Completed rounds are counted against it.',
+          '**Free time**: set the minutes you expect (5–599). **Use task time** on the Focus page starts a Free focus for the minutes still left.',
+          '**Pomodoro**: set how many Pomodoros you plan (1–8). One Pomodoro is one set of the rounds in **Settings → Focus timer** (4 by default), so 2 Pomodoros are 8 focus rounds. **Use task time** plans the rounds still left, and the dots show where you are in the set.',
           '**Sources**: attach links to lecture videos, papers or textbook pages and open them with one click. A linked page stays open during focus, even when its site is blocked (during Iron, linking a blocked page asks for the 60-second wait first).'
         ] },
-        { p: 'Select a task in the **Task** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },
+        { p: 'Select a task in the **Tasks** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },
         { h: 'Notes' },
         { p: 'Notes are plain text and save automatically as you type. They are stored with the rest of your data on this computer.' },
         { ul: [
