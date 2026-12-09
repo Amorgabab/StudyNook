@@ -58,7 +58,8 @@ function registerSources(H,ctx,{ mayLoosen, refused }) {
     const added = ctx.store.mutate(d => {
       let n = 0;
       for (const a of apps) {
-        if (d.apps[list].some(e => e.catalogId === a.id)) continue;
+        const old = d.apps[list].find(e => e.catalogId === a.id);
+        if (old) { if (old.enabled === false) { old.enabled = true; n++; } continue; }   // picked again: switched back on (allow passed mayLoosen above)
         d.apps[list].push({ id: randomUUID(), label: a.label, catalogId: a.id, procs: [normalizeProcName(a.exe)], paths: [a.exe], enabled: true }); n++;
       }
       return n;

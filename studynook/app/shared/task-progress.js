@@ -3,10 +3,17 @@
   else root.NookTaskProgress = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+  /* Minutes per task from the session history, for data saved before tasks kept `studiedMin` (1.6.2).
+     1.6.2 wrote one row per finished round and, when a session ended early, one more row with the WHOLE
+     session's minutes and the same start; that row counts only what the finished rows do not already hold. */
   function historyMinutes(rows) {
-    const totals = new Map();
-    for (const r of Array.isArray(rows) ? rows : []) {
-      if (r?.taskId && Number.isFinite(Number(r.min))) totals.set(r.taskId, (totals.get(r.taskId) || 0) + Math.max(0,Number(r.min)));
+    const totals = new Map(), doneByStart = new Map();
+    const list = (Array.isArray(rows) ? rows : []).filter((r) => r && r.taskId && Number.isFinite(Number(r.min)));
+    for (const r of list) if (r.completed) { const k = r.taskId + '|' + r.start; doneByStart.set(k, (doneByStart.get(k) || 0) + Math.max(0, Number(r.min))); }
+    for (const r of list) {
+      const m = Math.max(0, Number(r.min));
+      const add = r.completed ? m : Math.max(0, m - (doneByStart.get(r.taskId + '|' + r.start) || 0));
+      totals.set(r.taskId, (totals.get(r.taskId) || 0) + add);
     }
     return totals;
   }

@@ -1,8 +1,11 @@
 param([ValidateSet('StartMenu','Registry','Store','Running','Association')][string]$Provider)
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $ErrorActionPreference = 'Stop'
+# StudyNook never opens a connection to another computer: a \\server\share path is not even checked for existence.
+function IsRemote($p) { $p = [string]$p; return $p.StartsWith('\\') -or $p.StartsWith('//') }
 function Emit($label, $exe, $publisher, $shortcut, $distinct, $aumid, $logo) {
     $exe = [Environment]::ExpandEnvironmentVariables([string]$exe)
+    if ((IsRemote $exe) -or (IsRemote $shortcut)) { return }
     if (!$aumid -and (!$exe.EndsWith('.exe',[StringComparison]::OrdinalIgnoreCase) -or ![IO.File]::Exists($exe))) { return }
     [pscustomobject]@{label=$label;exe=$exe;publisher=$publisher;shortcut=$shortcut;distinctShortcut=[bool]$distinct;aumid=$aumid;logo=$logo;method=$Provider} | ConvertTo-Json -Compress
 }
@@ -17,6 +20,7 @@ switch ($Provider) {
                     $link = $shell.CreateShortcut($file.FullName)
                     $target = [Environment]::ExpandEnvironmentVariables([string]$link.TargetPath)
                     $arguments = [string]$link.Arguments
+                    if (IsRemote $target) { continue }
                     # Squirrel apps (Discord, Slack, the old Teams...) start through Update.exe --processStart X.exe;
                     # the program that runs (and gets blocked) is X.exe in the newest app-<version> folder.
                     if ([IO.Path]::GetFileName($target) -ieq 'Update.exe' -and $arguments -match '--processStart(?:AndWait)?\s+"?([^"]+?\.exe)"?(?:\s|$)') {
@@ -48,7 +52,7 @@ switch ($Provider) {
                             if ($kind -eq 'App Paths') {
                                 $exe = ([string]$key.GetValue('')).Trim('"')
                                 $name = [IO.Path]::GetFileNameWithoutExtension($exe)
-                                if ([IO.File]::Exists($exe)) {
+                                if (!(IsRemote $exe) -and [IO.File]::Exists($exe)) {
                                     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
                                     if ($info.FileDescription) { $name = $info.FileDescription }
                                     Emit $name $exe $info.CompanyName '' $false '' ''

@@ -38,7 +38,7 @@ window.App = (function () {
     nook.on('guard', onGuard);
     nook.on('iron-gate', () => App.ironGate(() => nook.invoke('win:close')));
     nook.on('close-blocked', () => App.toast(t('toast.closeBlocked.t'), t('toast.closeBlocked.d'), { kind: 'warning' }));
-    nook.on('data-blocked', () => App.toast(t('toast.dataBlocked.t'), t('toast.dataBlocked.d'), { kind: 'warning' }));
+    nook.on('data-blocked', (p) => p && p.iron ? App.toast(t('toast.dataIron.t'), t('toast.dataIron.d'), { kind: 'warning' }) : App.toast(t('toast.dataBlocked.t'), t('toast.dataBlocked.d'), { kind: 'warning' }));
     nook.on('list-frozen', () => App.toast(t('toast.listFrozen.t'), t('toast.listFrozen.d'), { kind: 'warning' }));
     nook.on('toast', (p) => { if (p && p.title) App.toast(String(p.title), p.msg ? String(p.msg) : '', { ms: 12000, kind: 'warning' }); });
     const snap = await nook.invoke('get-snapshot');

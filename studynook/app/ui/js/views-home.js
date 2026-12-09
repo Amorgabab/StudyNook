@@ -72,7 +72,8 @@ Views.home = function (c) {
     if (selTask) {
       const plan = window.NookTaskProgress.measure(selTask, null, tm.rounds);
       const remaining = Math.max(0, plan.goal - plan.actual);
-      const using = App.taskTimeId === selTask.id && (plan.free ? App.freeMode && App.freeMin === remaining : !App.freeMode);
+      if (!remaining && App.taskTimeId === selTask.id) App.taskTimeId = null;   // the plan is used up: Start runs a normal session
+      const using = remaining > 0 && App.taskTimeId === selTask.id && (plan.free ? App.freeMode && App.freeMin === remaining : !App.freeMode);
       useTaskTime = using;
       const control = using
         ? N.el('span', { class: 'badge success' }, N.icon('check', 12), t('home.planned.using'))

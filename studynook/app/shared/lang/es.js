@@ -67,6 +67,7 @@
   'status.ext': 'Extensión', 'status.ext.on': 'Conectada', 'status.ext.off': 'Sin conectar', 'status.ext.error': 'Error de enlace',
 
   'toast.closeBlocked.t': 'Hay una sesión Iron en curso', 'toast.closeBlocked.d': 'Iron mantiene StudyNook abierto hasta que termine la sesión. La pausa detiene el reloj, pero no permite cerrar.',
+  'toast.dataIron.t': 'Los datos están bloqueados por Iron', 'toast.dataIron.d': 'Importar y restablecer vuelven cuando termine el bloqueo de Iron.',
   'toast.dataBlocked.t': 'Los datos están bloqueados durante una sesión', 'toast.dataBlocked.d': 'Podrás restablecer e importar de nuevo cuando termine la sesión.',
   'toast.listFrozen.t': 'Espera antes de aflojar Iron', 'toast.listFrozen.d': 'Quitar una app o un sitio bloqueado, o permitir uno nuevo, requiere la espera de 60 segundos durante Iron.',
   'toast.hidden.t': 'StudyNook sigue abierto', 'toast.hidden.d': 'El temporizador y los bloqueos siguen funcionando. Ábrelo de nuevo desde el icono de la bandeja.',
@@ -317,6 +318,8 @@
   'main.toast.browserClosed.t': 'Navegador cerrado', 'main.toast.browserClosed.d': 'Sesión Iron: faltaba el bloqueador de sitios. Vuelve a activar la extensión antes de abrir el navegador.',
   'main.toast.ironPause.t': 'Sesión Iron', 'main.toast.ironPause.d': 'La guardia de apps sigue activa durante una sesión Iron.',
   'main.why.closed': 'la aplicación se cerró durante la concentración', 'main.why.finished': 'la ronda terminó mientras la aplicación estaba cerrada', 'main.why.corrupt': 'no se pudo leer la sesión guardada',
+  'main.feed.restoredBackup': 'El archivo de datos de StudyNook estaba dañado, así que se cargó la copia {name}. El archivo dañado se guardó junto a data.json.',
+  'main.feed.unreadable': 'StudyNook no pudo leer su archivo de datos (puede que otro programa lo esté usando). Esta vez no se guardará nada; reinicia StudyNook para intentarlo de nuevo.',
   'main.feed.interrupted': 'La sesión anterior se interrumpió ({why}). Se contaron {min} de concentración.',
   'main.feed.interruptedIron': 'La sesión anterior se interrumpió ({why}). Sesión Iron: no se contaron {min}.',
   'main.feed.restored': 'StudyNook se cerró de forma inesperada. Tu sesión continuó donde la dejaste.',

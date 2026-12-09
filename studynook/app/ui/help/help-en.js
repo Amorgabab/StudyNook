@@ -12,7 +12,7 @@
         { ol: [
           'Open **Tasks** and add what you want to study (optional).',
           'On **Focus**, choose **Pomodoro** (rounds with breaks) or **Free focus** (one block of any length).',
-          'Pick a task in the **Task** list if you want the time counted against it.',
+          'Pick a task in the **Tasks** list if you want the time counted against it.',
           'Press **Start focus**. The timer keeps running even if you hide the window.'
         ] },
         { h: 'Turn on blocking' },
@@ -126,7 +126,7 @@
           '**Pomodoro**: set how many Pomodoros you plan (1–8). One Pomodoro is one set of the rounds in **Settings → Focus timer** (4 by default), so 2 Pomodoros are 8 focus rounds. **Use task time** plans the rounds still left, and the dots show where you are in the set.',
           '**Sources**: attach links to lecture videos, papers or textbook pages and open them with one click. A linked page stays open during focus, even when its site is blocked (during Iron, linking a blocked page asks for the 60-second wait first).'
         ] },
-        { p: 'Select a task in the **Task** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },
+        { p: 'Select a task in the **Tasks** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },
         { h: 'Notes' },
         { p: 'Notes are plain text and save automatically as you type. They are stored with the rest of your data on this computer.' },
         { ul: [

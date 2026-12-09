@@ -67,6 +67,7 @@
   'status.ext': 'الإضافة', 'status.ext.on': 'متصلة', 'status.ext.off': 'غير متصلة', 'status.ext.error': 'خطأ في الاتصال',
 
   'toast.closeBlocked.t': 'هناك جلسة Iron قيد التشغيل', 'toast.closeBlocked.d': 'يبقي وضع Iron برنامج StudyNook مفتوحًا حتى تنتهي الجلسة. الإيقاف المؤقت يوقف العدّاد لكنه لا يسمح بالإغلاق.',
+  'toast.dataIron.t': 'البيانات مقفلة بواسطة Iron', 'toast.dataIron.d': 'يعود الاستيراد وإعادة الضبط عند انتهاء قفل Iron.',
   'toast.dataBlocked.t': 'البيانات مقفلة أثناء الجلسة', 'toast.dataBlocked.d': 'يمكنك إعادة الضبط والاستيراد مرة أخرى عند انتهاء الجلسة.',
   'toast.listFrozen.t': 'انتظر أولًا لتخفيف Iron', 'toast.listFrozen.d': 'إزالة تطبيق أو موقع محظور، أو السماح بجديد، تحتاج إلى انتظار 60 ثانية أثناء Iron.',
   'toast.hidden.t': 'ما زال StudyNook يعمل', 'toast.hidden.d': 'يستمر العدّاد والحظر في العمل. افتحه مجددًا من أيقونة شريط المهام.',
@@ -317,6 +318,8 @@
   'main.toast.browserClosed.t': 'أُغلق المتصفح', 'main.toast.browserClosed.d': 'جلسة Iron: كانت إضافة حظر المواقع غير موجودة. أعد تفعيلها قبل فتح المتصفح مجددًا.',
   'main.toast.ironPause.t': 'جلسة Iron', 'main.toast.ironPause.d': 'يبقى حارس التطبيقات مفعّلًا أثناء جلسة Iron.',
   'main.why.closed': 'أُغلق التطبيق أثناء التركيز', 'main.why.finished': 'انتهت الجولة بينما كان التطبيق مغلقًا', 'main.why.corrupt': 'تعذرت قراءة الجلسة المحفوظة',
+  'main.feed.restoredBackup': 'كان ملف بيانات StudyNook تالفًا، فتم تحميل النسخة الاحتياطية {name}. احتُفظ بالملف التالف بجانب data.json.',
+  'main.feed.unreadable': 'تعذّر على StudyNook قراءة ملف بياناته (ربما يستخدمه برنامج آخر). لن يُحفظ شيء هذه المرة؛ أعد تشغيل StudyNook للمحاولة مجددًا.',
   'main.feed.interrupted': 'انقطعت الجلسة السابقة ({why}). احتُسبت {min} من التركيز.',
   'main.feed.interruptedIron': 'انقطعت الجلسة السابقة ({why}). جلسة Iron: لم تُحتسب {min}.',
   'main.feed.restored': 'أُغلق StudyNook بشكل غير متوقع، واستُكملت جلسة التركيز من حيث توقفت.',

@@ -20,8 +20,19 @@
     try {
       const x = new URL(s);
       if (x.protocol !== 'http:' && x.protocol !== 'https:') return '';
-      if (x.username || x.password || !x.hostname.includes('.') || !x.hostname.split('.').every(part => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(part))) return '';
+      if (x.username || x.password || !x.hostname.includes('.') || !x.hostname.split('.').every(part => /^[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?$/i.test(part))) return '';
       return x.href;
+    } catch (e) { return ''; }
+  }
+  /** A saved link from an older build (looser rules): drop a user name and a trailing dot instead of the link. */
+  function repair(u) {
+    const n = normalize(u);
+    if (n || typeof u !== 'string') return n;
+    try {
+      const x = new URL(/^https?:\/\//i.test(u.trim()) ? u.trim() : 'https://' + u.trim());
+      x.username = ''; x.password = '';
+      if (x.hostname.endsWith('.')) x.hostname = x.hostname.slice(0, -1);
+      return normalize(x.href);
     } catch (e) { return ''; }
   }
   function isHttpUrl(u) { return normalize(u) !== ''; }
@@ -38,5 +49,5 @@
     const candidates = [url, 'https://' + entry, ...(sites.block || []).map(v => 'https://' + rules.normalizeEntry(v))];
     return candidates.some(u => rules.wouldBlock(sites,true,u) && !rules.wouldBlock(extended,true,u));
   }
-  return { normalize, isHttpUrl, short, needsGrant };
+  return { normalize, repair, isHttpUrl, short, needsGrant };
 });

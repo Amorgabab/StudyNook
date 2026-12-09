@@ -284,7 +284,7 @@ window.N = (function () {
     return c;
   }
   function callout(kind, iconName, text, title) {
-    return el('div', { class: 'callout ' + kind }, icon(iconName, 18), el('div', { class: 'grow' }, title ? el('b', { text: title }) : null, el('span', { text })));
+    return el('div', { class: 'callout ' + kind }, icon(iconName, 18), el('div', { class: 'grow' }, title ? el('b', { class: 'callout-title', text: title }) : null, el('span', { text })));
   }
   function empty(iconName, title, text) {
     return el('div', { class: 'empty' }, icon(iconName, 28), el('b', { text: title }), text ? el('span', { class: 'small', text }) : null);

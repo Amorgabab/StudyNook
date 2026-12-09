@@ -31,7 +31,7 @@ Views.settings = function (c) {
   const row = (label, desc, control) => N.el('div', { class: 'set-row' },
     N.el('div', { class: 'grow' }, N.el('div', { class: 'set-label', text: label }), desc ? N.el('div', { class: 'set-desc', text: desc }) : null),
     N.el('div', { class: 'set-control' }, control));
-  const num = (val, min, max, onSet, unit, step, label) => N.el('span', { class: 'row' }, N.stepper(val, min, max, onSet, step, label), unit ? N.el('span', { class: 'stepper-unit', text: unit }) : null);
+  const num = (val, min, max, onSet, unit, step, label) => N.el('span', { class: 'row' }, N.stepper(val, min, max, onSet, step, label), unit ? N.el('span', { class: 'stepper-unit', text: unit }) : unit === false ? N.el('span', { class: 'stepper-unit', 'aria-hidden': 'true', style: 'visibility:hidden', text: t('unit.min') }) : null);   // false: keep the unit column so the stepper lines up with its neighbours
   const text = (val, max, onSet, label) => { const i = N.el('input', { class: 'input', value: val || '', maxlength: String(max), style: 'width:220px', 'aria-label': label, 'data-draft': 'set:text:' + label }); i.addEventListener('change', () => onSet(i.value.trim())); return i; };
 
   if (cur === 'general') {
@@ -104,10 +104,10 @@ Views.settings = function (c) {
 
   if (cur === 'timer') {
     const tm = s.timer;
-    card.appendChild(row(t('set.t.work'), t('set.t.work.desc'), num(tm.workMin, 5, 180, (v) => setT({ workMin: v }), t('unit.min'), 5, t('set.t.work'))));
+    card.appendChild(row(t('set.t.work'), t('set.t.work.desc'), num(tm.workMin, 1, window.NookTaskProgress.MAX_MIN, (v) => setT({ workMin: v }), t('unit.min'), 5, t('set.t.work'))));
     card.appendChild(row(t('set.t.short'), null, num(tm.shortMin, 1, 60, (v) => setT({ shortMin: v }), t('unit.min'), 1, t('set.t.short'))));
     card.appendChild(row(t('set.t.long'), null, num(tm.longMin, 5, 90, (v) => setT({ longMin: v }), t('unit.min'), 5, t('set.t.long'))));
-    card.appendChild(row(t('set.t.rounds'), t('set.t.rounds.desc'), num(tm.rounds, 2, 12, (v) => setT({ rounds: v }), null, 1, t('set.t.rounds'))));
+    card.appendChild(row(t('set.t.rounds'), t('set.t.rounds.desc'), num(tm.rounds, 2, 12, (v) => setT({ rounds: v }), false, 1, t('set.t.rounds'))));
     card.appendChild(row(t('set.t.autoBreak'), null, N.toggle(!!tm.autoStartBreaks, (v) => setT({ autoStartBreaks: v }), { label: t('set.t.autoBreak') })));
     card.appendChild(row(t('set.t.autoFocus'), null, N.toggle(!!tm.autoStartFocus, (v) => setT({ autoStartFocus: v }), { label: t('set.t.autoFocus') })));
     card.appendChild(row(t('set.t.strict'), t('set.t.strict.desc'), N.toggle(!!tm.strict, (v) => setT({ strict: v }), { label: t('set.t.strict') })));
@@ -165,10 +165,11 @@ Views.settings = function (c) {
     card.appendChild(row(t('set.d.backup'), t('set.d.backup.desc'), N.el('span', { class: 'row' },
       N.btn(t('set.d.backup.now'), { icon: 'download', onclick: () => nook.invoke('data:backupNow').then((r) => App.toast(t('set.d.backup.done'), r.name, { kind: 'success' })) }),
       N.btn(t('set.d.backup.folder'), { cls: 'btn-ghost', icon: 'folder-open', onclick: () => nook.invoke('data:openBackups') }))));
+    const ironData = NookIron.isLocked(d.settings.timer.ironLockedUntil, Date.now()) || App.listsFrozen();   // same rule as ipc.js ironHoldsData
     card.appendChild(row(t('set.d.export'), t('set.d.export.desc'), N.btn(t('set.d.export.btn'), { icon: 'download', onclick: exportData })));
-    card.appendChild(row(t('set.d.import'), t('set.d.import.desc'), N.btn(t('set.d.import.btn'), { icon: 'upload', onclick: importData })));
+    card.appendChild(row(t('set.d.import'), t('set.d.import.desc'), N.btn(t('set.d.import.btn'), { icon: 'upload', onclick: importData, disabled: ironData, title: ironData ? t('toast.dataIron.d') : null })));
     card.appendChild(row(t('set.d.folder'), t('set.d.folder.desc'), N.btn(t('set.d.folder.btn'), { cls: 'btn-ghost', icon: 'folder-open', onclick: () => nook.invoke('data:openFolder') })));
-    card.appendChild(row(t('set.d.reset'), t('set.d.reset.desc'), N.btn(t('set.d.reset.btn'), { cls: 'btn-danger', icon: 'rotate-ccw', onclick: () => App.confirm(t('set.d.reset.confirm.t'), t('set.d.reset.confirm.d'), () => nook.invoke('data:reset'), t('set.d.reset.btn')) })));
+    card.appendChild(row(t('set.d.reset'), t('set.d.reset.desc'), N.btn(t('set.d.reset.btn'), { cls: 'btn-danger', icon: 'rotate-ccw', disabled: ironData, title: ironData ? t('toast.dataIron.d') : null, onclick: () => App.confirm(t('set.d.reset.confirm.t'), t('set.d.reset.confirm.d'), () => nook.invoke('data:reset'), t('set.d.reset.btn')) })));
   }
 
   if (cur === 'about') {

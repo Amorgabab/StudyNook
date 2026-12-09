@@ -159,6 +159,9 @@ class SyncServer {
     }
 
     if (url === '/pair' && req.method === 'POST') {
+      /* JSON only: a web page can send a "simple" text/plain POST without a CORS preflight, and every caller is
+         127.0.0.1, so such posts would use up the throttle and lock the real extension out of pairing. */
+      if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return this._json(res, 415, { ok: false, error: 'JSON only' }, req);
       // brute-force throttle PER CLIENT (max 10/min) — one bad actor can no
       // longer lock the real user out of pairing.
       const now = Date.now();
@@ -244,7 +247,8 @@ class SyncServer {
 
     if (url === '/heartbeat' && req.method === 'POST') {
       const body = await this._readBody(req);
-      store.data.ext.version = String(body.version || '').slice(0, 20);
+      const v = String(body.version || '');
+      store.data.ext.version = /^\d{1,4}(\.\d{1,4}){0,3}$/.test(v) ? v : '';
       return this._json(res, 200, { ok: true }, req);
     }
 

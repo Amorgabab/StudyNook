@@ -256,10 +256,10 @@ class SessionEngine {
   static recoverable(st) {
     if (!st || !st.active) return { ok: false, why: 'no active session' };
     if (!['focus', 'short', 'long'].includes(st.phase)) return { ok: false, why: 'unknown phase in saved state' };
-    if (st.phase === 'focus' && st.running) {
-      const rem = SessionEngine._remAtSave(st);
-      if (rem <= 0) return { ok: false, why: 'the focus round finished while the app was closed' };
-    }
+    /* A running focus saved with 0 s left is NOT dropped: the save happens on the tick that ends the round, so a
+       kill in that window always looks like this. restore() brings it back with 0 s left and the first tick ends it
+       as a completed round (or main.js calls finishCreditedRound() when data.json already has the credit). Dead
+       time never counts, so a round cannot "finish while the app was closed". */
     return { ok: true };
   }
 
@@ -317,7 +317,7 @@ class SessionEngine {
       roundIdx: Math.max(0, Number(st.roundIdx) || 0),
       rounds: Math.max(1, Number(st.rounds) || 4),
       roundOffset: Math.max(0, Number(st.roundOffset) || 0),
-      roundsPerSet: Math.max(1, Number(st.roundsPerSet) || Number(st.rounds) || 4),
+      roundsPerSet: Math.max(1, Number(st.roundsPerSet) || Number((this.hooks.getSettings() || {}).rounds) || 4),   // older saves: the setting, not the plan length
       startedAt: Number(st.startedAt) || Date.now(),
       sessionFocusSec: liveFocus ? Math.max(0, accum - phaseBanked) : accum,
       phaseAccumStart: Math.max(0, accum - phaseBanked),

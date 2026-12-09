@@ -245,6 +245,9 @@ select.input { cursor: pointer; padding-inline-end: 8px; }
 .stepper input { width: 52px; height: 100%; border: none; border-inline: 1px solid var(--border); background: transparent; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
 .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper-unit { margin-inline-start: var(--s-2); font-size: 13px; color: var(--text-muted); }
+/* the box clips its children (overflow: hidden), so the keyboard focus ring goes on the whole stepper */
+.stepper:focus-within { border-color: var(--accent); box-shadow: var(--focus-ring); }
+.stepper button:focus-visible, .stepper input:focus-visible { box-shadow: none; background: var(--surface-2); }
 
 .switch { position: relative; width: 40px; height: 24px; border-radius: 999px; background: var(--border-strong); flex: 0 0 auto; transition: background .22s var(--ease), box-shadow .15s var(--ease); }
 .switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: inset-inline-start .3s var(--spring), width .18s var(--ease); }
@@ -294,7 +297,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 .callout.warning .icon { color: var(--warning); }
 .callout.success { background: var(--success-soft); border-color: transparent; }
 .callout.success .icon { color: var(--success); }
-.callout .grow > b { display: block; color: var(--text); font-weight: 600; }
+.callout .callout-title { display: block; color: var(--text); font-weight: 600; }
 
 .progress { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .progress > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .4s var(--ease); }
@@ -442,7 +445,7 @@ svg.mochi-svg .m-body { animation: breathe 3.6s ease-in-out infinite; transform-
 .task-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-1); }
 .task-summary { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(135px,185px) auto; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--s-6); }
 .task-name { display: grid; gap: var(--s-2); min-width: 0; justify-items: start; }
-.task-title { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; text-align: start; }
+.task-title { justify-self: stretch; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; text-align: start; unicode-bidi: plaintext; }   /* aligned by the title's own script, like the Notes list */
 .task-subject { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 .task-progress { display: grid; gap: var(--s-1); min-width: 0; }
 .progress-label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); color: var(--text-muted); font-size: 12px; font-weight: 500; }

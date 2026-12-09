@@ -17,6 +17,19 @@
 
 const processes = require('./processes.js');
 const planner = require('./planner.js');
+const catalog = require('../shared/catalog.js');
+const fs = require('fs');
+const longPaths = new Map();
+/** The long form of an 8.3 short path (cached; the path itself if it cannot be resolved). */
+function longPath(p) {
+  if (!longPaths.has(p)) {
+    let v = p;
+    try { v = fs.realpathSync.native(p); } catch (e) { /* gone or unreadable: compare as given */ }
+    if (longPaths.size > 500) longPaths.clear();
+    longPaths.set(p, v);
+  }
+  return longPaths.get(p);
+}
 
 class Guardian {
   /**
@@ -69,13 +82,42 @@ class Guardian {
   }
 
   /* list/kill go through hooks when provided (tests), real OS otherwise */
-  _usesPaths() {
+  /** Allow mode during an Iron focus: the blocklist still closes its apps (planner `alsoBlock`). */
+  _alsoBlock(g) { return (g || this.effCfg()).mode === 'allow' && this._ironActive(); }
+  /** The lists a scan reads: the one for the mode, plus the blocklist in allow mode during Iron. */
+  _activeLists(g) {
     const apps = this.hooks.store.data.apps;
-    const list = this.effCfg().mode === 'allow' ? apps.allow : apps.block;   // only the list in use: block mode with path-picked allow entries keeps the fast list
-    return this.platform === 'win32' && (list || []).some(e => e.enabled !== false && e.paths?.length);
+    g = g || this.effCfg();
+    return g.mode === 'allow' ? [apps.allow].concat(this._alsoBlock(g) ? [apps.block] : []) : [apps.block];
   }
-  _list(windows) { return this.hooks.listProcesses ? this.hooks.listProcesses() : (this._usesPaths() ? processes.listIdentifiedShared() : windows ? processes.listProcessesWindowedShared() : processes.listProcessesShared()); }   // decide: may reuse a ≤1.5 s old list; `windows` also marks which programs have a visible window
-  _listFresh() { return this.hooks.listProcesses ? this.hooks.listProcesses() : this._usesPaths() ? processes.listIdentifiedProcesses() : processes.listProcesses(); }          // about to kill: always fresh
+  /** Program names of enabled path-picked entries in the lists in use (Windows only). */
+  _pathNames() {
+    const names = new Set();
+    if (this.platform !== 'win32') return names;
+    for (const list of this._activeLists()) for (const e of (list || [])) {
+      if (e.enabled === false || !Array.isArray(e.paths)) continue;
+      for (const p of e.paths) { const n = catalog.normalizeProcName(p); if (n) names.add(n); }
+    }
+    return names;
+  }
+  _usesPaths() { return this._pathNames().size > 0; }
+  /* The quick list (tasklist) comes first. PowerShell's slower list with each program's path is read only when a
+     running program has the name of a path-picked entry: a path rule cannot match anything else. */
+  async _withPaths(rows, identified) {
+    const names = this._pathNames();
+    if (!(names.size && rows.some((r) => names.has(r.norm)))) return rows;
+    /* Get-Process can report an 8.3 short path (C:\Users\RUNNER~1\...) while the picked path is the long form. */
+    return (await identified()).map((r) => r && typeof r.exe === 'string' && /~\d/.test(r.exe) ? { ...r, exe: longPath(r.exe) } : r);
+  }
+  async _list(windows) {   // decide: may reuse a ≤1.5 s old list; `windows` also marks which programs have a visible window
+    if (this.hooks.listProcesses) return this.hooks.listProcesses();
+    const rows = await (windows ? processes.listProcessesWindowedShared() : processes.listProcessesShared());
+    return this._withPaths(rows, () => processes.listIdentifiedShared());
+  }
+  async _listFresh() {   // about to kill: always fresh
+    if (this.hooks.listProcesses) return this.hooks.listProcesses();
+    return this._withPaths(await processes.listProcesses(), () => processes.listIdentifiedProcesses());
+  }
   _kill(pid) { return this.hooks.killProcess ? this.hooks.killProcess(pid) : processes.killProcess(pid); }
 
   isArmed() {
@@ -153,7 +195,8 @@ class Guardian {
     const label = pend ? pend.label : norm;
     this.hooks.hideReminder && this.hooks.hideReminder();
     this.pendingReminder = null;
-    const { closed, failed } = await this._close(norms, pend?.scoped ? pend.pids : null, !!pend?.scoped);
+    /* Only the processes the card named: in allow mode a background copy without a window must stay open. */
+    const { closed, failed } = await this._close(norms, pend && Array.isArray(pend.pids) && pend.pids.length ? pend.pids : null, !!pend?.scoped);
     this._report(label, norms, closed, failed);
     if (closed && !failed.length) this.warned.delete(label);
     return closed;
@@ -171,7 +214,7 @@ class Guardian {
       if (!scoped) return rows;
       if (!this.isArmed()) return [];
       const mode = this.effCfg().mode;
-      return planner.chooseTargets(rows,{ ...this.hooks.store.data.apps, mode, platform: this.platform, selfPid: process.pid, requireWindow: mode === 'allow' });
+      return planner.chooseTargets(rows,{ ...this.hooks.store.data.apps, mode, platform: this.platform, selfPid: process.pid, requireWindow: mode === 'allow', alsoBlock: this._alsoBlock() });
     };
     const targets = planner.chooseTargets(applyRules(fresh).filter((p) => norms.includes(p.norm) && (!pids || pids.includes(p.pid))), {
       mode: 'block', block, allow: [], allowOnce: {}, platform: this.platform, selfPid: process.pid
@@ -239,9 +282,7 @@ class Guardian {
       mode needs an enabled allowed app (an empty allowlist closes nothing, see planner.js).
       With nothing to match, listing every running program every few seconds is pure waste. */
   _hasWork(g) {
-    const apps = this.hooks.store.data.apps;
-    const list = g.mode === 'allow' ? apps.allow : apps.block;
-    return (list || []).some((e) => e.enabled !== false && (e.procs || []).some((p) => String(p || '').trim()));
+    return this._activeLists(g).some((list) => (list || []).some((e) => e.enabled !== false && (e.procs || []).some((p) => String(p || '').trim())));
   }
 
   async scan() {
@@ -264,7 +305,8 @@ class Guardian {
         allowOnce: d.apps.allowOnce,
         platform: this.platform,
         selfPid: process.pid,
-        requireWindow: win
+        requireWindow: win,
+        alsoBlock: this._alsoBlock(g)
       });
       /* A program we already failed to close (it runs as administrator) is not retried every
          scan: the card says to close it by hand, at most every 90 s. Forget pids that ended. */

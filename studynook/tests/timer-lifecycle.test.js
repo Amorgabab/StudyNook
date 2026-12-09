@@ -111,8 +111,13 @@ suite('Timer lifecycle: credit, clock changes, recovery', () => {
     const st = await call('session:start', { taskId: task.id, useTaskTime: true });
     assert.equal(st.totalSec, 20 * 60);
     session.stop({ abandon: true });
+    /* A used-up plan starts a normal session for the task (it used to do nothing, so Start looked broken). */
     task.studiedMin = 60;
-    assert.equal((await call('session:start', { taskId: task.id, useTaskTime: true })).active, false);
+    const after = await call('session:start', { taskId: task.id, useTaskTime: true, mode: 'free', freeMin: 30 });
+    assert.equal(after.active, true);
+    assert.equal(after.totalSec, 30 * 60);
+    assert.equal(after.taskId, task.id);
+    session.stop({ abandon: true });
   });
 });
 

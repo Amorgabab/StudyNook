@@ -46,16 +46,17 @@ function registerIpc(ctx) {
 
   /* ---- sessions ---- */
   H('session:start', (p) => {
-    ctx.gateCleared = false;
     const task = p.taskId ? store.data.tasks.find((t) => t.id === p.taskId) : null;
-    const plan = p.useTaskTime && task && !task.done ? TaskProgress.measure(task, null, store.data.settings.timer.rounds) : null;
-    if (session.isActive()) return session.publicState();   // a double click must not replace the live session
-    /* Task time = what is LEFT of the plan, for both kinds: rounds still to do, or minutes still to study. */
-    const left = plan ? Math.max(0, plan.goal - plan.actual) : null;
-    if (left === 0) return session.publicState();
+    let plan = p.useTaskTime && task && !task.done ? TaskProgress.measure(task, null, store.data.settings.timer.rounds) : null;
+    if (session.isActive()) return session.publicState();   // a double click must not replace the live session (nor re-arm the close gate)
+    ctx.gateCleared = false;
+    /* Task time = what is LEFT of the plan, for both kinds: rounds still to do, or minutes still to study.
+       A plan that is used up starts a normal session for the task instead of doing nothing. */
+    if (plan && plan.goal - plan.actual <= 0) plan = null;
+    const left = plan ? plan.goal - plan.actual : null;
     const plannedRounds = plan && !plan.free ? left : null;
-    const mode = plan ? (plan.free ? 'free' : 'pomodoro') : p.mode || 'pomodoro';
-    const st = session.start({ mode, plannedRounds, roundOffset: plannedRounds ? plan.actual % store.data.settings.timer.rounds : 0, freeMin: TaskProgress.clampMin(plan?.free ? left : p.freeMin, 0), taskId: p.taskId || null, label: task ? task.text : (p.label || '') });
+    const mode = plan ? (plan.free ? 'free' : 'pomodoro') : (p.mode === 'free' ? 'free' : 'pomodoro');
+    const st = session.start({ mode, plannedRounds, roundOffset: plannedRounds ? plan.actual % store.data.settings.timer.rounds : 0, freeMin: TaskProgress.clampMin(plan?.free ? left : p.freeMin, 0), taskId: p.taskId || null, label: String(task ? task.text : (p.label || '')).slice(0, 200) });
     store.mutate((d) => addFeed(d, { kind: 'info', text: T(task ? 'main.feed.startedTask' : 'main.feed.started', { mode: T(st.mode === 'free' ? 'home.mode.free' : 'home.mode.pomodoro'), task: task && task.text }) }));
     pushSnapshot();
     return st;
@@ -110,16 +111,18 @@ function registerIpc(ctx) {
             else if (k === 'ironLockDays') v = num(v, 1, 1, 365);
             else if (k === 'mode') v = (v === 'free' || v === 'pomodoro') ? v : 'pomodoro';
             else if (k === 'iron' || k === 'strict' || k === 'autoStartBreaks' || k === 'autoStartFocus') v = !!v;
-            else if (k === 'ironLockedUntil') v = num(v, 0, 0, 8.64e15);
+            else continue;   // ironLockedUntil only changes through Iron.applyIron; unknown keys are not stored
           } else if (p.section === 'guardian') {
             if (k === 'enabled' || k === 'onlyDuringSessions') v = !!v;
             else if (k === 'mode') v = (v === 'allow') ? 'allow' : 'block';
             else if (k === 'action') v = ['gentle', 'instant', 'remind'].includes(v) ? v : 'gentle';
             else if (k === 'graceSec') v = num(v, 15, 1, 600);
             else if (k === 'scanSec') v = num(v, 3, 1, 60);
+            else continue;
           } else if (p.section === 'sound') {
             if (k === 'ui' || k === 'chimes') v = !!v;
             else if (k === 'volume') v = num(v, 0.6, 0, 1);
+            else continue;
           } else if (p.section === 'idle') {
             if (k === 'enabled') v = !!v;
             else if (k === 'afterMin') v = num(v, 15, 2, 60);
@@ -131,6 +134,7 @@ function registerIpc(ctx) {
           else if (k === 'language') v = Prefs.normLang(v);
           else if (k === 'dailyGoalMin') v = num(v, 120, 0, 720);
           else if (k === 'miniWindow' || k === 'bridgeAllowOrigins' || k === 'startWithWindows' || k === 'closeToTray' || k === 'confirmTaskDone' || k === 'confirmIronLoosen') v = !!v;
+          else continue;
           clean[k] = v;
         }
         if (RAW_SECTIONS.includes(p.section)) {
@@ -310,7 +314,7 @@ function registerIpc(ctx) {
     if (preset) return addPreset(p, preset);
     if (p.list === 'allow' && !mayLoosen(p)) return refused();   // a new allowed app loosens the guard
     const list = p.list === 'allow' ? 'allow' : 'block';
-    const entry = { id: 'a' + Date.now() + Math.floor(Math.random() * 999), label: String(p.label || '').slice(0, 60), emoji: p.emoji || '📦', procs: (p.procs || []).map((x) => catalog.normalizeProcName(x)).filter(Boolean), enabled: true };
+    const entry = { id: 'a' + Date.now() + Math.floor(Math.random() * 999), label: String(p.label || '').slice(0, 60), emoji: typeof p.emoji === 'string' && p.emoji ? p.emoji.slice(0, 8) : '📦', procs: (p.procs || []).map((x) => catalog.normalizeProcName(x)).filter(Boolean), enabled: true };
     if (!entry.label || !entry.procs.length) return null;
     store.mutate((d) => { d.apps[list].push(entry); });
     pushSnapshot();
@@ -325,8 +329,10 @@ function registerIpc(ctx) {
     const list = p.list === 'allow' ? 'allow' : 'block';
     const entry = { id: 'a' + Date.now(), label: c.label, emoji: c.emoji || '📦', procs, enabled: true, catalogId: c.id };
     const existing = store.data.apps[list].find(e => e.catalogId === c.id);
-    if (existing && (existing.enabled !== false || list === 'allow')) return existing;
-    if (existing) { store.mutate(d => { const e = d.apps.block.find(x => x.id === existing.id); if (e) e.enabled = true; }); pushSnapshot(); return existing; }   // re-adding a switched-off blocked preset switches it back on (tightening)
+    if (existing && existing.enabled !== false) return existing;
+    /* Re-adding a switched-off preset switches it back on: free for the blocklist (tightening), and for the
+       allowlist only after mayLoosen above. */
+    if (existing) { store.mutate(d => { const e = d.apps[list].find(x => x.id === existing.id); if (e) e.enabled = true; }); pushSnapshot(); return existing; }
     store.mutate(d => { d.apps[list].push(entry); });
     pushSnapshot();
     return entry;
@@ -474,7 +480,7 @@ function registerIpc(ctx) {
     if (res.canceled || !res.filePaths.length) return { ok: true, added: 0, rejected: [] };
     return attachFiles(p.id, res.filePaths);
   });
-  H('notes:attachPaths', (p) => attachFiles(p.id, Array.isArray(p.paths) ? p.paths.filter((x) => typeof x === 'string' && x) : []));
+  H('notes:attachPaths', (p) => attachFiles(p.id, Array.isArray(p.paths) ? p.paths.filter((x) => typeof x === 'string' && x && SourceData.localPath(x)) : []));   // no network paths
   H('notes:openAttachment', async (p) => {
     const n = noteById(p.id);
     const a = n && (n.attachments || []).find((x) => x.id === p.att);
@@ -536,13 +542,21 @@ function registerIpc(ctx) {
     if (clone.ext) { clone.ext.token = ''; clone.ext.code = ''; }
     return JSON.stringify(clone, null, 2);
   });
+  /* Import and Reset would replace the Iron self-lock and the guarded lists, skipping the 60-second wait. */
+  const ironHoldsData = () => Iron.isLocked(store.data.settings.timer.ironLockedUntil, Date.now()) || listsFrozenNow();
   H('data:import', (p) => {
     if (session && session.isRunning()) { broadcast('data-blocked', {}); return false; }
+    if (ironHoldsData()) { broadcast('data-blocked', { iron: true }); return false; }
     try {
       const obj2 = JSON.parse(String(p.json || ''));
-      if (!obj2 || typeof obj2 !== 'object') throw new Error('bad');
+      if (!obj2 || typeof obj2 !== 'object' || Array.isArray(obj2)) throw new Error('bad');
       const { withDefaults, sanitizeData } = require('./store.js');
-      store.data = sanitizeData(withDefaults(obj2));
+      const next = sanitizeData(withDefaults(obj2));
+      /* The pairing and the bridge stay this app's own: an export carries no token (so taking the file's would
+         unpair the extension for good), and a crafted file must not set a known token or open the bridge to web pages. */
+      next.ext = Object.assign({}, next.ext, { token: store.data.ext.token, code: store.data.ext.code });
+      next.settings.bridgeAllowOrigins = !!store.data.settings.bridgeAllowOrigins;
+      store.data = next;
       store.saveNow();
       NoteFiles.pruneAttachments(ATTACH_DIR, store.data.notes);   // PDFs of notes the import replaced
       pushSnapshot();
@@ -551,6 +565,7 @@ function registerIpc(ctx) {
   });
   H('data:reset', () => {
     if (session && session.isRunning()) { broadcast('data-blocked', {}); return false; }
+    if (ironHoldsData()) { broadcast('data-blocked', { iron: true }); return false; }
     const { defaultData } = require('./store.js');
     store.data = defaultData();
     store.saveNow();

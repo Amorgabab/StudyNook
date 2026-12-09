@@ -10,7 +10,7 @@
         { ol: [
           'Ouvrez **Tâches** et ajoutez ce que vous voulez étudier (facultatif).',
           'Dans **Concentration**, choisissez **Pomodoro** (tours avec pauses) ou **Concentration libre** (un seul bloc de la durée voulue).',
-          'Choisissez une tâche dans la liste **Tâche** si vous voulez que le temps lui soit compté.',
+          'Choisissez une tâche dans la liste **Tâches** si vous voulez que le temps lui soit compté.',
           'Appuyez sur **Commencer**. Le minuteur continue même si vous masquez la fenêtre.'
         ] },
         { h: 'Activer le blocage' },
@@ -124,7 +124,7 @@
           '**Pomodoro** : indiquez le nombre de Pomodoros prévus (1–8). Un Pomodoro est une série des tours réglés dans **Réglages → Minuteur** (4 par défaut) : 2 Pomodoros font 8 tours. **Utiliser la durée de la tâche** planifie les tours restants, et les points montrent où vous en êtes dans la série.',
           '**Sources** : joignez des liens vers des vidéos de cours, des articles ou des pages de manuel et ouvrez-les en un clic. Une page liée reste ouverte pendant la concentration, même si son site est bloqué (pendant Iron, lier une page bloquée demande d’abord l’attente de 60 secondes).'
         ] },
-        { p: 'Choisissez une tâche dans la liste **Tâche** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },
+        { p: 'Choisissez une tâche dans la liste **Tâches** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },
         { h: 'Notes' },
         { p: 'Les notes sont en texte brut et s’enregistrent automatiquement pendant que vous tapez. Elles sont stockées avec le reste de vos données sur cet ordinateur.' },
         { ul: [

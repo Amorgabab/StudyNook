@@ -28,6 +28,7 @@ const installKey = (k) => k.replace(/\\app-\d+(?:\.\d+)+(?=\\)/gi, '\\app-*').re
  *   platform:  'win32' | 'darwin' | 'linux'
  *   selfPid:   number  (our own PID — never touch)
  *   requireWindow: boolean  (allow mode: only close processes with hasWindow === true)
+ *   alsoBlock: boolean  (allow mode during an Iron focus: enabled blocklist entries still close)
  * @returns {Array<{pid, name, norm, label, reason}>}
  */
 function chooseTargets(procs, opts) {
@@ -75,7 +76,11 @@ function chooseTargets(procs, opts) {
   /* Allow mode with nothing allowed would close EVERY program (editor, notes,
      PDF reader…) and throw away unsaved work. That is never what an empty
      list means — treat it as "nothing to enforce yet". */
-  if (opts.mode !== 'block' && allowNames.size === 0 && allowPaths.size === 0) return [];
+  const allowEmpty = allowNames.size === 0 && allowPaths.size === 0;
+  /* alsoBlock (an Iron focus in allow mode): the blocklist still closes its apps, so switching the mode, which
+     stays free, cannot be used to stop all blocking with an empty allowlist. */
+  const alsoBlock = opts.mode !== 'block' && !!opts.alsoBlock;
+  if (opts.mode !== 'block' && allowEmpty && !alsoBlock) return [];
 
   const targets = [];
   const seen = new Set();
@@ -87,15 +92,16 @@ function chooseTargets(procs, opts) {
     /* Allow mode on Windows only closes programs you can see (a visible window). Background and
        tray programs are not "distractions you opened", and the names we never kill are only a
        short list. If we could not tell (hasWindow missing), leave the program alone. */
-    if (opts.mode !== 'block' && opts.requireWindow && p.hasWindow !== true) continue;
     if (seen.has(p.pid)) continue;
     const exe = pathKey(p.exe);
     let hit = null;
-    if (opts.mode === 'block') {
+    if (opts.mode === 'block' || alsoBlock) {
       if (exe && blockPaths.has(installKey(exe))) hit = { label: blockPaths.get(installKey(exe)), reason: 'blocklist' };
       else if (!exe && blockByNameWhenUnknown.has(p.norm)) hit = { label: blockByNameWhenUnknown.get(p.norm), reason: 'blocklist' };
       else if (blockNames.has(p.norm)) hit = { label: blockNames.get(p.norm), reason: 'blocklist' };
-    } else {
+    }
+    if (!hit && opts.mode !== 'block' && !allowEmpty) {
+      if (opts.requireWindow && p.hasWindow !== true) continue;
       if (!exe && unknownAllowedNames.has(p.norm)) continue;
       if (!allowNames.has(p.norm) && !(exe && allowPaths.has(installKey(exe)))) hit = { label: p.name, reason: 'not-on-allowlist' };
     }

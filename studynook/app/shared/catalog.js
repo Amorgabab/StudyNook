@@ -18,7 +18,7 @@
     { id: 'discord',    label: 'Discord',           emoji: '💬', procs: { win: ['discord', 'discordptb', 'discordcanary'], mac: ['discord'], linux: ['discord'] } },
     { id: 'steam',      label: 'Steam',             emoji: '🎮', procs: { win: ['steam', 'steamwebhelper', 'gameoverlayui', 'steamerrorreporter'], mac: ['steam'], linux: ['steam'] } },
     { id: 'epic',       label: 'Epic Games',        emoji: '', procs: { win: ['epicgameslauncher', 'epicwebhelper'], mac: ['epicgameslauncher'], linux: [] } },
-    { id: 'minecraft',  label: 'Minecraft',         emoji: '⛏️', procs: { win: ['minecraft.windows', 'minecraft launcher', 'javaw'], mac: ['minecraft launcher'], linux: ['minecraft-launcher', 'java'] } },
+    { id: 'minecraft',  label: 'Minecraft',         emoji: '⛏️', procs: { win: ['minecraft.windows', 'minecraft launcher', 'minecraftlauncher'], mac: ['minecraft launcher'], linux: ['minecraft-launcher'] } },   // not javaw/java: that closed every Java program (BlueJ, student projects); pick the game's install for a path rule
     { id: 'roblox',     label: 'Roblox',            emoji: '🧱', procs: { win: ['robloxplayerlauncher', 'robloxplayerbeta', 'robloxstudiobeta'], mac: ['roblox'], linux: [] } },
     { id: 'lol',        label: 'League of Legends', emoji: '🏹', procs: { win: ['league of legends', 'leagueclient', 'leagueclientux', 'riotclientservices'], mac: ['league of legends'], linux: [] } },
     { id: 'valorant',   label: 'Valorant',          emoji: '🎯', procs: { win: ['valorant-win64-shipping', 'valorant', 'riotclientservices'], mac: [], linux: [] } },
@@ -95,7 +95,7 @@
      carry 'agent' (Battle.net) or 'microsoft.media.player' (Netflix): those closed other vendors' agents and the
      Windows Media Player that lecture videos play in. */
   const GENERIC = ['java', 'javaw', 'agent', 'python', 'pythonw', 'node', 'electron', 'microsoft.media.player', 'update', 'launcher', 'helper'];
-  const DROPPED_ALIASES = { battlenet: ['agent'], netflix: ['microsoft.media.player'] };
+  const DROPPED_ALIASES = { battlenet: ['agent'], netflix: ['microsoft.media.player'], minecraft: ['javaw', 'java'] };
   function presetForProcesses(names, plat) {
     const procs = names.map(normalizeProcName).filter(Boolean);
     if (!procs.length || procs.some((p) => GENERIC.includes(p))) return null;

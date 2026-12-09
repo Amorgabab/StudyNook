@@ -70,6 +70,7 @@
 
   /* toasts */
   'toast.closeBlocked.t': 'An Iron session is running', 'toast.closeBlocked.d': 'Iron keeps StudyNook open until the session ends. Pausing stops the clock but does not unlock closing.',
+  'toast.dataIron.t': 'Data is locked by Iron', 'toast.dataIron.d': 'Import and Reset come back when the Iron lock ends.',
   'toast.dataBlocked.t': 'Data is locked during a session', 'toast.dataBlocked.d': 'Reset and import are available again when the session ends.',
   'toast.listFrozen.t': 'Wait first to loosen Iron', 'toast.listFrozen.d': 'Removing a blocked app or site, or allowing a new one, needs the 60-second wait during Iron.',
   'toast.hidden.t': 'StudyNook is still running', 'toast.hidden.d': 'The timer and blockers keep working. Open it again from the tray icon.',
@@ -331,6 +332,8 @@
   'main.toast.browserClosed.t': 'Browser closed', 'main.toast.browserClosed.d': 'Iron session: the website blocker was missing. Turn the extension back on before reopening your browser.',
   'main.toast.ironPause.t': 'Iron session', 'main.toast.ironPause.d': 'The app guard stays on while an Iron session runs.',
   'main.why.closed': 'the app was closed mid-focus', 'main.why.finished': 'the round finished while the app was closed', 'main.why.corrupt': 'the saved session could not be read',
+  'main.feed.restoredBackup': 'StudyNook’s data file was damaged, so the backup {name} was loaded. The damaged file was kept next to data.json.',
+  'main.feed.unreadable': 'StudyNook could not read its data file (another program may be holding it). Nothing will be saved this time; restart StudyNook to try again.',
   'main.feed.interrupted': 'Previous session was interrupted ({why}). {min} of focus was credited.',
   'main.feed.interruptedIron': 'Previous session was interrupted ({why}). Iron session: {min} was not credited.',
   'main.feed.restored': 'StudyNook closed unexpectedly. Your focus session continued where it left off.',

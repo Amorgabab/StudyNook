@@ -67,6 +67,7 @@
   'status.ext': 'Extension', 'status.ext.on': 'Connectée', 'status.ext.off': 'Non connectée', 'status.ext.error': 'Erreur de liaison',
 
   'toast.closeBlocked.t': 'Une session Iron est en cours', 'toast.closeBlocked.d': 'Iron garde StudyNook ouvert jusqu’à la fin de la session. La pause arrête le chrono mais ne débloque pas la fermeture.',
+  'toast.dataIron.t': 'Les données sont verrouillées par Iron', 'toast.dataIron.d': 'L’import et la réinitialisation reviennent à la fin du verrou Iron.',
   'toast.dataBlocked.t': 'Les données sont verrouillées pendant une session', 'toast.dataBlocked.d': 'La réinitialisation et l’import seront de nouveau disponibles à la fin de la session.',
   'toast.listFrozen.t': 'Attendez d’abord pour assouplir Iron', 'toast.listFrozen.d': 'Retirer une appli ou un site bloqué, ou en autoriser un nouveau, demande l’attente de 60 secondes pendant Iron.',
   'toast.hidden.t': 'StudyNook est toujours ouvert', 'toast.hidden.d': 'Le chrono et les blocages continuent. Rouvrez-le depuis l’icône de la barre des tâches.',
@@ -317,6 +318,8 @@
   'main.toast.browserClosed.t': 'Navigateur fermé', 'main.toast.browserClosed.d': 'Session Iron : le bloqueur de sites était absent. Réactivez l’extension avant de rouvrir votre navigateur.',
   'main.toast.ironPause.t': 'Session Iron', 'main.toast.ironPause.d': 'La garde des applis reste active pendant une session Iron.',
   'main.why.closed': 'l’application a été fermée pendant la concentration', 'main.why.finished': 'le tour s’est terminé pendant que l’application était fermée', 'main.why.corrupt': 'la session enregistrée était illisible',
+  'main.feed.restoredBackup': 'Le fichier de données de StudyNook était endommagé : la sauvegarde {name} a été chargée. Le fichier endommagé a été conservé à côté de data.json.',
+  'main.feed.unreadable': 'StudyNook n’a pas pu lire son fichier de données (un autre programme l’utilise peut-être). Rien ne sera enregistré cette fois ; redémarrez StudyNook pour réessayer.',
   'main.feed.interrupted': 'La session précédente a été interrompue ({why}). {min} de concentration ont été comptées.',
   'main.feed.interruptedIron': 'La session précédente a été interrompue ({why}). Session Iron : {min} n’ont pas été comptées.',
   'main.feed.restored': 'StudyNook s’est fermé de façon inattendue. Votre session a repris là où elle s’était arrêtée.',

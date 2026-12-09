@@ -10,7 +10,7 @@
         { ol: [
           'Abre **Tareas** y añade lo que quieres estudiar (opcional).',
           'En **Concentración**, elige **Pomodoro** (rondas con descansos) o **Concentración libre** (un solo bloque de la duración que quieras).',
-          'Elige una tarea en la lista **Tarea** si quieres que el tiempo cuente para ella.',
+          'Elige una tarea en la lista **Tareas** si quieres que el tiempo cuente para ella.',
           'Pulsa **Empezar**. El temporizador sigue aunque ocultes la ventana.'
         ] },
         { h: 'Activa el bloqueo' },
@@ -124,7 +124,7 @@
           '**Pomodoro**: indica cuántos Pomodoros planeas (1–8). Un Pomodoro es una serie de las rondas de **Ajustes → Temporizador** (4 por defecto), así que 2 Pomodoros son 8 rondas. **Usar tiempo de la tarea** planifica las rondas que faltan y los puntos muestran en qué punto de la serie estás.',
           '**Fuentes**: adjunta enlaces a vídeos de clase, artículos o páginas del libro y ábrelos con un clic. Una página enlazada sigue abierta durante el enfoque, aunque su sitio esté bloqueado (durante Iron, enlazar una página bloqueada pide antes la espera de 60 segundos).'
         ] },
-        { p: 'Elige una tarea en la lista **Tarea** de la página Concentración antes de empezar y la sesión contará para ella. Al marcar una tarea se pide confirmación (puedes marcar **No volver a preguntar** y reactivar la pregunta en **Ajustes → General**). Completar una tarea da 5 XP una sola vez y elimina la tarea.' },
+        { p: 'Elige una tarea en la lista **Tareas** de la página Concentración antes de empezar y la sesión contará para ella. Al marcar una tarea se pide confirmación (puedes marcar **No volver a preguntar** y reactivar la pregunta en **Ajustes → General**). Completar una tarea da 5 XP una sola vez y elimina la tarea.' },
         { h: 'Notas' },
         { p: 'Las notas son de texto sencillo y se guardan solas mientras escribes. Se almacenan con el resto de tus datos en este equipo.' },
         { ul: [

@@ -7,10 +7,11 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
-## Unreleased (Tasks update)
+## 1.7.0 (Tasks update)
 
-Not published yet. Data saved by this version is not meant to be opened by 1.6.2 again: 1.6.2 drops
-app, file and folder sources.
+**No downgrade.** Data saved by 1.7.0 is not meant to be opened by 1.6.2 again: 1.6.2 drops app, file
+and folder sources and reads a task's Pomodoros as single rounds. If you do go back and make tasks in
+1.6.2, 1.7.0 recognises those tasks when you upgrade again and keeps their round goals.
 
 - **A Tasks page.** Tasks are created in a dialog (name, subject, Free time or Pomodoro), shown as cards
   with a progress bar, and carry study sources: websites, files, folders and installed programs.
@@ -45,7 +46,26 @@ app, file and folder sources.
   web request before it leaves the PC (logged as `network-blocked` in `lifecycle.log`), website sources
   show a globe instead of downloading the site's icon, and network-drive paths (`\\server\share`) are
   refused as sources and app rules, and dropped from imported data. The extension still talks to the
-  app on 127.0.0.1, and a study link you click opens in your own browser.
+  app on 127.0.0.1, and a study link you click opens in your own browser. The installed-programs scan
+  skips network paths too, and pages from a network share are not opened.
+- **Iron's lock covers Import and Reset.** While the multi-day lock runs (or Iron guards your lists),
+  Settings → Data → Import and Reset are unavailable, so they cannot clear the lock or empty the lists.
+  During an Iron focus, switching the app guard to Allowlist no longer stops it closing blocked apps.
+- **Importing your own export keeps the extension paired.** Exports never carry the pairing token, and
+  importing one used to leave the extension unable to pair again. An import cannot set the token or open
+  the bridge to web pages either, and web pages can no longer use up the pairing attempts.
+- **Start always starts.** Once a task's planned time is used up, Start begins a normal session for the
+  task instead of doing nothing.
+- **A round that ends at the moment the app is killed** is restored and counted once as a finished
+  round, with its break, instead of being dropped as an unfinished one.
+- **A locked data.json is left alone.** If another program holds the file at startup, StudyNook no
+  longer replaces it with an older backup; when a backup really is loaded, the activity feed says which.
+  Backups are now also made while StudyNook stays open for days, and a profile that only blocks websites
+  is backed up too.
+- **The Minecraft preset no longer closes every Java program** (BlueJ, school projects). Pick the
+  game's install from the app picker to block the Java edition by its location.
+- **Keyboard focus shows on steppers**, Help notes keep bold words in their sentence, and Settings →
+  Focus timer allows the full 1–599 minutes.
 
 ## 1.6.2
 
