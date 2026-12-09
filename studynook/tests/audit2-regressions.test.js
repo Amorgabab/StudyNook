@@ -251,7 +251,7 @@ suite('Second audit: persistence', () => {
   test('the extension copy is judged by ended sessions, not by finished-round rows', () => {
     const main = fs.readFileSync(path.join(__dirname, '..', 'app', 'main', 'main.js'), 'utf8');
     assert.match(main, /store\.data\.endedStarts/);
-    assert.match(main, /filter\(\(x\) => x && !x\.completed\)/);
+    assert.doesNotMatch(main, /const endedStarts = \(store\.data\.sessions/);
     assert.deepEqual(sanitizeData(withDefaults({ endedStarts: [5, 'x', -1, 7] })).endedStarts, [5, 7]);
   });
   test('website sources saved by 1.6.2 survive the stricter link rules', () => {

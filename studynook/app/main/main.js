@@ -183,9 +183,10 @@ function recoverInterruptedSession() {
     no session and its own copies are gone: someone deleted session.json and the seal. */
 function restoreFromExtension(keep) {
   if (!session || session.isActive()) return false;
-  /* Ended sessions: the record kept since 1.7.0, plus the early-end rows older builds logged. A finished
-     round's row (completed) shares its session's start and does not mean the session ended. */
-  const endedStarts = (store.data.endedStarts || []).concat((store.data.sessions || []).filter((x) => x && !x.completed).map((x) => Number(x.start)));
+  /* Ended sessions, recorded when each one ends. History rows cannot tell: a finished or skipped round logs a
+     row with its session's start while the session goes on. (Sessions that ended before 1.7.0 are older than
+     the staleness limit, which acceptExtensionCopy checks too.) */
+  const endedStarts = store.data.endedStarts || [];
   const sealRes = seal ? seal.load() : { ok: false, why: 'missing' };
   if (!Seal.acceptExtensionCopy(keep, sealRes, endedStarts, Date.now(), STALE_MS)) return false;
   if (!SessionEngine.recoverable(keep).ok) return false;
