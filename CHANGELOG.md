@@ -7,6 +7,12 @@ extension has its own version number (see `studynook/extension/manifest.json`).
 The commit history before 1.5.1 is rough (bulk uploads and auto-generated titles). This file is
 the readable version of it.
 
+## Unreleased
+
+- **Help and the welcome tour match 1.7.0.** The tour's Tasks step now points at the Tasks page, and Help says
+  that Import and Reset wait while Iron holds your data, that only an Iron session is reopened by the helper,
+  and that study sources can be files, folders and programs.
+
 ## 1.7.0 (Tasks update)
 
 **No downgrade.** Data saved by 1.7.0 is not meant to be opened by 1.6.2 again: 1.6.2 drops app, file

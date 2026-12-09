@@ -295,7 +295,7 @@
   'tour.5.t': 'Tu compañero', 'tour.5.d': 'Tu compañero crece a medida que suma tu tiempo de concentración. Haz clic en él para que suelte unos corazones. Puedes cambiarle el nombre en Ajustes.',
   'tour.6.t': 'Tu racha', 'tour.6.d': 'La llama cuenta tus días de concentración seguidos.',
   'tour.7.t': 'Sigue tu progreso', 'tour.7.d': 'La página Progreso muestra tu historial, tu nivel y tus logros. La Ayuda lo explica todo con detalle.',
-  'tour.8.t': 'Tareas y notas', 'tour.8.d': 'Guarda aquí tus tareas y tus notas de texto. Las notas se guardan mientras escribes y puedes adjuntar PDF.',
+  'tour.8.t': 'Tareas y notas', 'tour.8.d': 'Planifica lo que vas a estudiar en la página Tareas: cada tarea muestra su progreso y abre sus fuentes de estudio con un clic. Notas, la página siguiente, guarda tu texto mientras escribes y admite PDF.',
   'tour.9.t': 'Mantén el control', 'tour.9.d': 'En Ajustes puedes activar una sesión Iron: una promesa que exige, para terminar antes una sesión, esperar 60 segundos y escribir una frase. También está el minitemporizador flotante: arrástralo por la píldora y haz clic en el icono redondo para abrir StudyNook.',
   'tour.10.t': 'Todo listo', 'tour.10.d': 'Eso es todo. Repite este recorrido desde Ajustes, en Acerca de, y abre la Ayuda para ver guías de cada función. StudyNook guarda todo en este equipo.',
   'tour.skip': 'Omitir', 'tour.finish': 'Empezar',

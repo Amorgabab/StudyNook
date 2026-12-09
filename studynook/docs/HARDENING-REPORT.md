@@ -1,5 +1,7 @@
 # StudyNook — Production Hardening Report
 
+> Historical report from app 1.2.2. Later hardening (the local-only network guard, Import and Reset refused under Iron, the bridge-token import fix) is in `CHANGELOG.md` under 1.7.0, and the current rules are in `CLAUDE.md`.
+
 Baseline: app v1.2.1 / extension v1.3.1 → after hardening: app v1.2.2 / extension v1.3.2.
 Method: Preserve → Inspect → Verify → Harden → Polish. No rewrites, no architecture changes.
 

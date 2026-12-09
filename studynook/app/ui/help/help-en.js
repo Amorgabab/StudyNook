@@ -124,7 +124,7 @@
           '**Subject**: choose from the subjects in **Settings → General**.',
           '**Free time**: set the minutes you expect (5–599). **Use task time** on the Focus page starts a Free focus for the minutes still left.',
           '**Pomodoro**: set how many Pomodoros you plan (1–8). One Pomodoro is one set of the rounds in **Settings → Focus timer** (4 by default), so 2 Pomodoros are 8 focus rounds. **Use task time** plans the rounds still left, and the dots show where you are in the set.',
-          '**Sources**: attach links to lecture videos, papers or textbook pages and open them with one click. A linked page stays open during focus, even when its site is blocked (during Iron, linking a blocked page asks for the 60-second wait first).'
+          '**Sources**: attach what you study from (websites such as lecture videos, files, folders and installed programs) and open them with one click from the task card. A linked page stays open during focus, even when its site is blocked (during Iron, linking a blocked page asks for the 60-second wait first).'
         ] },
         { p: 'Select a task in the **Tasks** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },
         { h: 'Notes' },
@@ -175,7 +175,7 @@
     },
     {
       id: 'data', icon: 'database', title: 'Data & privacy',
-      lead: 'StudyNook has no account and sends nothing to the internet. All data stays in one folder on your computer.',
+      lead: 'StudyNook has no account and makes no internet connections of its own. All data stays in one folder on your computer.',
       blocks: [
         { h: 'Files' },
         { table: { head: ['File', 'Contents'], rows: [
@@ -187,9 +187,9 @@
         ] } },
         { p: 'Open the folder from **Settings → Data & privacy → Open data folder**.' },
         { h: 'Export and import' },
-        { p: '**Export** downloads everything as a JSON file, without the extension pairing secret. **Import** replaces your data with an exported file. Import and reset are unavailable while a session runs.' },
+        { p: '**Export** downloads everything as a JSON file, without the extension pairing secret. **Import** replaces your data with an exported file. Import and reset are unavailable while a session runs, and while Iron holds your data (the Iron lock or guarded lists).' },
         { h: 'Automatic recovery' },
-        { p: 'If StudyNook is closed or crashes during a session, a small background helper reopens it and the session continues where it left off. Ending a session normally stops the helper.' },
+        { p: 'In an Iron session, if StudyNook is closed or crashes, a small background helper reopens it and the session continues where it left off. A normal session is never reopened for you: open StudyNook again and the session continues (time while it was closed does not count). Ending a session normally stops the helper.' },
         { h: 'The browser extension' },
         { p: 'The extension talks only to StudyNook on your own computer (`127.0.0.1`, port 47470), protected by the pairing code.' }
       ]

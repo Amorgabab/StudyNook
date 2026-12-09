@@ -7,7 +7,7 @@ body:
     attributes:
       label: StudyNook version
       description: Settings → About shows it.
-      placeholder: "1.5.3"
+      placeholder: "1.7.0"
     validations: { required: true }
   - type: textarea
     id: what

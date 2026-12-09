@@ -457,7 +457,7 @@ window.App = (function () {
     { ph: 2, key: 'tour.5', icon: 'cat', view: 'home', target: ['.mochi-box'] },
     { ph: 2, key: 'tour.6', icon: 'flame', streak: true, view: 'home', target: ['#chip-streak'] },
     { ph: 2, key: 'tour.7', icon: 'chart-column', view: 'garden', target: ['.navbtn[data-view="garden"]'] },
-    { ph: 3, key: 'tour.8', icon: 'notebook-pen', view: 'notes', target: ['.navbtn[data-view="notes"]'] },
+    { ph: 3, key: 'tour.8', icon: 'list-checks', view: 'tasks', target: ['.navbtn[data-view="tasks"]'] },
     { ph: 3, key: 'tour.9', icon: 'settings', view: 'settings', target: ['.navbtn[data-view="settings"]'] },
     { ph: 3, key: 'tour.10', icon: 'circle-question-mark', view: 'home', target: null }
   ];

@@ -26,7 +26,7 @@ Free and open source · no account · no ads · no tracking
 
 ## Why StudyNook
 
-Most blockers only cover one thing, and they are easy to switch off in a weak moment. StudyNook covers the programs on your computer **and** the websites in your browser, keeps working when its window is hidden, and has an optional **Iron** mode that makes giving up take effort. It has no account, no cloud and no tracking: everything stays in one folder on your PC.
+Most blockers only cover one thing, and they are easy to switch off in a weak moment. StudyNook covers the programs on your computer **and** the websites in your browser, keeps working when its window is hidden, and has an optional **Iron** mode that makes giving up take effort. It has no account, no cloud and no tracking, and it makes no internet connections of its own: everything stays in one folder on your PC.
 
 If StudyNook helps you study, please **[give it a star](https://github.com/Amorgabab/StudyNook/stargazers)** It is free, made by one person, and stars are how other students find it.
 
@@ -34,12 +34,12 @@ If StudyNook helps you study, please **[give it a star](https://github.com/Amorg
 
 | | |
 |---|---|
-| **Focus timer** | Pomodoro rounds with breaks, or one free-focus block of any length (up to 10 hours). Keeps running from the tray, with an optional always-on-top mini timer. |
+| **Focus timer** | Pomodoro rounds with breaks, shown as round dots under the countdown, or one free-focus block of any length up to 9 h 59 min. Keeps running from the tray, with an optional always-on-top mini timer. |
 | **App guard** | Closes the programs you list while you focus. Blocklist or allowlist mode, with a warning countdown, instant close, or reminder-only. System processes are never touched, and in allowlist mode only programs with a visible window are closed (background and tray programs are left alone). |
 | **Website blocking** | A Chrome, Edge or Brave extension blocks distracting sites, including single paths such as `youtube.com/shorts`. If StudyNook is closed mid-session the extension keeps blocking until the session would have ended. Study links attached to a task always stay open. |
-| **Normal and Iron sessions** | A normal session is gentle: you can edit your lists, switch blocking off, end the session or close the app whenever you like. An Iron session is a promise to yourself: the blockers can't be paused or switched off, blocking more is instant but removing a blocked app or site (or allowing a new one) asks "Are you sure?" and then waits 60 seconds, StudyNook can't be closed until the session ends, ending early needs a 60-second cool-down and a typed sentence, and the switch stays locked for days you choose. If the extension disappears, the browser is closed after about 90 seconds. Blocklist or allowlist is your choice in both. |
+| **Normal and Iron sessions** | A normal session is gentle: you can edit your lists, switch blocking off, end the session or close the app whenever you like. Quit from the tray keeps the session, and it continues the next time you open StudyNook. An Iron session is a promise to yourself: the blockers can't be paused or switched off, blocking more is instant but removing a blocked app or site (or allowing a new one) asks "Are you sure?" and then waits 60 seconds, StudyNook can't be closed until the session ends, ending early needs a 60-second cool-down and a typed sentence, and the switch stays locked for days you choose. If the extension disappears, the browser is closed after about 90 seconds. Blocklist or allowlist is your choice in both. |
 | **Crash recovery** | In an Iron session, if the app is killed a small background helper reopens it and the session continues where it left off. After a crash in a normal session, the session continues the next time you open StudyNook. |
-| **Tasks and notes** | Tasks with subjects, estimates, planned time and study links. Plain-text notes that save as you type. |
+| **Tasks and notes** | Task cards with a subject colour, a progress bar, planned minutes or Pomodoro sets, and study sources (websites, files, folders and installed programs) that open in one click. Plain-text notes with PDF attachments that save as you type. |
 | **Progress** | XP, levels, streaks, a daily focus goal, a 13-week activity map, 24 achievements and a companion that grows with your focus time. |
 | **Made for everyone** | Light, dark, system or automatic theme. English, Arabic (full right-to-left layout), French and Spanish. Labelled controls and a visible keyboard focus. |
 
@@ -47,7 +47,7 @@ If StudyNook helps you study, please **[give it a star](https://github.com/Amorg
 
 <table>
   <tr>
-    <td><img src="docs/assets/tasks-light.png" alt="Tasks page with study progress for each task and its study sources" width="440"></td>
+    <td><img src="docs/assets/tasks-light.png" alt="Tasks page with task cards, subject colours, a progress bar for each task and its study sources" width="440"></td>
     <td><img src="docs/assets/websites-dark.png" alt="Websites page in dark mode with blocked and allowed site lists" width="440"></td>
   </tr>
   <tr>
@@ -106,6 +106,7 @@ Everything is stored as readable JSON in `studynook/data/` (or your user-data fo
 - Force-closing StudyNook during an Iron session is a speed bump, not a lock. It is relaunched, but ending every StudyNook process at once (including the hidden helper) defeats it. A normal session, or no session, is never relaunched.
 - Iron mode protects a session that exists. It cannot start one for you, and it only holds while a session is running or paused.
 - If StudyNook is closed while a focus is running, the extension keeps blocking until the session would have ended. A paused Iron focus keeps sites blocked for up to 12 hours after the last sync.
+- Import data and Reset all data are refused while a session runs and while Iron holds your data (the Iron lock or the guarded lists).
 - Attached note PDFs are stored in the data folder but are not included in Export data or the automatic backups.
 - The app closes programs you choose with a forced close, so save your work before a focus session.
 - Website blocking works in Chrome-family browsers only (Chrome, Edge, Brave).
