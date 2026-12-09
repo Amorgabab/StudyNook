@@ -94,16 +94,19 @@ function chooseTargets(procs, opts) {
        short list. If we could not tell (hasWindow missing), leave the program alone. */
     if (seen.has(p.pid)) continue;
     const exe = pathKey(p.exe);
+    const exeLong = p.exeLong ? pathKey(p.exeLong) : '';   // the long form of an 8.3 path (guardian.js), matched too
+    const inPaths = (set) => !!exe && (set.has(installKey(exe)) || (!!exeLong && set.has(installKey(exeLong))));
+    const blockPathLabel = () => blockPaths.get(installKey(exe)) || (exeLong && blockPaths.get(installKey(exeLong)));
     let hit = null;
     if (opts.mode === 'block' || alsoBlock) {
-      if (exe && blockPaths.has(installKey(exe))) hit = { label: blockPaths.get(installKey(exe)), reason: 'blocklist' };
+      if (inPaths(blockPaths)) hit = { label: blockPathLabel(), reason: 'blocklist' };
       else if (!exe && blockByNameWhenUnknown.has(p.norm)) hit = { label: blockByNameWhenUnknown.get(p.norm), reason: 'blocklist' };
       else if (blockNames.has(p.norm)) hit = { label: blockNames.get(p.norm), reason: 'blocklist' };
     }
     if (!hit && opts.mode !== 'block' && !allowEmpty) {
       if (opts.requireWindow && p.hasWindow !== true) continue;
       if (!exe && unknownAllowedNames.has(p.norm)) continue;
-      if (!allowNames.has(p.norm) && !(exe && allowPaths.has(installKey(exe)))) hit = { label: p.name, reason: 'not-on-allowlist' };
+      if (!allowNames.has(p.norm) && !inPaths(allowPaths)) hit = { label: p.name, reason: 'not-on-allowlist' };
     }
     if (hit) {
       seen.add(p.pid);

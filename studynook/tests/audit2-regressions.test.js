@@ -266,3 +266,15 @@ suite('Second audit: persistence', () => {
     assert.equal(isBlank(d), false);
   });
 });
+
+suite('Second audit: 8.3 short paths', () => {
+  const row = { pid: 5, name: 'a.exe', norm: 'a', hasWindow: true, exe: 'C:\\X\\RUNNER~1\\app-1.0.1\\a.exe', exeLong: 'C:\\X\\runneradmin\\app-1.0.1\\a.exe' };
+  test('a rule saved in the short form still matches, and so does one saved in the long form', () => {
+    for (const p of ['C:\\X\\RUNNER~1\\app-1.0.0\\a.exe', 'C:\\X\\runneradmin\\app-1.0.0\\a.exe']) {
+      const block = [{ label: 'A', procs: ['a'], paths: [p], enabled: true }];
+      assert.equal(planner.chooseTargets([row], { mode: 'block', block, allow: [], platform: 'win32', selfPid: 1 }).length, 1, p);
+      const allow = [{ label: 'A', procs: ['a'], paths: [p], enabled: true }];
+      assert.equal(planner.chooseTargets([row], { mode: 'allow', block: [], allow, platform: 'win32', selfPid: 1, requireWindow: true }).length, 0, p);
+    }
+  });
+});

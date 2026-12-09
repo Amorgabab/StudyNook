@@ -107,7 +107,7 @@ class Guardian {
     const names = this._pathNames();
     if (!(names.size && rows.some((r) => names.has(r.norm)))) return rows;
     /* Get-Process can report an 8.3 short path (C:\Users\RUNNER~1\...) while the picked path is the long form. */
-    return (await identified()).map((r) => r && typeof r.exe === 'string' && /~\d/.test(r.exe) ? { ...r, exe: longPath(r.exe) } : r);
+    return (await identified()).map((r) => r && typeof r.exe === 'string' && /~\d/.test(r.exe) ? { ...r, exeLong: longPath(r.exe) } : r);   // both forms: a rule may be saved short (registry) or long (catalog)
   }
   async _list(windows) {   // decide: may reuse a ≤1.5 s old list; `windows` also marks which programs have a visible window
     if (this.hooks.listProcesses) return this.hooks.listProcesses();
