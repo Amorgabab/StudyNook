@@ -9,7 +9,8 @@
     "test": "node tests/run.js",
     "smoke": "node tests/smoke.js",
     "lint": "eslint .",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64",
+    "release": "node tools/release.js"
   },
   "author": "StudyNook",
   "license": "MIT",
