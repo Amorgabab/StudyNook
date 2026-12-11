@@ -183,18 +183,18 @@ Views.settings = function (c) {
   }
 
   function exportData() {
-    nook.invoke('data:export').then((json) => {
-      const a = N.el('a', { href: URL.createObjectURL(new Blob([json], { type: 'application/json' })), download: 'studynook-backup.json' });
-      document.body.appendChild(a); a.click(); a.remove();
-      App.toast(t('set.d.export.done'), 'studynook-backup.json', { kind: 'success' });
+    // One .zip with the data and the notes' PDFs; main shows the Save dialog and writes it.
+    nook.invoke('data:exportFile').then((r) => {
+      if (r && r.ok) App.toast(t('set.d.export.done'), r.name, { kind: 'success' });
+      else if (r && !r.canceled) App.toast(t('set.d.export.fail'), r.error || '', { kind: 'warning' });
     });
   }
   function importData() {
-    const ta = N.el('textarea', { class: 'input', style: 'width:100%;height:200px;font-family:var(--font-mono);font-size:12px', placeholder: t('set.d.import.placeholder'), 'aria-label': t('set.d.import.placeholder') });
-    App.modal(t('set.d.import'), ta, [
-      { label: t('common.cancel'), cls: 'btn-ghost', fn: () => App.closeModal() },
-      { label: t('set.d.import.btn'), cls: 'btn-primary', fn: () => nook.invoke('data:import', { json: ta.value }).then((ok) => { App.closeModal(); App.toast(ok ? t('set.d.import.ok') : t('set.d.import.fail'), ok ? '' : t('set.d.import.fail.d'), { kind: ok ? 'success' : 'warning' }); }) }
-    ]);
+    // A .zip backup (PDFs come back with their notes) or a .json file from an older version.
+    App.confirm(t('set.d.import'), t('set.d.import.confirm.d'), () => nook.invoke('data:importFile').then((r) => {
+      if (!r || r.canceled || r.blocked) return;   // a refusal already showed its own toast
+      App.toast(r.ok ? t('set.d.import.ok') : t('set.d.import.fail'), r.ok ? '' : t('set.d.import.fail.d'), { kind: r.ok ? 'success' : 'warning' });
+    }), t('set.d.import.btn'));
   }
 };
 

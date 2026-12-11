@@ -98,7 +98,7 @@ Website blocking needs the extension, which is bundled with the app:
  Browser extension (Manifest V3)  ─►  redirects blocked sites to a calm page
 ```
 
-Everything is stored as readable JSON in `studynook/data/` (or your user-data folder when installed): settings, tasks, notes, progress, a daily backup (the last seven are kept) and `lifecycle.log`. The extension talks only to the app on your own computer. See the in-app **Help** for details on every feature.
+Everything is stored as readable JSON in `studynook/data/` (or your user-data folder when installed): settings, tasks, notes, progress, a daily backup (a .zip with your data and your notes' PDFs; the last seven are kept) and `lifecycle.log`. The extension talks only to the app on your own computer. See the in-app **Help** for details on every feature.
 
 ## Good to know
 
@@ -107,7 +107,7 @@ Everything is stored as readable JSON in `studynook/data/` (or your user-data fo
 - Iron mode protects a session that exists. It cannot start one for you, and it only holds while a session is running or paused.
 - If StudyNook is closed while a focus is running, the extension keeps blocking until the session would have ended. A paused Iron focus keeps sites blocked for up to 12 hours after the last sync.
 - Import data and Reset all data are refused while a session runs and while Iron holds your data (the Iron lock or the guarded lists).
-- Attached note PDFs are stored in the data folder but are not included in Export data or the automatic backups.
+- Backups and Export data are .zip files with your notes' PDFs inside, so they can be large if your notes hold many PDFs. Seven daily backups are kept.
 - The app closes programs you choose with a forced close, so save your work before a focus session.
 - Website blocking works in Chrome-family browsers only (Chrome, Edge, Brave).
 

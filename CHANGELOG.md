@@ -9,6 +9,10 @@ the readable version of it.
 
 ## Unreleased
 
+- **Backups now include your notes' PDFs.** The daily backups, **Back up now** and **Export data** save one
+  .zip file: your data as JSON plus every attached PDF, unchanged. **Import data** picks a file instead of
+  asking you to paste text, and puts each PDF back on its note. Older .json backups and exports still import
+  (their notes keep the PDFs already on that PC), and a damaged data file can still be recovered from either kind.
 - **Help and the welcome tour match 1.7.0.** The tour's Tasks step now points at the Tasks page, and Help says
   that Import and Reset wait while Iron holds your data, that only an Iron session is reopened by the helper,
   and that study sources can be files, folders and programs.

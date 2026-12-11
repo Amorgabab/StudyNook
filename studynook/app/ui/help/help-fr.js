@@ -131,7 +131,7 @@
           '**Liste des notes** : la colonne de gauche liste vos notes, de la plus récente à la plus ancienne. Utilisez **Rechercher dans les notes** pour en trouver une par son titre ou son texte. L’icône de panneau à côté du titre **Notes** masque la liste pour que la note prenne toute la largeur ; cliquez de nouveau dessus pour la réafficher.',
           '**Sens du texte** : chaque note a son propre réglage **Auto / LTR / RTL**. Auto suit la langue que vous écrivez : les notes en arabe se lisent de droite à gauche, celles en français de gauche à droite. Choisissez LTR ou RTL pour l’imposer.',
           '**PDF** : appuyez sur **Joindre un PDF**, ou déposez des fichiers PDF sur une note, pour garder vos supports de cours avec elle (jusqu’à 20 par note, 50 Mo chacun). Cliquez sur un PDF pour l’ouvrir dans votre lecteur PDF.',
-          'Les PDF sont copiés dans le dossier **attachments** de votre dossier de données (**Réglages → Données et confidentialité → Dossier de données**). Ils ne font pas partie de **Exporter les données** ni des sauvegardes automatiques : copiez ce dossier si vous changez d’ordinateur.'
+          'Les PDF sont copiés dans le dossier **attachments** de votre dossier de données (**Réglages → Données et confidentialité → Dossier de données**). Les sauvegardes automatiques et **Exporter les données** les incluent : restaurer une sauvegarde remet les PDF de chaque note.'
         ] }
       ]
     },
@@ -180,12 +180,12 @@
           ['`data.json`', 'Vos réglages, tâches, notes, listes et votre progression.'],
           ['`session.json`', 'La session en cours, pour pouvoir la reprendre après un plantage.'],
           ['`session.seal`', 'Une copie protégée et chiffrée de la session en cours. Elle ne peut être ni lue ni modifiée, et elle l\'emporte si `session.json` a été modifié ou supprimé.'],
-          ['`backups/`', 'Une sauvegarde automatique par jour ; les 7 dernières sont conservées.'],
+          ['`backups/`', 'Une sauvegarde automatique par jour (un .zip avec vos données et les PDF de vos notes) ; les 7 dernières sont conservées.'],
           ['`lifecycle.log`', 'Quand l’application a démarré, s’est fermée ou a redémarré, pour le dépannage.']
         ] } },
         { p: 'Ouvrez le dossier depuis **Réglages → Données et confidentialité → Ouvrir le dossier**.' },
         { h: 'Export et import' },
-        { p: '**Exporter** télécharge tout dans un fichier JSON, sans le secret d’association de l’extension. **Importer** remplace vos données par un fichier exporté. L’import et la réinitialisation sont indisponibles pendant une session, et tant que le mode Iron protège vos données (verrou Iron ou listes protégées).' },
+        { p: '**Exporter** enregistre tout dans un seul fichier .zip : vos données en JSON et les PDF de vos notes tels quels, sans le secret d’association de l’extension. **Importer** remplace vos données par un .zip issu de **Exporter** ou du dossier **backups**, et remet chaque PDF sur sa note ; un fichier .json d’une version précédente s’importe toujours. L’import et la réinitialisation sont indisponibles pendant une session, et tant que le mode Iron protège vos données (verrou Iron ou listes protégées).' },
         { h: 'Reprise automatique' },
         { p: 'Pendant une session Iron, si StudyNook est fermé ou plante, un petit assistant en arrière-plan le rouvre et la session reprend là où elle s’était arrêtée. Une session normale n’est jamais rouverte pour vous : rouvrez StudyNook et la session reprend (le temps où il était fermé ne compte pas). Arrêter une session normalement arrête l’assistant.' },
         { h: 'L’extension' },

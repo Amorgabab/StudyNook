@@ -19,6 +19,7 @@ const path = require('path');
 const fs = require('fs');
 
 const { Store, isBlank } = require('./store.js');
+const BackupFile = require('./backup-file.js');
 const { clampToArea } = require('./bounds.js');
 const { writeFileAtomic } = require('./atomic.js');
 const Watchdog = require('./watchdog.js');
@@ -229,8 +230,8 @@ function writeBackup() {
   fs.mkdirSync(dir, { recursive: true });
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
-  const name = `backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
-  fs.writeFileSync(path.join(dir, name), JSON.stringify(store.data, null, 2));
+  const name = `backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`;
+  BackupFile.writeBackupFile(path.join(dir, name), store.data, path.join(DATA_DIR, 'attachments'));   // the data plus the notes' PDFs
   return name;
 }
 function ensureBackups() {
@@ -240,10 +241,11 @@ function ensureBackups() {
     const p = (n) => String(n).padStart(2, '0');
     const d = new Date();
     const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    let all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort();
+    const list = () => fs.readdirSync(dir).filter(BackupFile.isBackupName).sort();   // .zip, and .json from older versions
+    let all = list();
     // a blank profile next to older backups is not backed up: rotating those out would lose the last good data
     const skip = all.length > 0 && isBlank(store.data);
-    if (!skip && !all.some((f) => f.includes(today))) { writeBackup(); all = fs.readdirSync(dir).filter((f) => f.startsWith('backup-')).sort(); }
+    if (!skip && !all.some((f) => f.includes(today))) { writeBackup(); all = list(); }
     while (all.length > 7) fs.unlinkSync(path.join(dir, all.shift()));
   } catch (e) { console.error('[backup]', e.message); }
 }

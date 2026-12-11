@@ -133,7 +133,7 @@
           '**Notes list**: the left side lists your notes, newest first. Use **Search notes** to find one by title or text. The panel icon beside the **Notes** heading hides the list so the note gets the whole width; click it again to bring the list back.',
           '**Text direction**: each note has its own **Auto / LTR / RTL** setting. Auto follows the language you type, so Arabic notes read right to left and English notes left to right. Pick LTR or RTL to force it.',
           '**PDFs**: press **Attach PDF**, or drop PDF files onto a note, to keep lecture slides and papers with it (up to 20 per note, 50 MB each). Click a PDF to open it in your PDF app.',
-          'PDFs are copied into the **attachments** folder inside your data folder (**Settings → Data & privacy → Data folder**). They are not part of **Export data** or the automatic backups, so copy that folder if you move computers.'
+          'PDFs are copied into the **attachments** folder inside your data folder (**Settings → Data & privacy → Data folder**). The automatic backups and **Export data** include them, so a restored backup brings each note’s PDFs back.'
         ] }
       ]
     },
@@ -182,12 +182,12 @@
           ['`data.json`', 'Your settings, tasks, notes, lists and progress.'],
           ['`session.json`', 'The running session, so it can resume after a crash.'],
           ['`session.seal`', 'A protected, encrypted copy of the running session. It cannot be read or edited, and it wins if `session.json` was changed or deleted.'],
-          ['`backups/`', 'One automatic backup per day; the last 7 are kept.'],
+          ['`backups/`', 'One automatic backup per day (a .zip with your data and your notes’ PDFs); the last 7 are kept.'],
           ['`lifecycle.log`', 'When the app started, closed or restarted, for troubleshooting.']
         ] } },
         { p: 'Open the folder from **Settings → Data & privacy → Open data folder**.' },
         { h: 'Export and import' },
-        { p: '**Export** downloads everything as a JSON file, without the extension pairing secret. **Import** replaces your data with an exported file. Import and reset are unavailable while a session runs, and while Iron holds your data (the Iron lock or guarded lists).' },
+        { p: '**Export** saves everything as one .zip file: your data as JSON plus your notes’ PDFs as they are, without the extension pairing secret. **Import** replaces your data with a .zip from **Export** or from the **backups** folder, and puts each PDF back on its note; a .json file from an older version still imports. Import and reset are unavailable while a session runs, and while Iron holds your data (the Iron lock or guarded lists).' },
         { h: 'Automatic recovery' },
         { p: 'In an Iron session, if StudyNook is closed or crashes, a small background helper reopens it and the session continues where it left off. A normal session is never reopened for you: open StudyNook again and the session continues (time while it was closed does not count). Ending a session normally stops the helper.' },
         { h: 'The browser extension' },
