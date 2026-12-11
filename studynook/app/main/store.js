@@ -19,6 +19,7 @@ const Catalog = require('../shared/catalog.js');
 const Links = require('../shared/links.js');
 const TaskProgress = require('../shared/task-progress');
 const { writeFileAtomic } = require('./atomic.js');
+const BackupFile = require('./backup-file.js');
 
 /** Saved data on top of the defaults, for load and import. A file written before version 2 has no
     taskSourceVersion; the default must not hide that, or its tasks would never be converted. */
@@ -386,12 +387,10 @@ function migrateLegacySchedule(d) {
 
 function newestBackup(dir) {
   let names = [];
-  try { names = fs.readdirSync(dir).filter((f) => /^backup-.*\.json$/.test(f)).sort().reverse(); } catch (e) { return null; }
-  for (const name of names) {
-    try {
-      const data = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-      if (data && typeof data === 'object' && !Array.isArray(data)) return { name, data };
-    } catch (e) { /* try the next one */ }
+  try { names = fs.readdirSync(dir).filter(BackupFile.isBackupName).sort().reverse(); } catch (e) { return null; }
+  for (const name of names) {   // .zip now, .json from older versions; the PDFs in a .zip stay put (they are still in attachments/)
+    const b = BackupFile.readBackupFile(path.join(dir, name));
+    if (b) { b.close(); return { name, data: b.data }; }
   }
   return null;
 }

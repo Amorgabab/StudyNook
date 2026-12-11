@@ -25,6 +25,7 @@ const TaskProgress = require('../shared/task-progress');
 const { registerSources } = require('./task-sources');
 const SourceData = require('./source-data');
 const NoteFiles = require('./note-files.js');
+const BackupFile = require('./backup-file.js');
 
 const dedupe = (arr) => arr.filter((x, i) => arr.indexOf(x) === i);
 const SOUND_IDS = new Set(['rain', 'waves', 'fire', 'cafe']);
@@ -534,38 +535,68 @@ function registerIpc(ctx) {
   });
 
   /* ---- data ---- */
-  H('data:export', () => {
-    /* SECURITY FIX: exports used to embed the LIVE bridge secret (ext.token)
-       and pairing code — verified present in export output. Users email/save
-       these files; anyone holding one could rewrite site blocklists or read
-       session data over the localhost bridge until a manual reset. The
-       running store keeps its token (extension stays paired); only the
-       exported copy is redacted, exactly like the diagnostics blob already
-       strips the pairing code. */
+  /* SECURITY FIX: exports used to embed the LIVE bridge secret (ext.token)
+     and pairing code — verified present in export output. Users email/save
+     these files; anyone holding one could rewrite site blocklists or read
+     session data over the localhost bridge until a manual reset. The
+     running store keeps its token (extension stays paired); only the
+     exported copy is redacted, exactly like the diagnostics blob already
+     strips the pairing code. */
+  const exportCopy = () => {
     const clone = JSON.parse(JSON.stringify(store.data));
     if (clone.ext) { clone.ext.token = ''; clone.ext.code = ''; }
-    return JSON.stringify(clone, null, 2);
+    return clone;
+  };
+  H('data:export', () => JSON.stringify(exportCopy(), null, 2));
+  /* Export data: one .zip with the data and every note's PDFs (backup-file.js), saved where the student picks. */
+  H('data:exportFile', async () => {
+    const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+    const res = await ctx.dialog.showSaveDialog(ctx.win(), {
+      defaultPath: `studynook-backup-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.zip`,
+      filters: [{ name: 'StudyNook backup', extensions: ['zip'] }]
+    });
+    if (!res || res.canceled || !res.filePath) return { ok: false, canceled: true };
+    try {
+      const pdfs = BackupFile.writeBackupFile(res.filePath, exportCopy(), ATTACH_DIR);
+      return { ok: true, name: path.basename(res.filePath), pdfs };
+    } catch (e) { return { ok: false, error: String(e.message || e) }; }
   });
   /* Import and Reset would replace the Iron self-lock and the guarded lists, skipping the 60-second wait. */
   const ironHoldsData = () => Iron.isLocked(store.data.settings.timer.ironLockedUntil, Date.now()) || listsFrozenNow();
+  const importRefused = () => {
+    if (session && session.isRunning()) { broadcast('data-blocked', {}); return true; }
+    if (ironHoldsData()) { broadcast('data-blocked', { iron: true }); return true; }
+    return false;
+  };
+  /** Replace the data with an imported object; `zip` (an open .zip backup, or null) brings the notes' PDFs back. */
+  function applyImport(obj2, zip) {
+    if (!obj2 || typeof obj2 !== 'object' || Array.isArray(obj2)) throw new Error('bad');
+    const { withDefaults, sanitizeData } = require('./store.js');
+    const next = sanitizeData(withDefaults(obj2));
+    /* The pairing and the bridge stay this app's own: an export carries no token (so taking the file's would
+       unpair the extension for good), and a crafted file must not set a known token or open the bridge to web pages. */
+    next.ext = Object.assign({}, next.ext, { token: store.data.ext.token, code: store.data.ext.code });
+    next.settings.bridgeAllowOrigins = !!store.data.settings.bridgeAllowOrigins;
+    const pdfs = BackupFile.restorePdfs(zip, next.notes, ATTACH_DIR);   // before pruning, so restored files are kept
+    store.data = next;
+    store.saveNow();
+    NoteFiles.pruneAttachments(ATTACH_DIR, store.data.notes);   // PDFs of notes the import replaced
+    pushSnapshot();
+    return pdfs;
+  }
   H('data:import', (p) => {
-    if (session && session.isRunning()) { broadcast('data-blocked', {}); return false; }
-    if (ironHoldsData()) { broadcast('data-blocked', { iron: true }); return false; }
-    try {
-      const obj2 = JSON.parse(String(p.json || ''));
-      if (!obj2 || typeof obj2 !== 'object' || Array.isArray(obj2)) throw new Error('bad');
-      const { withDefaults, sanitizeData } = require('./store.js');
-      const next = sanitizeData(withDefaults(obj2));
-      /* The pairing and the bridge stay this app's own: an export carries no token (so taking the file's would
-         unpair the extension for good), and a crafted file must not set a known token or open the bridge to web pages. */
-      next.ext = Object.assign({}, next.ext, { token: store.data.ext.token, code: store.data.ext.code });
-      next.settings.bridgeAllowOrigins = !!store.data.settings.bridgeAllowOrigins;
-      store.data = next;
-      store.saveNow();
-      NoteFiles.pruneAttachments(ATTACH_DIR, store.data.notes);   // PDFs of notes the import replaced
-      pushSnapshot();
-      return true;
-    } catch (e) { return false; }
+    if (importRefused()) return false;
+    try { applyImport(JSON.parse(String(p.json || '')), null); return true; } catch (e) { return false; }
+  });
+  /* Import data from a file: a .zip backup (with PDFs) or a .json file from an older version. */
+  H('data:importFile', async () => {
+    if (importRefused()) return { ok: false, blocked: true };
+    const res = await ctx.dialog.showOpenDialog(ctx.win(), { properties: ['openFile'], filters: [{ name: 'StudyNook backup', extensions: ['zip', 'json'] }] });
+    if (!res || res.canceled || !res.filePaths || !res.filePaths[0]) return { ok: false, canceled: true };
+    if (importRefused()) return { ok: false, blocked: true };   // a session may have started while the dialog was open
+    const b = BackupFile.readBackupFile(res.filePaths[0]);
+    if (!b) return { ok: false };
+    try { return Object.assign({ ok: true }, applyImport(b.data, b.zip)); } catch (e) { return { ok: false }; } finally { b.close(); }
   });
   H('data:reset', () => {
     if (session && session.isRunning()) { broadcast('data-blocked', {}); return false; }

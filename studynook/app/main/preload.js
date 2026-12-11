@@ -21,7 +21,7 @@ const INVOKE = new Set([
   'apps:add', 'apps:remove', 'apps:toggle', 'apps:addCatalog', 'apps:scan',
   'apps:previewAllow', 'apps:killNow', 'lists:loosenStart',
   'sites:set', 'guardian:pause', 'ext:detect',
-  'data:export', 'data:import', 'data:reset', 'data:openFolder',
+  'data:export', 'data:exportFile', 'data:import', 'data:importFile', 'data:reset', 'data:openFolder',
   'ambient:minute', 'onboarding:done', 'iron:passed',
   'win:min', 'win:close', 'win:show-main',
   'reminder:allowOnce', 'reminder:killNow', 'reminder:dismiss'

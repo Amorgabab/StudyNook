@@ -218,7 +218,7 @@ button) and is validated in the main process (`settings:set`) and on load
 | | Ambience volume | slider | 0–100 % | 60 % | `settings.sound.volume` |
 | | Ambience files | button "Open sounds folder" | — | — | (action) |
 | Data & privacy (`database`) | Back up now · Open backups folder | buttons | — | — | (action) |
-| | Export / Import backup | buttons (Import disabled during a session or while Iron holds the data) | — | — | (action) |
+| | Export / Import backup (.zip with the notes' PDFs; Import also takes an older .json) | buttons (Import disabled during a session or while Iron holds the data) | — | — | (action) |
 | | Open data folder | button | — | — | (action) |
 | | Reset all data | danger button + confirm (disabled like Import) | — | — | (action) |
 | About (`info`) | Version, local-first statement, Replay welcome tour, Open Help | text + buttons | — | — | — |

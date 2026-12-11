@@ -9,6 +9,10 @@ the readable version of it.
 
 ## Unreleased
 
+- **Backups now include your notes' PDFs.** The daily backups, **Back up now** and **Export data** save one
+  .zip file: your data as JSON plus every attached PDF, unchanged. **Import data** picks a file instead of
+  asking you to paste text, and puts each PDF back on its note. Older .json backups and exports still import
+  (their notes keep the PDFs already on that PC), and a damaged data file can still be recovered from either kind.
 - **DevTools no longer open in the installed app.** Ctrl+Shift+I and F12 came from Electron's built-in
   menu and could be used to get around Iron. The installed app now has no such menu, opens every window
   with DevTools switched off, and refuses to start with a debugging switch (`--remote-debugging-port`,
