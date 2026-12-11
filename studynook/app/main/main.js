@@ -265,7 +265,11 @@ const ctx = {
 /* ------------------------------------------------------------
    Boot
 ------------------------------------------------------------ */
-const gotLock = app.requestSingleInstanceLock();
+/* The installed app never runs with a debugger attached (devtools-lock.js). */
+const DevtoolsLock = require('./devtools-lock.js');
+const debugSwitch = app.isPackaged ? DevtoolsLock.debugSwitch(app.commandLine, process.argv) : '';
+if (debugSwitch) { lifeLog('refused-debug-switch', { switch: debugSwitch }); app.exit(0); }
+const gotLock = !debugSwitch && app.requestSingleInstanceLock();
 if (!gotLock) { app.quit(); }
 
 /* The relaunch helper must already exist when an "End task" lands, including one seconds after the app
@@ -301,6 +305,8 @@ app.whenReady().then(() => {
   // A second copy must not boot at all: it would race the first for the data
   // files, session.json recovery and the bridge port while it quits.
   if (!gotLock) return;
+  // Installed app: drop Electron's default menu, whose shortcuts open DevTools (Ctrl+Shift+I, F12) and reload.
+  if (app.isPackaged) Menu.setApplicationMenu(Menu.buildFromTemplate(DevtoolsLock.menuTemplate()));
   // Must equal build.appId: the installer's shortcuts carry this id, and Windows takes the taskbar
   // and notification icon from the shortcut whose id matches. Any other id left a blank icon there.
   if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
@@ -460,12 +466,12 @@ function baseWindowOpts(extra) {
   return Object.assign({
     icon: APP_ICON,
     show: false,
-    webPreferences: {
+    webPreferences: Object.assign({
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: false
-    }
+    }, DevtoolsLock.webPreferences(app.isPackaged))
   }, extra);
 }
 

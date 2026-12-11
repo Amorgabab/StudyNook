@@ -121,7 +121,7 @@
         { ul: [
           '**Asignatura**: elige entre las asignaturas de **Ajustes → General**.',
           '**Tiempo libre**: indica los minutos que calculas (5–599). **Usar tiempo de la tarea** en la página Concentración inicia una concentración libre con los minutos que faltan.',
-          '**Pomodoro**: indica cuántos Pomodoros planeas (1–8). Un Pomodoro es una serie de las rondas de **Ajustes → Temporizador** (4 por defecto), así que 2 Pomodoros son 8 rondas. **Usar tiempo de la tarea** planifica las rondas que faltan y los puntos muestran en qué punto de la serie estás.',
+          '**Pomodoro**: indica cuántos Pomodoros planeas (1–8). Un Pomodoro es una serie de las rondas de **Ajustes → Temporizador** (4 por defecto), así que 2 Pomodoros son 8 rondas. Si cambias ese ajuste, tus tareas abiertas conservan sus Pomodoros con el nuevo tamaño (2 Pomodoros de 6 rondas son 12). **Usar tiempo de la tarea** planifica las rondas que faltan y los puntos muestran en qué punto de la serie estás.',
           '**Fuentes**: adjunta lo que usas para estudiar (sitios web como vídeos de clase, archivos, carpetas y programas instalados) y ábrelos con un clic desde la tarjeta de la tarea. Una página enlazada sigue abierta durante el enfoque, aunque su sitio esté bloqueado (durante Iron, enlazar una página bloqueada pide antes la espera de 60 segundos).'
         ] },
         { p: 'Elige una tarea en la lista **Tareas** de la página Concentración antes de empezar y la sesión contará para ella. Al marcar una tarea se pide confirmación (puedes marcar **No volver a preguntar** y reactivar la pregunta en **Ajustes → General**). Completar una tarea da 5 XP una sola vez y elimina la tarea.' },

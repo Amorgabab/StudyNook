@@ -183,7 +183,7 @@ function sanitizeData(d) {
      1 → 2  (1.6.2 and older) `est` counted single focus rounds. The exact goal is kept as `goalRounds`, and `est`
             becomes the sets it fills (rounded up, for the card), so "6 Pomodoros" stays 6 rounds, not 8.
      2 → 3  (the Tasks preview) `est` already counted sets, of whatever Settings → Rounds said. That setting is
-            now stored on the task (`roundsPerSet`), so changing Settings later leaves existing plans alone.
+            now stored on the task (`roundsPerSet`); a later Rounds change updates open tasks (TaskProgress.resizeSets).
      withDefaults() keeps a missing `taskSourceVersion` missing, so data saved by an older build is recognised. */
   const from = Math.max(1, Math.floor(Number(d.taskSourceVersion) || 1));
   const setNow = t2rounds(d);

@@ -121,7 +121,7 @@
         { ul: [
           '**Matière** : choisissez parmi les matières de **Réglages → Général**.',
           '**Temps libre** : indiquez les minutes prévues (5–599). **Utiliser la durée de la tâche** sur la page Concentration lance une concentration libre pour les minutes restantes.',
-          '**Pomodoro** : indiquez le nombre de Pomodoros prévus (1–8). Un Pomodoro est une série des tours réglés dans **Réglages → Minuteur** (4 par défaut) : 2 Pomodoros font 8 tours. **Utiliser la durée de la tâche** planifie les tours restants, et les points montrent où vous en êtes dans la série.',
+          '**Pomodoro** : indiquez le nombre de Pomodoros prévus (1–8). Un Pomodoro est une série des tours réglés dans **Réglages → Minuteur** (4 par défaut) : 2 Pomodoros font 8 tours. Si vous changez ce réglage, vos tâches en cours gardent leurs Pomodoros à la nouvelle taille (2 Pomodoros de 6 tours font 12). **Utiliser la durée de la tâche** planifie les tours restants, et les points montrent où vous en êtes dans la série.',
           '**Sources** : joignez ce qui vous sert à étudier (sites web comme des vidéos de cours, fichiers, dossiers et programmes installés) et ouvrez-les en un clic depuis la carte de la tâche. Une page liée reste ouverte pendant la concentration, même si son site est bloqué (pendant Iron, lier une page bloquée demande d’abord l’attente de 60 secondes).'
         ] },
         { p: 'Choisissez une tâche dans la liste **Tâches** de la page Concentration avant de commencer, et la session lui sera comptée. Cocher une tâche demande une confirmation (vous pouvez cocher **Ne plus demander** et réactiver la question dans **Réglages → Général**). Terminer une tâche rapporte 5 XP une seule fois et la supprime.' },

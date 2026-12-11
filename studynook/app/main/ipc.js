@@ -70,6 +70,7 @@ function registerIpc(ctx) {
   /* ---- settings & profile ---- */
   H('settings:set', (p) => {
     const Iron = require('../shared/iron.js');
+    const roundsBefore = store.data.settings.timer.rounds;
     store.mutate((d) => {
       // Iron lock: enabling starts a self-lock; disabling is refused while
       // the lock runs (Settings UI hides the switch anyway). The WRITE goes
@@ -162,6 +163,9 @@ function registerIpc(ctx) {
       if (p.section === 'sites' || Iron.isLocked(d.settings.timer.ironLockedUntil, Date.now())) {
         Object.assign(d.sites, Iron.effectiveSites(d.sites, true));
       }
+      /* A new set size moves the open Pomodoro tasks with it (TaskProgress.resizeSets). A running session keeps
+         the set it started with; the next Start uses the new one. */
+      if (p.section === 'timer' && d.settings.timer.rounds !== roundsBefore) TaskProgress.resizeSets(d.tasks, d.settings.timer.rounds);
     });
     if (p.section === 'guardian' || p.section === 'timer') guardian._loop();   // apply new scan interval / strictness
     if (p.section === 'language') buildTrayMenu();
@@ -188,7 +192,7 @@ function registerIpc(ctx) {
       id: 't' + Date.now() + Math.floor(Math.random() * 999), text: String(payload.text || '').trim().slice(0, 200), subject: String(payload.subject || '').trim().slice(0, 40),
       kind,
       est: kind === 'pomodoro' ? Math.max(1, Math.min(8, parseInt(payload.est, 10) || 1)) : 1,
-      ...(kind === 'pomodoro' ? { roundsPerSet: store.data.settings.timer.rounds } : {}),   // the plan keeps today's set size
+      ...(kind === 'pomodoro' ? { roundsPerSet: store.data.settings.timer.rounds } : {}),   // today's set size; a later Rounds change updates it (resizeSets)
       min: kind === 'free' ? TaskProgress.clampMin(payload.min, 25, 5) : 0,
       done: false, pomosDone: 0, studiedMin: 0, sources: [], date: null, createdAt: Date.now(), completedAt: null, xpGiven: false
     };

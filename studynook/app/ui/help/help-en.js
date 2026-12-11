@@ -123,7 +123,7 @@
         { ul: [
           '**Subject**: choose from the subjects in **Settings → General**.',
           '**Free time**: set the minutes you expect (5–599). **Use task time** on the Focus page starts a Free focus for the minutes still left.',
-          '**Pomodoro**: set how many Pomodoros you plan (1–8). One Pomodoro is one set of the rounds in **Settings → Focus timer** (4 by default), so 2 Pomodoros are 8 focus rounds. **Use task time** plans the rounds still left, and the dots show where you are in the set.',
+          '**Pomodoro**: set how many Pomodoros you plan (1–8). One Pomodoro is one set of the rounds in **Settings → Focus timer** (4 by default), so 2 Pomodoros are 8 focus rounds. Change that setting and your open tasks keep their Pomodoros at the new size (2 Pomodoros of 6 rounds are 12). **Use task time** plans the rounds still left, and the dots show where you are in the set.',
           '**Sources**: attach what you study from (websites such as lecture videos, files, folders and installed programs) and open them with one click from the task card. A linked page stays open during focus, even when its site is blocked (during Iron, linking a blocked page asks for the 60-second wait first).'
         ] },
         { p: 'Select a task in the **Tasks** list on the Focus page before you start, and the session is counted against it. Ticking a task asks you to confirm (you can tick **Don’t ask again**, and turn the question back on in **Settings → General**). Completing a task earns 5 XP once and deletes the task.' },

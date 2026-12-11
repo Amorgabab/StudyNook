@@ -240,7 +240,7 @@
   'set.theme.desc.dark': 'Siempre oscuro.', 'set.theme.desc.auto': 'Oscuro de 19:00 a 7:00 y claro durante el día.',
   'set.mini': 'Minitemporizador', 'set.mini.desc': 'Un temporizador pequeño siempre visible durante una sesión.',
   'set.t.work': 'Duración de la concentración', 'set.t.work.desc': 'Duración de una ronda Pomodoro.', 'set.t.short': 'Descanso corto', 'set.t.long': 'Descanso largo',
-  'set.t.rounds': 'Rondas antes de un descanso largo', 'set.t.rounds.desc': 'Un plan termina después de este número de rondas.',
+  'set.t.rounds': 'Rondas antes de un descanso largo', 'set.t.rounds.desc': 'Un Pomodoro de tus tareas tiene este número de rondas. Cambiarlo ajusta tus tareas abiertas.',
   'set.t.autoBreak': 'Iniciar descansos automáticamente', 'set.t.autoFocus': 'Iniciar la siguiente ronda automáticamente',
   'set.t.strict': 'Modo estricto', 'set.t.strict.desc': 'Terminar una ronda antes de tiempo no da XP por esa ronda.',
   'set.t.iron': 'Sesión Iron', 'set.t.iron.desc': 'El bloqueo sigue activo incluso en pausa, y terminar antes requiere una espera y escribir una frase.',
