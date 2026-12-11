@@ -114,9 +114,11 @@ Views.home = function (c) {
   const goal = d.settings.dailyGoalMin || 0;
   if (goal > 0) {
     const pct = Math.min(1, today.min / goal);
+    const goalText = t('home.goal.of', { done: NookI18n.minutes(today.min), goal: NookI18n.minutes(goal) });
+    // Screen readers name the bar from its label and read "40 min of 2 h", not a bare number of minutes.
     todayCard.appendChild(N.el('div', { class: 'goal' },
-      N.el('div', { class: 'row' }, N.el('span', { class: 'set-label', text: t('home.goal') }), N.el('span', { class: 'small tnum', text: t('home.goal.of', { done: NookI18n.minutes(today.min), goal: NookI18n.minutes(goal) }) })),
-      N.el('div', { class: 'progress' + (pct >= 1 ? ' success' : ''), role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': goal, 'aria-valuenow': today.min }, N.el('span', { style: 'width:' + Math.round(pct * 100) + '%' })),
+      N.el('div', { class: 'row' }, N.el('span', { class: 'set-label', id: 'home-goal-label', text: t('home.goal') }), N.el('span', { class: 'small tnum', text: goalText })),
+      N.el('div', { class: 'progress' + (pct >= 1 ? ' success' : ''), id: 'home-goal-bar', role: 'progressbar', 'aria-labelledby': 'home-goal-label', 'aria-valuetext': goalText, 'aria-valuemin': 0, 'aria-valuemax': goal, 'aria-valuenow': Math.min(today.min, goal) }, N.el('span', { style: 'width:' + Math.round(pct * 100) + '%' })),
       pct >= 1 ? N.el('span', { class: 'caption', text: t('home.goal.reached') }) : null));
   }
   const stats = N.el('div', { class: 'stats-4' });

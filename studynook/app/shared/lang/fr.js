@@ -240,7 +240,7 @@
   'set.theme.desc.dark': 'Toujours sombre.', 'set.theme.desc.auto': 'Sombre de 19 h à 7 h, clair pendant la journée.',
   'set.mini': 'Mini minuteur', 'set.mini.desc': 'Un petit minuteur toujours visible pendant une session.',
   'set.t.work': 'Durée de concentration', 'set.t.work.desc': 'Durée d’un tour Pomodoro.', 'set.t.short': 'Pause courte', 'set.t.long': 'Pause longue',
-  'set.t.rounds': 'Tours avant une pause longue', 'set.t.rounds.desc': 'Un plan se termine après ce nombre de tours.',
+  'set.t.rounds': 'Tours avant une pause longue', 'set.t.rounds.desc': 'Un Pomodoro de vos tâches compte ce nombre de tours. Le changer ajuste vos tâches en cours.',
   'set.t.autoBreak': 'Lancer les pauses automatiquement', 'set.t.autoFocus': 'Lancer le tour suivant automatiquement',
   'set.t.strict': 'Mode strict', 'set.t.strict.desc': 'Arrêter un tour plus tôt ne rapporte aucun XP pour ce tour.',
   'set.t.iron': 'Session Iron', 'set.t.iron.desc': 'Le blocage reste actif même en pause, et arrêter plus tôt demande une attente et une phrase à taper.',

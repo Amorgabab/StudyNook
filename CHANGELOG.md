@@ -9,6 +9,21 @@ the readable version of it.
 
 ## Unreleased
 
+- **DevTools no longer open in the installed app.** Ctrl+Shift+I and F12 came from Electron's built-in
+  menu and could be used to get around Iron. The installed app now has no such menu, opens every window
+  with DevTools switched off, and refuses to start with a debugging switch (`--remote-debugging-port`,
+  `--inspect`). Ctrl+R no longer reloads the window. Zoom (Ctrl + plus/minus/0) and copy/paste still work.
+- **Changing Rounds keeps your tasks in step.** Settings → Focus timer → Rounds before a long break is
+  the size of one Pomodoro everywhere. Changing it now resizes every open Pomodoro task: it keeps its
+  number of Pomodoros, so 2 Pomodoros at 4 rounds (8 rounds) become 12 rounds at 6. Before, the task kept
+  its old goal while the timer counted sets of the new size. Finished tasks keep the goal they were done
+  with, and a session already running keeps its set until it ends.
+- **Easier-to-read faint text.** Placeholders, hints and other grey "faint" text are darker in the light
+  theme (and in the extension's dark theme), so they reach a 4.5:1 contrast on every background.
+  The extension is now 1.4.7: reload it once from `chrome://extensions` after installing.
+- **The daily goal bar has a name for screen readers.** It is read as "Daily goal, 40 min of 2 h"
+  instead of a bare number of minutes.
+
 - **Help and the welcome tour match 1.7.0.** The tour's Tasks step now points at the Tasks page, and Help says
   that Import and Reset wait while Iron holds your data, that only an Iron session is reopened by the helper,
   and that study sources can be files, folders and programs.

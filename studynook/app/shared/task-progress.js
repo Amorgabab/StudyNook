@@ -20,7 +20,7 @@
   function measure(task, session, roundsPerSet = 1) {
     const free = task.kind ? task.kind === 'free' : task.min > 0;
     /* A Pomodoro plan is counted in rounds: the exact goal kept from 1.6.2 (goalRounds), or its sets times the
-       set size stored on the task when it was made (roundsPerSet), so a later Settings change moves no goal. */
+       set size stored on the task (roundsPerSet), which follows Settings → Rounds (resizeSets below). */
     const rounds = Number(task.goalRounds) > 0 ? Number(task.goalRounds) : task.est * (Number(task.roundsPerSet) || roundsPerSet);
     const goal = Math.max(1, Number(free ? task.min : rounds) || 1);
     let actual = Math.max(0, Number(free ? task.studiedMin : task.pomosDone) || 0);
@@ -60,5 +60,22 @@
     const prior = appliedTask && appliedTask.kind !== 'free' ? Math.max(0, Math.round(Number(appliedTask.pomosDone) || 0)) : 0;
     return { total, filled: prior % total };
   }
-  return { MAX_MIN, clampMin, historyMinutes, measure, credit, roundDots };
+  /* Settings → Rounds is the size of one Pomodoro set everywhere: the round dots, the long break and the sets a
+     task plans. When it changes, every open Pomodoro task keeps its number of sets and takes the new set size,
+     so its goal stays in step with the sets the sessions run (2 sets at 4 rounds = 8 rounds; at 6 rounds = 12).
+     An exact goal kept from 1.6.2 (goalRounds) follows too from then on. Finished tasks keep the goal they were
+     done with. Returns how many tasks changed. */
+  function resizeSets(tasks, rounds) {
+    const size = Math.max(1, Math.min(24, Math.round(Number(rounds)) || 4));
+    let changed = 0;
+    for (const t of Array.isArray(tasks) ? tasks : []) {
+      if (!t || t.done || t.kind !== 'pomodoro') continue;
+      if (t.roundsPerSet === size && t.goalRounds === undefined) continue;
+      t.roundsPerSet = size;
+      delete t.goalRounds;
+      changed++;
+    }
+    return changed;
+  }
+  return { MAX_MIN, clampMin, historyMinutes, measure, credit, roundDots, resizeSets };
 });

@@ -43,7 +43,7 @@ never hard-code colours.
 | `--border-strong` | `#D4CDC5` | `#4A443E` | Input borders, hover |
 | `--text` | `#1F1B18` | `#F2EEE9` | Primary text |
 | `--text-muted` | `#6B625B` | `#A8A099` | Secondary text |
-| `--text-faint` | `#958B83` | `#958E87` | Placeholders, disabled |
+| `--text-faint` | `#736A63` | `#958E87` | Placeholders, disabled (at least 4.5:1 on every surface, `--surface-2` included) |
 | `--accent` | `#C8643F` | `#E08A66` | Primary actions, focus, timer ring |
 | `--accent-hover` | `#B4552F` | `#EA9A78` | Primary hover |
 | `--accent-soft` | `#F8E9E2` | `#3A2A22` | Selected nav, soft badges |

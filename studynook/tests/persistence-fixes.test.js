@@ -76,14 +76,14 @@ suite('persistence · Pomodoro plans saved before sets existed', () => {
     expect([d.tasks[0].est, d.tasks[0].roundsPerSet, d.tasks[0].goalRounds]).toEqual([3, 5, undefined]);
     expect(TP.measure(d.tasks[0], null, 5).goal).toBe(15);
   });
-  test('changing Settings → Rounds later moves no existing goal', async () => {
+  test('changing Settings → Rounds keeps the sets: the goal follows the new set size, and survives a reload', async () => {
     const r = rig();
     const t = await r.call('tasks:add', { text: 'x', kind: 'pomodoro', est: 2 });
     expect(t.roundsPerSet).toBe(4);
     await r.call('settings:set', { section: 'timer', values: { rounds: 6 } });
-    expect(TP.measure(r.store.data.tasks[0], null, 6).goal).toBe(8);
+    expect(TP.measure(r.store.data.tasks[0], null, 6).goal).toBe(12);
     const d = sanitizeData(withDefaults(JSON.parse(JSON.stringify(r.store.data))));
-    expect(TP.measure(d.tasks[0], null, 6).goal).toBe(8);
+    expect(TP.measure(d.tasks[0], null, 6).goal).toBe(12);
   });
   test('a fresh profile is not treated as old data', () => {
     const fresh = defaultData();
