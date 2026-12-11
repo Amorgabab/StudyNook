@@ -249,7 +249,7 @@
   'set.theme.desc.dark': 'Always dark.', 'set.theme.desc.auto': 'Dark from 19:00 to 07:00, light during the day.',
   'set.mini': 'Mini timer', 'set.mini.desc': 'A small always-on-top timer while a session runs.',
   'set.t.work': 'Focus length', 'set.t.work.desc': 'Length of one Pomodoro round.', 'set.t.short': 'Short break', 'set.t.long': 'Long break',
-  'set.t.rounds': 'Rounds before a long break', 'set.t.rounds.desc': 'A plan ends after this many rounds.',
+  'set.t.rounds': 'Rounds before a long break', 'set.t.rounds.desc': 'One Pomodoro in your tasks is this many rounds. Changing it resizes your open tasks.',
   'set.t.autoBreak': 'Start breaks automatically', 'set.t.autoFocus': 'Start the next round automatically',
   'set.t.strict': 'Strict mode', 'set.t.strict.desc': 'Ending a round early earns no XP for that round.',
   'set.t.iron': 'Iron session', 'set.t.iron.desc': 'Blocking stays on even when paused, and ending early needs a cool-down and a typed sentence.',
