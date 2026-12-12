@@ -29,7 +29,7 @@ module.exports = [
     languageOptions: {
       sourceType: 'script',
       globals: {
-        ...globals.browser, nook: 'readonly', t: 'writable', N: 'writable', App: 'writable', Views: 'writable', Mochi: 'writable', Audio2: 'writable',
+        ...globals.browser, nook: 'readonly', t: 'writable', N: 'writable', App: 'writable', Views: 'writable', Mochi: 'writable', Audio2: 'writable', Motion: 'readonly',
         NookI18n: 'readonly', NookPrefs: 'readonly', NookIcons: 'readonly', NookProgress: 'readonly', NookCatalog: 'readonly', NookIron: 'readonly', NookLinks: 'readonly',
         NookRules: 'readonly', NookQuotes: 'readonly', NookHelp: 'writable', NookLang: 'writable'
       }

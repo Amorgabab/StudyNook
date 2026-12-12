@@ -9,6 +9,13 @@ the readable version of it.
 
 ## Unreleased
 
+- **Livelier buttons and smoother changes.** Start and the other main buttons have a soft gradient, a light
+  sweep and a small lift with a warm glow on hover, and squish when clicked; other buttons, chips and
+  checkboxes respond on hover too. When a page opens its cards rise in one after another. Removing a
+  subject, task or list item fades it out and closes the gap smoothly, new items fade in, moved ones slide
+  into place, and dialogs fade out instead of vanishing. A small burst of sparkles marks a finished focus
+  round and a checked-off task. Sidebar icons nudge on hover and the open page has an accent edge.
+  Everything turns off with Windows' "Show animations" setting off.
 - **Backups now include your notes' PDFs.** The daily backups, **Back up now** and **Export data** save one
   .zip file: your data as JSON plus every attached PDF, unchanged. **Import data** picks a file instead of
   asking you to paste text, and puts each PDF back on its note. Older .json backups and exports still import
