@@ -1,0 +1,129 @@
+/* ============================================================
+   StudyNook · fx.css — EXPERIMENTAL polish layer (test build).
+   Loaded after styles.css in the main window only. Colours come from the
+   tokens in styles.css; everything turns off under prefers-reduced-motion.
+   ============================================================ */
+@property --fx-a { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+:root {
+  --shadow-3: 0 14px 34px -10px rgba(31, 27, 24, .22), 0 3px 8px rgba(31, 27, 24, .06);
+  --card-top: var(--surface);
+  --card-bottom: color-mix(in srgb, var(--surface) 82%, var(--accent-soft));
+  --glow: var(--accent);
+  --shine: rgba(255, 255, 255, .38);
+}
+:root[data-theme="dark"] {
+  --shadow-3: 0 16px 38px -10px rgba(0, 0, 0, .7), 0 3px 8px rgba(0, 0, 0, .35);
+  --card-top: color-mix(in srgb, var(--surface) 94%, white);
+  --card-bottom: var(--surface);
+  --shine: rgba(255, 255, 255, .30);
+}
+
+/* ---------- ambient background: two soft warm blobs drifting very slowly ---------- */
+body::before {
+  content: ""; position: fixed; z-index: -1; inset: -25%; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 72% 22%, color-mix(in srgb, var(--accent-soft) 85%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 28% 78%, color-mix(in srgb, var(--accent-soft) 60%, transparent), transparent 70%);
+  animation: fx-drift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+:root[data-theme="dark"] body::before { opacity: .55; }
+@keyframes fx-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-4%, 3%, 0) rotate(4deg); }
+  100% { transform: translate3d(3%, -2%, 0) rotate(-3deg); }
+}
+.titlebar { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); }
+
+/* ---------- cards: soft gradient face, cursor glow border, lift on hover ---------- */
+.card, .task-card {
+  --mx: 50%; --my: 0%;
+  border-color: transparent;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--glow) calc(var(--fx-a) * .07), transparent), transparent 65%) padding-box,
+    linear-gradient(180deg, var(--card-top), var(--card-bottom)) padding-box,
+    radial-gradient(260px circle at var(--mx) var(--my), color-mix(in srgb, var(--glow) calc(var(--fx-a) * .75), var(--border)), var(--border) 70%) border-box;
+  transition: box-shadow .28s var(--ease), transform .28s var(--ease), --fx-a .35s var(--ease);
+}
+.card:hover, .task-card:hover { --fx-a: 100%; box-shadow: var(--shadow-3); transform: translateY(-3px); }
+/* big cards that hold editors or long lists only glow; lifting them would make the text jump */
+.card:has(textarea, input, .set-row, .note-editor, .help-body, .mochi-box):hover { transform: none; }
+
+/* ---------- primary buttons (CTA): gradient, shine sweep, glow, squish ---------- */
+.btn-primary {
+  border-color: transparent;
+  background:
+    linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%) no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent) 45%, var(--accent-hover)) ;
+  background-size: 250% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 1px 0 color-mix(in srgb, white 22%, transparent);
+  transition: box-shadow .22s var(--ease), transform .22s var(--spring), filter .2s var(--ease);
+}
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background:
+    linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%) no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent) 40%, var(--accent-hover));
+  background-size: 250% 100%, 100% 100%;
+  border-color: transparent;
+  transform: translateY(-1px) scale(1.015);
+  box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 1px 0 color-mix(in srgb, white 25%, transparent);
+  animation: fx-shine .75s var(--ease) both;
+}
+.btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(0) scale(.96); transition-duration: .08s;
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.btn-lg.btn-primary:hover:not(:disabled) { box-shadow: 0 12px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 color-mix(in srgb, white 25%, transparent); }
+@keyframes fx-shine { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+[dir="rtl"] .btn-primary:hover:not(:disabled) { animation-direction: reverse; }
+.btn-primary .icon { transition: transform .3s var(--spring); }
+.btn-primary:hover:not(:disabled) .icon { transform: scale(1.12); }
+
+/* ordinary buttons: tiny lift and a firmer press */
+.btn:not(.btn-primary):not(.btn-ghost):not(.btn-icon):hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-1); }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.96); transition-duration: .08s; }
+.btn-icon:hover:not(:disabled) .icon, .chip button:hover .icon { transform: scale(1.12); }
+.btn-icon .icon, .chip button .icon { transition: transform .2s var(--spring); }
+
+/* ---------- sidebar: icon nudge on hover, active item slides its tint in ---------- */
+.navbtn .icon { transition: transform .25s var(--spring); }
+.navbtn:hover .icon { transform: translateX(calc(2px * var(--slide))) scale(1.06); }
+.navbtn.active { box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent); }
+.navbtn { transition: background .2s var(--ease), color .2s var(--ease), transform .15s var(--ease), box-shadow .25s var(--ease); }
+
+/* ---------- small state changes that used to snap ---------- */
+.chip, .badge, .item, .cat-item, .source-row, .note-item { transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), opacity .2s var(--ease); }
+.item:hover, .cat-item:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.chip:hover { border-color: var(--border-strong); }
+.input, .select, textarea { transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease); }
+.check { transition: background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--spring); }
+.check:hover { transform: scale(1.08); }
+.task-card.done { transition: opacity .3s var(--ease); }
+.tb-chip { transition: border-color .2s var(--ease), transform .2s var(--spring); }
+.tb-chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+/* ---------- entrance: cards rise one after another when a page opens ---------- */
+@keyframes fx-rise { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+.page-enter { animation-duration: .2s; }
+.page-enter .card, .page-enter .task-card, .page-enter .stat-card { animation: fx-rise .42s var(--ease) both; }
+.page-enter :is(.card, .task-card):nth-child(2) { animation-delay: .04s; }
+.page-enter :is(.card, .task-card):nth-child(3) { animation-delay: .08s; }
+.page-enter :is(.card, .task-card):nth-child(4) { animation-delay: .12s; }
+.page-enter :is(.card, .task-card):nth-child(5) { animation-delay: .16s; }
+.page-enter :is(.card, .task-card):nth-child(n+6) { animation-delay: .2s; }
+
+/* ---------- overlays ---------- */
+#modal-root.open { animation: fx-fade .18s var(--ease) both; }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+#modal-root.open { backdrop-filter: blur(3px); }
+.fx-modal-ghost { position: fixed; inset: 0; z-index: 71; display: flex; align-items: center; justify-content: center; background: var(--scrim); pointer-events: none; }
+.fx-leaving { pointer-events: none; }
+.fx-burst { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
+.fx-burst i { position: absolute; display: block; border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .card:hover, .task-card:hover, .btn:hover, .btn-primary:hover { transform: none !important; }
+}
