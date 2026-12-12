@@ -2,7 +2,7 @@
    StudyNook · styles.css — design system (see docs/UI-REDESIGN-SPEC.md)
    1 fonts · 2 tokens · 3 base · 4 chrome (titlebar, sidebar) · 5 page
    6 components · 7 focus page · 8 tasks & notes · 9 apps & websites
-   10 progress · 11 settings · 12 help · 13 overlays · 14 responsive
+   10 progress · 11 settings · 12 help · 13 overlays · 14 responsive · 15 motion
    All direction-sensitive rules use logical properties (RTL-safe).
    ============================================================ */
 
@@ -43,6 +43,7 @@
   --focus-ring: 0 0 0 3px rgba(200, 100, 63, .35);
   --shadow-1: 0 1px 2px rgba(31, 27, 24, .06);
   --shadow-2: 0 8px 24px rgba(31, 27, 24, .12);
+  --shine: rgba(255, 255, 255, .38);   /* the light sweep across primary buttons on hover */
   --scrim: rgba(31, 27, 24, .40);
   color-scheme: light;
 }
@@ -59,6 +60,7 @@
   --focus-ring: 0 0 0 3px rgba(224, 138, 102, .45);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-2: 0 8px 24px rgba(0, 0, 0, .5);
+  --shine: rgba(255, 255, 255, .30);
   --scrim: rgba(0, 0, 0, .55);
   color-scheme: dark;
 }
@@ -746,6 +748,80 @@ svg.mochi-svg .m-body { animation: breathe 3.6s ease-in-out infinite; transform-
   .add-row { grid-template-columns: minmax(0, 1fr); }
   .journey { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ---------- 15 · motion: buttons, sidebar, small state changes, entrances (js/motion.js does lists + sparkles) ---------- */
+/* primary buttons: a same-hue gradient, a light sweep on hover, a lift with a warm glow, a squish on press */
+.btn-primary {
+  border-color: transparent;
+  background:
+    linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%) no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent) 45%, var(--accent-hover));
+  background-size: 250% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 1px 0 color-mix(in srgb, white 22%, transparent);
+  transition: box-shadow .22s var(--ease), transform .22s var(--spring);
+}
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background:
+    linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%) no-repeat,
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent) 40%, var(--accent-hover));
+  background-size: 250% 100%, 100% 100%;
+  border-color: transparent;
+  transform: translateY(-1px) scale(1.015);
+  box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 1px 0 color-mix(in srgb, white 25%, transparent);
+  animation: btn-shine .75s var(--ease) both;
+}
+.btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(.96); transition-duration: .08s;
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.btn-lg.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) { box-shadow: 0 12px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 color-mix(in srgb, white 25%, transparent); }
+@keyframes btn-shine { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+[dir="rtl"] .btn-primary:hover:not(:disabled) { animation-direction: reverse; }
+.btn-primary .icon { transition: transform .3s var(--spring); }
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) .icon { transform: scale(1.12); }
+
+/* other buttons: a small lift, a firmer press; icon buttons and chip buttons grow their icon */
+.btn:not(.btn-primary):not(.btn-ghost):not(.btn-icon):hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(-1px); box-shadow: var(--shadow-1); }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.96); transition-duration: .08s; }
+.btn-icon .icon, .chip button .icon { transition: transform .2s var(--spring); }
+.btn-icon:hover:not(:disabled) .icon, .chip button:hover:not(:disabled) .icon { transform: scale(1.12); }
+
+/* sidebar: the icon nudges on hover, the active page gets an accent edge */
+.navbtn { transition: background .2s var(--ease), color .2s var(--ease), transform .15s var(--ease), box-shadow .25s var(--ease); }
+.navbtn .icon { transition: transform .25s var(--spring); }
+.navbtn:hover .icon { transform: translateX(calc(2px * var(--slide))) scale(1.06); }
+.navbtn.active { box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent); }
+
+/* small state changes that used to snap */
+.chip, .badge, .item, .cat-item, .source-row, .note-item { transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), opacity .2s var(--ease); }
+.item:hover, .cat-item:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.chip:hover { border-color: var(--border-strong); }
+.input, textarea { transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease); }
+.check { transition: background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--spring); }
+.check:hover:not(:disabled) { transform: scale(1.08); }
+.task-card.done { transition: opacity .3s var(--ease); }
+.tb-chip { transition: border-color .2s var(--ease), transform .2s var(--spring); }
+.tb-chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+/* entrance: when a page opens (App.go adds .page-enter for 700 ms) its cards rise one after another */
+@keyframes card-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-enter { animation-duration: .2s; }
+.page-enter :is(.card, .task-card) { animation: card-rise .42s var(--ease) both; }
+.page-enter :is(.card, .task-card):nth-child(2) { animation-delay: .04s; }
+.page-enter :is(.card, .task-card):nth-child(3) { animation-delay: .08s; }
+.page-enter :is(.card, .task-card):nth-child(4) { animation-delay: .12s; }
+.page-enter :is(.card, .task-card):nth-child(5) { animation-delay: .16s; }
+.page-enter :is(.card, .task-card):nth-child(n+6) { animation-delay: .2s; }
+
+/* overlays: the scrim fades in; a closing modal fades out as a ghost copy (motion.js) */
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+#modal-root.open { animation: scrim-in .18s var(--ease) both; }
+.motion-modal-ghost { position: fixed; inset: 0; z-index: 71; display: flex; align-items: center; justify-content: center; background: var(--scrim); pointer-events: none; }
+.motion-leaving { pointer-events: none; }
+.motion-burst { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
+.motion-burst i { position: absolute; display: block; border-radius: 50%; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -100,7 +100,8 @@ window.App = (function () {
     document.getElementById('view').scrollTop = 0;
     // One-shot page fade+rise on navigation only (renderView rebuilds on every snapshot and must not replay it).
     const pg = document.querySelector('#view .page');
-    if (pg) { pg.classList.add('page-enter'); pg.addEventListener('animationend', () => pg.classList.remove('page-enter'), { once: true }); }
+    // (a timer, not animationend: the cards' own staggered rise inside it ends later and bubbles up)
+    if (pg) { pg.classList.add('page-enter'); setTimeout(() => pg.classList.remove('page-enter'), 700); }
   };
   App.render = function () { renderView(); };
   // Closing the window (X, Alt+F4, tray Quit) must not lose the last few hundred ms of note typing.
@@ -152,6 +153,7 @@ window.App = (function () {
     if (!document.querySelector('#modal-root.open, #tour-root.open')) N.closeSelects();
     const scroll = v.scrollTop;
     keepInputs(v);   // anything typed or picked but not saved survives the rebuild, a page switch and a restart
+    Motion.before(v);   // remember where the list rows were, so the rebuild can animate rows that left, came or moved
     v.innerHTML = '';
     const page = N.el('div', { class: 'page' });
     const fn = { home: Views.home, tasks: Views.tasks, notes: Views.notes, apps: Views.apps, sites: Views.sites, garden: Views.garden, settings: Views.settings, help: Views.help }[App.view] || Views.home;
@@ -159,6 +161,7 @@ window.App = (function () {
     v.appendChild(page);
     v.scrollTop = scroll;
     restoreDrafts(v);
+    Motion.after(v);
     paintStatus();
     if (focusSel && !document.querySelector('#modal-root.open, #tour-root.open')) {
       const el2 = document.querySelector(focusSel);
@@ -295,7 +298,7 @@ window.App = (function () {
       App.toast(t('toast.ended.t'), ev.minutes > 0 ? t('toast.ended.d', { min: NookI18n.minutes(ev.minutes) }) : t('toast.ended.none'));
     }
     renderView();
-    if (App.spinMochiNext) { App.spinMochiNext = false; Mochi.spin(); }
+    if (App.spinMochiNext) { App.spinMochiNext = false; Mochi.spin(); Motion.burstAt(document.querySelector('.mochi-box'), 26); }
   }
   function onReward(ev) {
     if (ev.kind === 'achievement') { App.toast(t('toast.achievement', { name: t('ach.' + ev.id + '.name') }), t('ach.' + ev.id + '.desc'), { kind: 'success', icon: 'trophy' }); }
@@ -351,6 +354,7 @@ window.App = (function () {
     const root = document.getElementById('modal-root');
     if (!root.classList.contains('open')) return;
     if (afterModal) afterModal();
+    Motion.modalOut(root);
     afterModal = null; N.closeSelects(); root.classList.remove('open'); root.replaceChildren(); backgroundInert(false);
     const target = restoreFocus?.isConnected ? restoreFocus : document.getElementById(restoreId);
     target?.focus({ preventScroll: true }); restoreFocus = null; restoreId = '';
