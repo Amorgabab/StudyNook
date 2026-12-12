@@ -96,12 +96,12 @@ Views.settings = function (c) {
   }
 
   if (cur === 'appearance') {
+    const STYLE_ICONS = { default: 'palette', glass: 'sparkles', wood: 'leaf', metal: 'wrench', clay: 'hand' };
+    card.appendChild(row(t('set.style'), t('set.style.desc'),
+      N.seg(Fx.STYLES.map((k) => [k, t('set.style.' + k), STYLE_ICONS[k]]), Fx.getStyle(), (v) => { Fx.setStyle(v); App.render(); }, { label: t('set.style') })));
     const theme = NookPrefs.THEMES.includes(s.theme) ? s.theme : 'system';
     card.appendChild(row(t('set.theme'), t('set.theme.desc.' + theme),
       N.seg([['system', t('set.theme.system'), 'monitor'], ['light', t('set.theme.light'), 'sun'], ['dark', t('set.theme.dark'), 'moon'], ['auto', t('set.theme.auto'), 'sun-moon']], theme, (v) => set('theme', v), { label: t('set.theme') })));
-    const style = Fx.getStyle();
-    card.appendChild(row(t('set.style'), t('set.style.desc'),
-      N.seg(Fx.STYLES.map((k) => [k, t('set.style.' + k)]), style, (v) => { Fx.setStyle(v); App.render(); }, { label: t('set.style') })));
     card.appendChild(row(t('set.mini'), t('set.mini.desc'), N.toggle(!!s.miniWindow, (v) => set('miniWindow', v), { label: t('set.mini') })));
   }
 
