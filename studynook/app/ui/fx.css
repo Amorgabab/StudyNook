@@ -247,7 +247,7 @@ body::before {
   --shadow-3: 0 18px 36px -12px rgba(0, 0, 0, .8);
 }
 :root[data-style="metal"] { --tex-size: 640px; --desk-shade: rgba(236, 239, 243, .35); --panel-shade: rgba(250, 251, 253, .78); }
-:root[data-style="metal"][data-theme="dark"] { --desk-shade: rgba(12, 13, 15, .45); --panel-shade: rgba(30, 33, 38, .86); }
+:root[data-style="metal"][data-theme="dark"] { --desk-shade: rgba(12, 13, 15, .2); --panel-shade: rgba(30, 33, 38, .86); }
 /* real photographed metal (ambientCG, CC0): brushed steel, brushed horizontally like the wood grain;
    dark mode puts the panels on carbon fibre */
 :root[data-style="metal"] body, :root[data-style="metal"] .titlebar {
@@ -255,7 +255,11 @@ body::before {
   backdrop-filter: none;
 }
 :root[data-style="metal"][data-theme="dark"] body, :root[data-style="metal"][data-theme="dark"] .titlebar {
-  background: linear-gradient(var(--desk-shade), var(--desk-shade)), url("img/fx/metal-carbon.jpg") 0 0 / var(--tex-size) var(--tex-size) repeat fixed, var(--bg);
+  /* carbon fibre at real-life weave size (128px tile = ~10px tows), with the soft sheen a lacquered weave catches */
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, .0) 20%, rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(var(--desk-shade), var(--desk-shade)), url("img/fx/metal-carbon.jpg") 0 0 / 128px 128px repeat fixed, var(--bg);
+  background-attachment: fixed;
 }
 :root[data-style="metal"] body::before { display: none; }
 :root[data-style="metal"] .sidebar { background: linear-gradient(var(--panel-shade), var(--panel-shade)), url("img/fx/metal-brushed.jpg") 0 0 / var(--tex-size) var(--tex-size) repeat fixed; box-shadow: inset calc(-1px * var(--slide)) 0 0 var(--bevel-hi); }
