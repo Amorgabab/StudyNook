@@ -96,7 +96,7 @@ Views.settings = function (c) {
   }
 
   if (cur === 'appearance') {
-    const STYLE_ICONS = { default: 'palette', glass: 'sparkles', wood: 'leaf', metal: 'wrench', clay: 'hand' };
+    const STYLE_ICONS = { default: 'palette', glass: 'sparkles', clay: 'hand' };
     card.appendChild(row(t('set.style'), t('set.style.desc'),
       N.seg(Fx.STYLES.map((k) => [k, t('set.style.' + k), STYLE_ICONS[k]]), Fx.getStyle(), (v) => { Fx.setStyle(v); App.render(); }, { label: t('set.style') })));
     const theme = NookPrefs.THEMES.includes(s.theme) ? s.theme : 'system';

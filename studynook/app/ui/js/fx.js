@@ -153,7 +153,7 @@
   };
 
   /* ---------- 5 · style (material) — test build keeps it in this window's localStorage ---------- */
-  Fx.STYLES = ['default', 'glass', 'wood', 'metal', 'clay'];
+  Fx.STYLES = ['default', 'glass', 'clay'];
   Fx.getStyle = () => { const v = localStorage.getItem('nook.fx.style'); return Fx.STYLES.includes(v) ? v : 'default'; };
   Fx.setStyle = (v) => {
     if (!Fx.STYLES.includes(v)) v = 'default';

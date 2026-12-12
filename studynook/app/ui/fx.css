@@ -174,105 +174,6 @@ body::before {
 :root[data-style="glass"] .notes-main { background: rgba(255, 255, 255, .62); backdrop-filter: blur(26px) saturate(1.3); }
 :root[data-style="glass"][data-theme="dark"] .notes-main { background: rgba(24, 22, 34, .72); }
 
-/* ---------- WOOD: paper cards on a wooden desk, walnut sidebar ---------- */
-:root[data-style="wood"] {
-  --bg: #D2B184; --surface: #FBF6EC; --surface-2: #F1E7D6;
-  --border: #E2D2B8; --border-strong: #CDB794;
-  --text-muted: #6A5A49; --text-faint: #7A6957;
-  --accent: #A9542B; --accent-hover: #934622; --accent-soft: #F3E1CF;
-  --grain: rgba(92, 56, 24, .07); --grain-2: rgba(255, 240, 215, .10);
-  --plank: #5A3A22; --plank-2: #6B4629; --plank-text: #F3E4CF; --plank-muted: #D7BFA2;
-  --shadow-3: 0 18px 34px -12px rgba(70, 40, 15, .45), 0 3px 8px rgba(70, 40, 15, .15);
-}
-:root[data-style="wood"][data-theme="dark"] {
-  --bg: #2A1C12; --surface: #3A2A1E; --surface-2: #45332A;
-  --border: #4E3A2A; --border-strong: #634A36;
-  --text: #F3E8DA; --text-muted: #C2AE97; --text-faint: #A8957F;
-  --accent: #E39A6C; --accent-hover: #EDAB80; --accent-soft: #4A3020; --on-accent: #23140B;
-  --grain: rgba(0, 0, 0, .22); --grain-2: rgba(255, 220, 180, .035);
-  --plank: #1C120B; --plank-2: #24170E; --plank-text: #EADBC6; --plank-muted: #B79F84;
-  --shadow-3: 0 18px 36px -12px rgba(0, 0, 0, .75);
-}
-:root[data-style="wood"] { --wood-size: 640px; --desk-shade: rgba(255, 246, 232, .22); --plank-shade: rgba(28, 16, 8, .55); }
-:root[data-style="wood"][data-theme="dark"] { --desk-shade: rgba(16, 9, 4, .62); --plank-shade: rgba(10, 6, 3, .78); }
-/* real photographed wood (Poly Haven, CC0); both run horizontally at the same scale */
-:root[data-style="wood"] body, :root[data-style="wood"] .titlebar {
-  background: linear-gradient(var(--desk-shade), var(--desk-shade)), url("img/fx/wood-oak.jpg") 0 0 / var(--wood-size) var(--wood-size) repeat, var(--bg);
-  backdrop-filter: none;
-}
-:root[data-style="wood"][data-theme="dark"] body, :root[data-style="wood"][data-theme="dark"] .titlebar {
-  background: linear-gradient(var(--desk-shade), var(--desk-shade)), url("img/fx/wood-dark.jpg") 0 0 / var(--wood-size) var(--wood-size) repeat, var(--bg);
-}
-:root[data-style="wood"] .titlebar { background-attachment: fixed; }
-:root[data-style="wood"] body::before { display: none; }
-:root[data-style="wood"] .sidebar {
-  background: linear-gradient(var(--plank-shade), var(--plank-shade)), url("img/fx/wood-dark.jpg") 0 0 / var(--wood-size) var(--wood-size) repeat;
-  background-attachment: fixed;
-  border-inline-end: 1px solid rgba(0, 0, 0, .3);
-  box-shadow: inset calc(-1px * var(--slide)) 0 0 rgba(255, 255, 255, .06);
-}
-:root[data-style="wood"] .navbtn { color: var(--plank-muted); }
-:root[data-style="wood"] .navbtn:hover { background: rgba(255, 255, 255, .08); color: var(--plank-text); }
-:root[data-style="wood"] .navbtn.active { background: rgba(255, 255, 255, .14); color: #FFE2C4; box-shadow: inset calc(3px * var(--slide)) 0 0 #F2B27E; }
-:root[data-style="wood"] .side-status { border-top-color: rgba(255, 255, 255, .12); }
-:root[data-style="wood"] .status-line, :root[data-style="wood"] .status-line b { color: var(--plank-muted); }
-:root[data-style="wood"] .status-line b { color: var(--plank-text); }
-:root[data-style="wood"] :is(.card, .task-card) {
-  background: var(--lamp), linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 92%, var(--accent-soft)));
-  border: 1px solid var(--border);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px -12px rgba(70, 40, 15, .45), 0 2px 4px rgba(70, 40, 15, .12);
-}
-:root[data-style="wood"][data-theme="dark"] :is(.card, .task-card) { box-shadow: inset 0 1px 0 rgba(255, 230, 200, .05), 0 10px 24px -12px rgba(0, 0, 0, .8); background: var(--lamp), var(--surface); }
-:root[data-style="wood"] :is(.card, .task-card):hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, var(--shadow-3); }
-
-/* ---------- METAL: brushed aluminium (light) / gunmetal (dark), bevelled edges ---------- */
-:root[data-style="metal"] {
-  --bg: #D5D9DE; --surface: #F3F5F7; --surface-2: #E3E7EB;
-  --border: #BEC4CB; --border-strong: #A7AEB7;
-  --text: #1B1F24; --text-muted: #525A64; --text-faint: #636B75;
-  --accent: #2E6BB0; --accent-hover: #255A96; --accent-soft: #DAE6F3; --on-accent: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(46, 107, 176, .35);
-  --brush: rgba(255, 255, 255, .35); --brush-2: rgba(0, 0, 0, .03);
-  --metal-top: #FAFBFC; --metal-bottom: #E1E5EA; --bevel-hi: rgba(255, 255, 255, .95); --bevel-lo: rgba(0, 0, 0, .10);
-  --shadow-3: 0 16px 30px -12px rgba(20, 30, 45, .35), 0 3px 6px rgba(20, 30, 45, .12);
-}
-:root[data-style="metal"][data-theme="dark"] {
-  --bg: #17191C; --surface: #262A2F; --surface-2: #30353B;
-  --border: #3B4148; --border-strong: #4C535C;
-  --text: #E9EDF1; --text-muted: #A3ABB5; --text-faint: #8E97A1;
-  --accent: #6FA8E8; --accent-hover: #86B8EE; --accent-soft: #1F3048; --on-accent: #0B1522;
-  --focus-ring: 0 0 0 3px rgba(111, 168, 232, .4);
-  --brush: rgba(255, 255, 255, .025); --brush-2: rgba(0, 0, 0, .18);
-  --metal-top: #2E3339; --metal-bottom: #22262B; --bevel-hi: rgba(255, 255, 255, .08); --bevel-lo: rgba(0, 0, 0, .5);
-  --shadow-3: 0 18px 36px -12px rgba(0, 0, 0, .8);
-}
-:root[data-style="metal"] { --tex-size: 640px; --desk-shade: rgba(236, 239, 243, .35); --panel-shade: rgba(250, 251, 253, .78); }
-:root[data-style="metal"][data-theme="dark"] { --desk-shade: rgba(12, 13, 15, .2); --panel-shade: rgba(30, 33, 38, .86); }
-/* real photographed metal (ambientCG, CC0): brushed steel, brushed horizontally like the wood grain;
-   dark mode puts the panels on carbon fibre */
-:root[data-style="metal"] body, :root[data-style="metal"] .titlebar {
-  background: linear-gradient(var(--desk-shade), var(--desk-shade)), url("img/fx/metal-brushed.jpg") 0 0 / var(--tex-size) var(--tex-size) repeat fixed, var(--bg);
-  backdrop-filter: none;
-}
-:root[data-style="metal"][data-theme="dark"] body, :root[data-style="metal"][data-theme="dark"] .titlebar {
-  /* carbon fibre at real-life weave size (128px tile = ~10px tows), with the soft sheen a lacquered weave catches */
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, .0) 20%, rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, 0) 70%),
-    linear-gradient(var(--desk-shade), var(--desk-shade)), url("img/fx/metal-carbon.jpg") 0 0 / 128px 128px repeat fixed, var(--bg);
-  background-attachment: fixed;
-}
-:root[data-style="metal"] body::before { display: none; }
-:root[data-style="metal"] .sidebar { background: linear-gradient(var(--panel-shade), var(--panel-shade)), url("img/fx/metal-brushed.jpg") 0 0 / var(--tex-size) var(--tex-size) repeat fixed; box-shadow: inset calc(-1px * var(--slide)) 0 0 var(--bevel-hi); }
-:root[data-style="metal"] :is(.card, .task-card) {
-  background: var(--lamp), linear-gradient(var(--panel-shade), var(--panel-shade)), url("img/fx/metal-brushed.jpg") 0 0 / var(--tex-size) var(--tex-size) repeat fixed;
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo), 0 2px 4px rgba(20, 30, 45, .12);
-}
-:root[data-style="metal"] :is(.card, .task-card):hover { box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo), var(--shadow-3); }
-:root[data-style="metal"] .btn:not(.btn-primary):not(.btn-ghost):not(.btn-icon) { background: linear-gradient(180deg, var(--metal-top), var(--metal-bottom)); box-shadow: inset 0 1px 0 var(--bevel-hi), 0 1px 2px var(--bevel-lo); }
-:root[data-style="metal"] .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 2px 4px rgba(20, 40, 70, .25); }
-:root[data-style="metal"] :is(.stat, .item-icon, .seg, .input, .stepper) { box-shadow: inset 0 1px 2px var(--bevel-lo), 0 1px 0 var(--bevel-hi); }
-
 /* ---------- CLAY: soft, puffy, rounded (claymorphism) ---------- */
 :root[data-style="clay"] {
   --r-s: 14px; --r-m: 22px; --r-l: 28px;
@@ -311,6 +212,9 @@ body::before {
 :root[data-style="clay"] .btn-primary:not(:disabled) { box-shadow: 6px 8px 16px color-mix(in srgb, var(--accent) 40%, transparent), -4px -4px 10px var(--clay-light), inset 3px 3px 6px rgba(255, 255, 255, .35), inset -3px -3px 6px rgba(0, 0, 0, .15); }
 :root[data-style="clay"] .btn:active:not(:disabled) { box-shadow: inset 3px 3px 7px var(--clay-in-dark), inset -3px -3px 7px var(--clay-in-light); }
 :root[data-style="clay"] .chip, :root[data-style="clay"] .badge { border-radius: 999px; }
-/* text that sits straight on the wooden desk needs more contrast than --text-muted gives */
-:root[data-style="wood"]:not([data-theme="dark"]) .page-sub { color: #33251A; font-weight: 500; text-shadow: 0 1px 0 rgba(255, 246, 232, .45); }
-:root[data-style="wood"]:not([data-theme="dark"]) .page-title { text-shadow: 0 1px 0 rgba(255, 246, 232, .45); }
+/* Notes: the app sidebar and the notes list sit side by side; join them into one column edge
+   (no rounded corner on the app sidebar, which left a notch of background between the two) */
+:root[data-style] .shell:has(.notes-app) .sidebar { border-start-end-radius: 0; }
+:root[data-style="glass"] .shell:has(.notes-app) .sidebar { border-inline-end-color: rgba(255, 255, 255, .08); }
+:root[data-style="glass"]:not([data-theme="dark"]) .shell:has(.notes-app) .sidebar { border-inline-end-color: rgba(70, 60, 100, .10); }
+:root[data-style="glass"] .notes-side { border-start-end-radius: var(--r-l); }
