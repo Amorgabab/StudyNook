@@ -244,6 +244,7 @@
   'set.pet': 'Companion name', 'set.pet.desc': 'The companion grows with your total focus time.',
   'set.goal': 'Daily focus goal', 'set.goal.desc': 'Shown as progress on the Focus page. Set to 0 to turn it off.',
   'set.subjects': 'Subjects', 'set.subjects.desc': 'Offered when you add a task.', 'set.subjects.add': 'Add a subject', 'set.subjects.remove': 'Remove {s}',
+  'set.style': 'Style', 'set.style.desc': 'Test build: the look of cards, buttons and the background.', 'set.style.default': 'Default', 'set.style.glass': 'Glass', 'set.style.wood': 'Wood', 'set.style.metal': 'Metal', 'set.style.clay': 'Clay',
   'set.theme': 'Theme', 'set.theme.system': 'System', 'set.theme.light': 'Light', 'set.theme.dark': 'Dark', 'set.theme.auto': 'Auto',
   'set.theme.desc.system': 'Follows your Windows light or dark setting.', 'set.theme.desc.light': 'Always light.',
   'set.theme.desc.dark': 'Always dark.', 'set.theme.desc.auto': 'Dark from 19:00 to 07:00, light during the day.',

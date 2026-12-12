@@ -235,6 +235,7 @@
   'set.pet': 'اسم الرفيق', 'set.pet.desc': 'ينمو الرفيق مع إجمالي وقت تركيزك.',
   'set.goal': 'هدف التركيز اليومي', 'set.goal.desc': 'يظهر تقدّمه في صفحة التركيز. اضبطه على 0 لإيقافه.',
   'set.subjects': 'المواد', 'set.subjects.desc': 'تظهر عند إضافة مهمة.', 'set.subjects.add': 'إضافة مادة', 'set.subjects.remove': 'إزالة {s}',
+  'set.style': 'النمط', 'set.style.desc': 'نسخة تجريبية: شكل البطاقات والأزرار والخلفية.', 'set.style.default': 'افتراضي', 'set.style.glass': 'زجاج', 'set.style.wood': 'خشب', 'set.style.metal': 'معدن', 'set.style.clay': 'صلصال',
   'set.theme': 'السمة', 'set.theme.system': 'النظام', 'set.theme.light': 'فاتح', 'set.theme.dark': 'داكن', 'set.theme.auto': 'تلقائي',
   'set.theme.desc.system': 'يتبع إعداد Windows الفاتح أو الداكن.', 'set.theme.desc.light': 'فاتح دائمًا.',
   'set.theme.desc.dark': 'داكن دائمًا.', 'set.theme.desc.auto': 'داكن من 19:00 حتى 07:00، وفاتح أثناء النهار.',

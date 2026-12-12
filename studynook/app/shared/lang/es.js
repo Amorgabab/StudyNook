@@ -235,6 +235,7 @@
   'set.pet': 'Nombre del compañero', 'set.pet.desc': 'El compañero crece con tu tiempo total de concentración.',
   'set.goal': 'Objetivo diario', 'set.goal.desc': 'Se muestra en la página Concentración. Pon 0 para desactivarlo.',
   'set.subjects': 'Asignaturas', 'set.subjects.desc': 'Se ofrecen al añadir una tarea.', 'set.subjects.add': 'Añadir asignatura', 'set.subjects.remove': 'Quitar {s}',
+  'set.style': 'Estilo', 'set.style.desc': 'Versión de prueba: el aspecto de las tarjetas, los botones y el fondo.', 'set.style.default': 'Predeterminado', 'set.style.glass': 'Cristal', 'set.style.wood': 'Madera', 'set.style.metal': 'Metal', 'set.style.clay': 'Arcilla',
   'set.theme': 'Tema', 'set.theme.system': 'Sistema', 'set.theme.light': 'Claro', 'set.theme.dark': 'Oscuro', 'set.theme.auto': 'Auto',
   'set.theme.desc.system': 'Sigue el ajuste claro u oscuro de Windows.', 'set.theme.desc.light': 'Siempre claro.',
   'set.theme.desc.dark': 'Siempre oscuro.', 'set.theme.desc.auto': 'Oscuro de 19:00 a 7:00 y claro durante el día.',

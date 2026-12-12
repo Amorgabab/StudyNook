@@ -152,5 +152,15 @@
     Fx.burst(r.left + r.width / 2, r.top + r.height / 2, n);
   };
 
+  /* ---------- 5 · style (material) — test build keeps it in this window's localStorage ---------- */
+  Fx.STYLES = ['default', 'glass', 'wood', 'metal', 'clay'];
+  Fx.getStyle = () => { const v = localStorage.getItem('nook.fx.style'); return Fx.STYLES.includes(v) ? v : 'default'; };
+  Fx.setStyle = (v) => {
+    if (!Fx.STYLES.includes(v)) v = 'default';
+    localStorage.setItem('nook.fx.style', v);
+    if (v === 'default') delete document.documentElement.dataset.style; else document.documentElement.dataset.style = v;
+  };
+  Fx.setStyle(Fx.getStyle());
+
   window.Fx = Fx;
 })();

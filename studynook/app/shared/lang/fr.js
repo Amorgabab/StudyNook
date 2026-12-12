@@ -235,6 +235,7 @@
   'set.pet': 'Nom du compagnon', 'set.pet.desc': 'Le compagnon grandit avec votre temps de concentration total.',
   'set.goal': 'Objectif quotidien', 'set.goal.desc': 'Affiché sur la page Concentration. Mettez 0 pour le désactiver.',
   'set.subjects': 'Matières', 'set.subjects.desc': 'Proposées lorsque vous ajoutez une tâche.', 'set.subjects.add': 'Ajouter une matière', 'set.subjects.remove': 'Retirer {s}',
+  'set.style': 'Style', 'set.style.desc': 'Version de test : l’aspect des cartes, des boutons et du fond.', 'set.style.default': 'Par défaut', 'set.style.glass': 'Verre', 'set.style.wood': 'Bois', 'set.style.metal': 'Métal', 'set.style.clay': 'Argile',
   'set.theme': 'Thème', 'set.theme.system': 'Système', 'set.theme.light': 'Clair', 'set.theme.dark': 'Sombre', 'set.theme.auto': 'Auto',
   'set.theme.desc.system': 'Suit le réglage clair ou sombre de Windows.', 'set.theme.desc.light': 'Toujours clair.',
   'set.theme.desc.dark': 'Toujours sombre.', 'set.theme.desc.auto': 'Sombre de 19 h à 7 h, clair pendant la journée.',
