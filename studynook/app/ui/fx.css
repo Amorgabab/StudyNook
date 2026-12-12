@@ -136,58 +136,117 @@ body::before {
    ============================================================ */
 :root[data-style] :is(.card, .task-card) { --lamp: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--glow) calc(var(--fx-a) * .08), transparent), transparent 65%); }
 
-/* ---------- GLASS: frosted panels over a soft colour mesh ---------- */
+/* =================================================================
+   GLASS — frosted panes over a living colour field (visionOS / Fluent Acrylic idea):
+   rich mesh behind, every pane blurs + saturates it, a light-catching rim on the top-left
+   edge, a faint gloss on top, a soft deep shadow below.
+   ================================================================= */
 :root[data-style="glass"] {
-  --bg: #EEEAF4; --surface: rgba(255, 255, 255, .78); --surface-2: rgba(255, 255, 255, .5);
-  --border: rgba(70, 60, 100, .13); --border-strong: rgba(70, 60, 100, .26);
-  --mesh-1: #F7C6AE; --mesh-2: #CBC3F5; --mesh-3: #B9E4D3;
-  --pane: rgba(255, 255, 255, .42); --pane-edge: rgba(255, 255, 255, .8);
-  --shadow-3: 0 18px 40px -12px rgba(60, 40, 90, .25);
+  --bg: #ECE8F4; --surface: rgba(255, 255, 255, .80); --surface-2: rgba(255, 255, 255, .46);
+  --border: rgba(60, 50, 95, .12); --border-strong: rgba(60, 50, 95, .24);
+  --text-muted: #5D5670; --text-faint: #6A637C;
+  --mesh-1: #FFB89A; --mesh-2: #B9AEFF; --mesh-3: #9FE3D0; --mesh-4: #FFD6EC;
+  --pane: rgba(255, 255, 255, .38); --pane-strong: rgba(255, 255, 255, .62);
+  --rim-1: rgba(255, 255, 255, .95); --rim-2: rgba(255, 255, 255, .25); --rim-3: rgba(255, 255, 255, .55);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 38%);
+  --glass-shadow: 0 1px 1px rgba(40, 30, 80, .04), 0 12px 32px -10px rgba(40, 30, 80, .22);
+  --shadow-3: 0 2px 4px rgba(40, 30, 80, .06), 0 24px 48px -14px rgba(40, 30, 80, .32);
+  --blur: blur(28px) saturate(1.8);
 }
 :root[data-style="glass"][data-theme="dark"] {
-  --bg: #12111C; --surface: rgba(34, 31, 46, .82); --surface-2: rgba(255, 255, 255, .07);
-  --border: rgba(255, 255, 255, .12); --border-strong: rgba(255, 255, 255, .2);
-  --mesh-1: #7A3B2A; --mesh-2: #3B2F7A; --mesh-3: #1E5A4C;
-  --pane: rgba(255, 255, 255, .055); --pane-edge: rgba(255, 255, 255, .13);
-  --shadow-3: 0 18px 44px -12px rgba(0, 0, 0, .7);
+  --bg: #0D0C18; --surface: rgba(30, 28, 46, .86); --surface-2: rgba(255, 255, 255, .07);
+  --border: rgba(255, 255, 255, .10); --border-strong: rgba(255, 255, 255, .18);
+  --text-muted: #B3ADC6; --text-faint: #9C96B0;
+  --mesh-1: #8A3A24; --mesh-2: #3A2D9A; --mesh-3: #0F5E58; --mesh-4: #6B2463;
+  --pane: rgba(255, 255, 255, .055); --pane-strong: rgba(22, 20, 36, .72);
+  --rim-1: rgba(255, 255, 255, .30); --rim-2: rgba(255, 255, 255, .04); --rim-3: rgba(255, 255, 255, .12);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 40%);
+  --glass-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 14px 36px -12px rgba(0, 0, 0, .65);
+  --shadow-3: 0 2px 4px rgba(0, 0, 0, .3), 0 26px 52px -14px rgba(0, 0, 0, .8);
 }
+/* the colour field: four blobs, drifting slowly */
 :root[data-style="glass"] body::before, :root[data-style="glass"][data-theme="dark"] body::before {
   display: block; opacity: 1;
   background:
-    radial-gradient(40% 38% at 78% 18%, var(--mesh-1), transparent 70%),
-    radial-gradient(42% 40% at 22% 30%, var(--mesh-2), transparent 70%),
-    radial-gradient(45% 40% at 60% 85%, var(--mesh-3), transparent 70%);
+    radial-gradient(36% 34% at 82% 14%, var(--mesh-1), transparent 72%),
+    radial-gradient(40% 38% at 18% 24%, var(--mesh-2), transparent 72%),
+    radial-gradient(42% 36% at 64% 88%, var(--mesh-3), transparent 72%),
+    radial-gradient(30% 30% at 30% 78%, var(--mesh-4), transparent 72%),
+    var(--bg);
 }
-:root[data-style="glass"] .sidebar { background: var(--pane); backdrop-filter: blur(22px) saturate(1.4); border-inline-end-color: var(--pane-edge); }
 :root[data-style="glass"] .titlebar { background: transparent; backdrop-filter: none; }
-:root[data-style="glass"] :is(.card, .task-card) {
-  background: var(--lamp), var(--pane); border: 1px solid var(--pane-edge);
-  backdrop-filter: blur(22px) saturate(1.5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 30px -12px rgba(40, 30, 70, .18);
-}
-:root[data-style="glass"] :is(.card, .task-card):hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--shadow-3); }
-:root[data-style="glass"] :is(.modal, .tour, .toast, .select-pop) { backdrop-filter: blur(24px) saturate(1.5); }
-:root[data-style="glass"] :is(.stat, .item-icon, .seg) { backdrop-filter: blur(8px); }
-/* Notes fills the whole content area: give its two panes their own frosted glass */
-:root[data-style="glass"] .shell:has(.notes-app), :root[data-style="glass"] .notes-app { background: transparent; }
-:root[data-style="glass"] .notes-side { background: var(--pane); backdrop-filter: blur(22px) saturate(1.4); border-inline-end: 1px solid var(--pane-edge); }
-:root[data-style="glass"] .notes-main { background: rgba(255, 255, 255, .62); backdrop-filter: blur(26px) saturate(1.3); }
-:root[data-style="glass"][data-theme="dark"] .notes-main { background: rgba(24, 22, 34, .72); }
 
-/* ---------- CLAY: soft, puffy, rounded (claymorphism) ---------- */
+/* the pane recipe, shared by cards, the sidebar and the Notes panes */
+:root[data-style="glass"] :is(.card, .task-card, .sidebar, .notes-side) {
+  position: relative; isolation: isolate;
+  background: var(--lamp, none), var(--gloss), var(--pane);
+  border: 1px solid transparent;
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-shadow);
+}
+:root[data-style="glass"] .sidebar, :root[data-style="glass"] .notes-side { --lamp: none; box-shadow: none; }
+/* light-catching rim: a 1px gradient ring drawn with a mask, brightest at the top-left */
+:root[data-style="glass"] :is(.card, .task-card, .sidebar, .notes-side)::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(145deg, var(--rim-1), var(--rim-2) 35%, var(--rim-2) 65%, var(--rim-3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+:root[data-style="glass"][dir="rtl"] :is(.card, .task-card, .sidebar, .notes-side)::before { background: linear-gradient(215deg, var(--rim-1), var(--rim-2) 35%, var(--rim-2) 65%, var(--rim-3)); }
+:root[data-style="glass"] :is(.card, .task-card):hover { box-shadow: var(--shadow-3); }
+
+/* things that sit on glass: lighter frosted wells, not grey boxes */
+:root[data-style="glass"] :is(.stat, .mochi-box, .chip, .amb-btn) { background: var(--surface-2); border-color: rgba(255, 255, 255, .35); }
+:root[data-style="glass"][data-theme="dark"] :is(.stat, .mochi-box, .chip, .amb-btn) { border-color: rgba(255, 255, 255, .06); }
+:root[data-style="glass"] .seg { background: rgba(255, 255, 255, .28); border-color: rgba(255, 255, 255, .45); backdrop-filter: blur(10px); }
+:root[data-style="glass"][data-theme="dark"] .seg { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .07); }
+:root[data-style="glass"] .seg-pill { background: rgba(255, 255, 255, .85); box-shadow: 0 1px 2px rgba(40, 30, 80, .12), 0 4px 10px -4px rgba(40, 30, 80, .2); }
+:root[data-style="glass"][data-theme="dark"] .seg-pill { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 10px -4px rgba(0, 0, 0, .5); }
+:root[data-style="glass"] :is(.input, .stepper) { background: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .7); }
+:root[data-style="glass"][data-theme="dark"] :is(.input, .stepper) { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .09); }
+:root[data-style="glass"] .navbtn.active { background: rgba(255, 255, 255, .55); box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent), 0 2px 8px -4px rgba(40, 30, 80, .25); }
+:root[data-style="glass"][data-theme="dark"] .navbtn.active { background: rgba(255, 255, 255, .10); box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent); }
+:root[data-style="glass"] .navbtn:hover:not(.active) { background: rgba(255, 255, 255, .3); }
+:root[data-style="glass"][data-theme="dark"] .navbtn:hover:not(.active) { background: rgba(255, 255, 255, .06); }
+:root[data-style="glass"] .btn:not(.btn-primary):not(.btn-ghost):not(.btn-icon) { background: rgba(255, 255, 255, .5); border-color: rgba(255, 255, 255, .7); backdrop-filter: blur(8px); }
+:root[data-style="glass"][data-theme="dark"] .btn:not(.btn-primary):not(.btn-ghost):not(.btn-icon) { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .1); }
+:root[data-style="glass"] :is(.modal, .tour, .toast, .select-pop) { background: var(--surface); backdrop-filter: blur(30px) saturate(1.8); border-color: rgba(255, 255, 255, .5); }
+:root[data-style="glass"][data-theme="dark"] :is(.modal, .tour, .toast, .select-pop) { border-color: rgba(255, 255, 255, .1); }
+:root[data-style="glass"] #modal-root.open { backdrop-filter: blur(6px) saturate(1.2); }
+
+/* Notes fills the whole content area: two panes of their own */
+:root[data-style="glass"] .shell:has(.notes-app), :root[data-style="glass"] .notes-app { background: transparent; }
+:root[data-style="glass"] .notes-main { background: var(--pane-strong); backdrop-filter: var(--blur); }
+:root[data-style="glass"] .shell:has(.notes-app) .sidebar { border-start-end-radius: 0; }
+:root[data-style="glass"] .shell:has(.notes-app) .sidebar::before { border-start-end-radius: 0; }
+
+/* =================================================================
+   CLAY — claymorphism: soft pastel forms that look pressed out of clay.
+   Each raised form = a soft outer shadow down-right + a light halo up-left
+   + an inner highlight top-left + an inner shade bottom-right. Wells are the reverse.
+   ================================================================= */
 :root[data-style="clay"] {
-  --r-s: 14px; --r-m: 22px; --r-l: 28px;
-  --bg: #E8D8CC; --surface: #FCF7F3; --surface-2: #F2E6DD;
-  --border: transparent; --border-strong: #E2CFC2;
-  --clay-dark: rgba(150, 105, 80, .38); --clay-light: rgba(255, 255, 255, .75); --clay-in-dark: rgba(170, 125, 100, .14); --clay-in-light: rgba(255, 255, 255, .75);
-  --shadow-3: 14px 16px 30px var(--clay-dark), -10px -10px 24px var(--clay-light);
-  --clay-veil: color-mix(in srgb, var(--bg) 45%, transparent);
+  --r-s: 14px; --r-m: 24px; --r-l: 30px;
+  --bg: #EADCD2; --surface: #FBF5F1; --surface-2: #F1E6DE;
+  --border: transparent; --border-strong: #E0CCBF;
+  --clay-face: linear-gradient(145deg, #FFFDFB, #F6EDE7);
+  --clay-dark: rgba(140, 95, 70, .30); --clay-light: rgba(255, 255, 255, .85);
+  --clay-in-dark: rgba(150, 105, 80, .16); --clay-in-light: rgba(255, 255, 255, .9);
+  --clay-veil: color-mix(in srgb, var(--bg) 50%, transparent);
+  --raise: 12px 14px 28px var(--clay-dark), -8px -8px 22px var(--clay-light), inset -6px -6px 14px var(--clay-in-dark), inset 6px 6px 14px var(--clay-in-light);
+  --raise-sm: 5px 6px 14px var(--clay-dark), -4px -4px 10px var(--clay-light), inset -3px -3px 6px var(--clay-in-dark), inset 3px 3px 6px var(--clay-in-light);
+  --well: inset 4px 4px 9px var(--clay-in-dark), inset -4px -4px 9px var(--clay-in-light);
+  --shadow-3: 16px 20px 36px var(--clay-dark), -10px -10px 26px var(--clay-light), inset -6px -6px 14px var(--clay-in-dark), inset 6px 6px 14px var(--clay-in-light);
+  /* pastel tiles */
+  --p1: #FFE1D2; --p2: #DDF1E6; --p3: #E4E0FA; --p4: #FFF0CC;
 }
 :root[data-style="clay"][data-theme="dark"] {
-  --bg: #1E1A23; --surface: #3A3244; --surface-2: #2F2838;
+  --bg: #1C1820; --surface: #342D3C; --surface-2: #2A2431;
   --border-strong: #4A4152;
-  --clay-veil: color-mix(in srgb, var(--bg) 65%, transparent);
-  --clay-dark: rgba(0, 0, 0, .5); --clay-light: rgba(255, 255, 255, .045); --clay-in-dark: rgba(0, 0, 0, .3); --clay-in-light: rgba(255, 255, 255, .07);
+  --clay-face: linear-gradient(145deg, #3D3546, #2F2937);
+  --clay-dark: rgba(0, 0, 0, .55); --clay-light: rgba(255, 255, 255, .04);
+  --clay-in-dark: rgba(0, 0, 0, .35); --clay-in-light: rgba(255, 255, 255, .08);
+  --clay-veil: color-mix(in srgb, var(--bg) 70%, transparent);
+  --p1: #4A3330; --p2: #2C4038; --p3: #383352; --p4: #4A4029;
 }
 :root[data-style="clay"] body::before { display: none; }
 /* real plaster grain (Poly Haven "clay_plaster", CC0), tinted by the background colour */
@@ -197,24 +256,32 @@ body::before {
 }
 :root[data-style="clay"] .titlebar { backdrop-filter: none; }
 :root[data-style="clay"] .sidebar { border-inline-end: none; }
-:root[data-style="clay"] .navbtn.active { box-shadow: 5px 5px 12px var(--clay-dark), -4px -4px 10px var(--clay-light), inset 2px 2px 4px var(--clay-in-light); background: var(--surface); }
-:root[data-style="clay"] :is(.card, .task-card) {
-  background: var(--lamp), var(--surface); border: 1px solid transparent;
-  box-shadow: 10px 12px 24px var(--clay-dark), -8px -8px 20px var(--clay-light), inset 4px 4px 10px var(--clay-in-light), inset -4px -4px 10px var(--clay-in-dark);
+:root[data-style="clay"] .shell:has(.notes-app) { background: transparent; }
+:root[data-style="clay"] .notes-side { background: transparent; border-inline-end: none; }
+:root[data-style="clay"] .notes-main { margin: var(--s-3); border-radius: var(--r-l); background: var(--clay-face); box-shadow: var(--raise); }
+:root[data-style="clay"] .notes-app { background: transparent; }
+
+:root[data-style="clay"] :is(.card, .task-card) { background: var(--lamp), var(--clay-face); border: 1px solid transparent; box-shadow: var(--raise); }
+:root[data-style="clay"] :is(.card, .task-card):hover { box-shadow: var(--shadow-3); }
+:root[data-style="clay"] :is(.seg, .input, .stepper, .progress, .mochi-box, .task-progress progress) { border-color: transparent; background-color: var(--surface-2); box-shadow: var(--well); }
+:root[data-style="clay"] .seg-pill { background: var(--clay-face); box-shadow: var(--raise-sm); }
+:root[data-style="clay"] .stat { border: none; box-shadow: var(--raise-sm); border-radius: var(--r-m); }
+:root[data-style="clay"] .stats-4 .stat:nth-child(4n+1) { background: var(--p1); }
+:root[data-style="clay"] .stats-4 .stat:nth-child(4n+2) { background: var(--p2); }
+:root[data-style="clay"] .stats-4 .stat:nth-child(4n+3) { background: var(--p3); }
+:root[data-style="clay"] .stats-4 .stat:nth-child(4n+4) { background: var(--p4); }
+:root[data-style="clay"] .navbtn.active { background: var(--clay-face); box-shadow: var(--raise-sm); }
+:root[data-style="clay"] .navbtn:hover:not(.active) { background: color-mix(in srgb, var(--surface) 45%, transparent); }
+:root[data-style="clay"] .btn, :root[data-style="clay"] .chip, :root[data-style="clay"] .badge, :root[data-style="clay"] .tb-chip { border-radius: 999px; }
+:root[data-style="clay"] .btn:not(.btn-ghost):not(.btn-icon):not(.btn-primary), :root[data-style="clay"] .amb-btn, :root[data-style="clay"] .tb-chip { border-color: transparent; background: var(--clay-face); box-shadow: var(--raise-sm); }
+:root[data-style="clay"] .btn-primary:not(:disabled) {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent) 55%, var(--accent-hover));
+  box-shadow: 6px 10px 20px color-mix(in srgb, var(--accent) 38%, transparent), -4px -4px 12px var(--clay-light), inset -4px -4px 8px rgba(0, 0, 0, .16), inset 4px 4px 8px rgba(255, 255, 255, .35);
 }
-:root[data-style="clay"] :is(.card, .task-card):hover { box-shadow: var(--shadow-3), inset 4px 4px 10px var(--clay-in-light), inset -4px -4px 10px var(--clay-in-dark); }
-:root[data-style="clay"] :is(.stat, .item-icon, .seg, .input, .stepper, .progress, .mochi-box) {
-  border-color: transparent; background-color: var(--surface-2);
-  box-shadow: inset 3px 3px 7px var(--clay-in-dark), inset -3px -3px 7px var(--clay-in-light);
-}
-:root[data-style="clay"] .btn { border-radius: 999px; }
-:root[data-style="clay"] .btn:not(.btn-ghost):not(.btn-icon) { border-color: transparent; box-shadow: 5px 6px 12px var(--clay-dark), -4px -4px 10px var(--clay-light), inset 2px 2px 4px var(--clay-in-light), inset -2px -2px 4px var(--clay-in-dark); }
-:root[data-style="clay"] .btn-primary:not(:disabled) { box-shadow: 6px 8px 16px color-mix(in srgb, var(--accent) 40%, transparent), -4px -4px 10px var(--clay-light), inset 3px 3px 6px rgba(255, 255, 255, .35), inset -3px -3px 6px rgba(0, 0, 0, .15); }
-:root[data-style="clay"] .btn:active:not(:disabled) { box-shadow: inset 3px 3px 7px var(--clay-in-dark), inset -3px -3px 7px var(--clay-in-light); }
-:root[data-style="clay"] .chip, :root[data-style="clay"] .badge { border-radius: 999px; }
-/* Notes: the app sidebar and the notes list sit side by side; join them into one column edge
-   (no rounded corner on the app sidebar, which left a notch of background between the two) */
-:root[data-style] .shell:has(.notes-app) .sidebar { border-start-end-radius: 0; }
-:root[data-style="glass"] .shell:has(.notes-app) .sidebar { border-inline-end-color: rgba(255, 255, 255, .08); }
-:root[data-style="glass"]:not([data-theme="dark"]) .shell:has(.notes-app) .sidebar { border-inline-end-color: rgba(70, 60, 100, .10); }
-:root[data-style="glass"] .notes-side { border-start-end-radius: var(--r-l); }
+:root[data-style="clay"] .btn:active:not(:disabled), :root[data-style="clay"] .amb-btn:active { box-shadow: var(--well); transform: scale(.97); }
+:root[data-style="clay"] .chip { border: none; box-shadow: var(--raise-sm); }
+:root[data-style="clay"] .switch { box-shadow: var(--well); }
+:root[data-style="clay"] .switch::after { box-shadow: 2px 3px 6px rgba(0, 0, 0, .25), inset -2px -2px 4px rgba(0, 0, 0, .08), inset 2px 2px 3px rgba(255, 255, 255, .9); }
+:root[data-style="clay"] .check { border-radius: 8px; box-shadow: var(--well); border-color: transparent; }
+:root[data-style="clay"] :is(.modal, .tour, .toast, .select-pop) { background: var(--clay-face); border: none; box-shadow: 16px 20px 40px rgba(0, 0, 0, .25), inset -4px -4px 10px var(--clay-in-dark), inset 4px 4px 10px var(--clay-in-light); }
+:root[data-style="clay"] .set-row { border-bottom-color: color-mix(in srgb, var(--border-strong) 60%, transparent); }
