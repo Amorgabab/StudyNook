@@ -57,7 +57,6 @@
     prev = { info, view: App.view };
   };
   Fx.after = function (root) {
-    ringGradient(root);
     const p = prev; prev = null;
     const same = p && p.view === App.view && prevView === App.view;
     prevView = window.App ? App.view : null;
@@ -109,19 +108,6 @@
       a.onfinish = () => ghost.remove();
     });
   };
-
-  // the timer ring's stroke gradient for the Glass and Clay styles (colours come from CSS --grad-a/b/c)
-  function ringGradient(root) {
-    const svg = root.querySelector('.ring-wrap svg');
-    if (!svg || svg.querySelector('#fx-ring-grad')) return;
-    const NS = 'http://www.w3.org/2000/svg';
-    const defs = document.createElementNS(NS, 'defs'), g = document.createElementNS(NS, 'linearGradient');
-    g.id = 'fx-ring-grad'; g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
-    [['0', '--grad-a'], ['.55', '--grad-b'], ['1', '--grad-c']].forEach(([o, v]) => {
-      const st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', o); st.setAttribute('style', 'stop-color: var(' + v + ', var(--accent))'); g.appendChild(st);
-    });
-    defs.appendChild(g); svg.insertBefore(defs, svg.firstChild);
-  }
 
   /* ---------- 3 · modal close fade ---------- */
   Fx.modalOut = function (root) {

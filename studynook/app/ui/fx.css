@@ -142,23 +142,23 @@ body::before {
    edge, a faint gloss on top, a soft deep shadow below.
    ================================================================= */
 :root[data-style="glass"] {
-  --bg: #ECE8F4; --surface: rgba(255, 255, 255, .80); --surface-2: rgba(255, 255, 255, .46);
-  --border: rgba(60, 50, 95, .12); --border-strong: rgba(60, 50, 95, .24);
-  --text-muted: #5D5670; --text-faint: #6A637C;
-  --mesh-1: #FFB89A; --mesh-2: #B9AEFF; --mesh-3: #9FE3D0; --mesh-4: #FFD6EC;
+  --bg: #F0EBE5; --surface: rgba(255, 255, 255, .80); --surface-2: rgba(255, 255, 255, .46);
+  --border: rgba(70, 55, 40, .12); --border-strong: rgba(70, 55, 40, .24);
+  --text-muted: #645B53; --text-faint: #6E655D;
+  --mesh-1: #F6CDB6; --mesh-2: #E6D9C8; --mesh-3: #CFDCCF; --mesh-4: #EFD6CC;
   --pane: rgba(255, 255, 255, .38); --pane-strong: rgba(255, 255, 255, .62);
   --rim-1: rgba(255, 255, 255, .95); --rim-2: rgba(255, 255, 255, .25); --rim-3: rgba(255, 255, 255, .55);
   --gloss: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 38%);
-  --glass-shadow: 0 1px 1px rgba(40, 30, 80, .04), 0 12px 32px -10px rgba(40, 30, 80, .22);
-  --shadow-3: 0 2px 4px rgba(40, 30, 80, .06), 0 24px 48px -14px rgba(40, 30, 80, .32);
+  --glass-shadow: 0 1px 1px rgba(50, 35, 20, .04), 0 12px 32px -10px rgba(50, 35, 20, .18);
+  --shadow-3: 0 2px 4px rgba(50, 35, 20, .06), 0 24px 48px -14px rgba(50, 35, 20, .28);
   --blur: blur(28px) saturate(1.8);
 }
 :root[data-style="glass"][data-theme="dark"] {
-  --bg: #0D0C18; --surface: rgba(30, 28, 46, .86); --surface-2: rgba(255, 255, 255, .07);
+  --bg: #13110F; --surface: rgba(36, 32, 28, .88); --surface-2: rgba(255, 255, 255, .07);
   --border: rgba(255, 255, 255, .10); --border-strong: rgba(255, 255, 255, .18);
-  --text-muted: #B3ADC6; --text-faint: #9C96B0;
-  --mesh-1: #3B2530; --mesh-2: #2A2552; --mesh-3: #14302F; --mesh-4: #2C1C33;   /* dark: quiet, low-saturation glows */
-  --pane: rgba(255, 255, 255, .055); --pane-strong: rgba(22, 20, 36, .72);
+  --text-muted: #B2AAA2; --text-faint: #9B938B;
+  --mesh-1: #3A2619; --mesh-2: #2A2420; --mesh-3: #1D2621; --mesh-4: #30211C;   /* dark: quiet warm glows */
+  --pane: rgba(255, 255, 255, .055); --pane-strong: rgba(28, 25, 22, .74);
   --rim-1: rgba(255, 255, 255, .30); --rim-2: rgba(255, 255, 255, .04); --rim-3: rgba(255, 255, 255, .12);
   --gloss: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 40%);
   --glass-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 14px 36px -12px rgba(0, 0, 0, .65);
@@ -199,11 +199,11 @@ body::before {
 :root[data-style="glass"][data-theme="dark"] :is(.stat, .mochi-box, .chip, .amb-btn) { border-color: rgba(255, 255, 255, .06); }
 :root[data-style="glass"] .seg { background: rgba(255, 255, 255, .28); border-color: rgba(255, 255, 255, .45); backdrop-filter: blur(10px); }
 :root[data-style="glass"][data-theme="dark"] .seg { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .07); }
-:root[data-style="glass"] .seg-pill { background: rgba(255, 255, 255, .85); box-shadow: 0 1px 2px rgba(40, 30, 80, .12), 0 4px 10px -4px rgba(40, 30, 80, .2); }
+:root[data-style="glass"] .seg-pill { background: rgba(255, 255, 255, .85); box-shadow: 0 1px 2px rgba(50, 35, 20, .12), 0 4px 10px -4px rgba(50, 35, 20, .2); }
 :root[data-style="glass"][data-theme="dark"] .seg-pill { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 10px -4px rgba(0, 0, 0, .5); }
 :root[data-style="glass"] :is(.input, .stepper) { background: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .7); }
 :root[data-style="glass"][data-theme="dark"] :is(.input, .stepper) { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .09); }
-:root[data-style="glass"] .navbtn.active { background: rgba(255, 255, 255, .55); box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent), 0 2px 8px -4px rgba(40, 30, 80, .25); }
+:root[data-style="glass"] .navbtn.active { background: rgba(255, 255, 255, .55); box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent), 0 2px 8px -4px rgba(50, 35, 20, .25); }
 :root[data-style="glass"][data-theme="dark"] .navbtn.active { background: rgba(255, 255, 255, .10); box-shadow: inset calc(3px * var(--slide)) 0 0 var(--accent); }
 :root[data-style="glass"] .navbtn:hover:not(.active) { background: rgba(255, 255, 255, .3); }
 :root[data-style="glass"][data-theme="dark"] .navbtn:hover:not(.active) { background: rgba(255, 255, 255, .06); }
@@ -237,16 +237,16 @@ body::before {
   --well: inset 4px 4px 9px var(--clay-in-dark), inset -4px -4px 9px var(--clay-in-light);
   --shadow-3: 16px 20px 36px var(--clay-dark), -10px -10px 26px var(--clay-light), inset -6px -6px 14px var(--clay-in-dark), inset 6px 6px 14px var(--clay-in-light);
   /* pastel tiles */
-  --p1: #FFE1D2; --p2: #DDF1E6; --p3: #E4E0FA; --p4: #FFF0CC;
+  --p1: #FFE1D2; --p2: #DDF1E6; --p3: #DCE9F5; --p4: #FFF0CC;
 }
 :root[data-style="clay"][data-theme="dark"] {
-  --bg: #1C1820; --surface: #342D3C; --surface-2: #2A2431;
-  --border-strong: #4A4152;
-  --clay-face: linear-gradient(145deg, #3D3546, #2F2937);
+  --bg: #1C1916; --surface: #36302B; --surface-2: #2A2521;
+  --border-strong: #4D443D;
+  --clay-face: linear-gradient(145deg, #3F3832, #2F2A25);
   --clay-dark: rgba(0, 0, 0, .55); --clay-light: rgba(255, 255, 255, .04);
   --clay-in-dark: rgba(0, 0, 0, .35); --clay-in-light: rgba(255, 255, 255, .08);
   --clay-veil: color-mix(in srgb, var(--bg) 70%, transparent);
-  --p1: #4A3330; --p2: #2C4038; --p3: #383352; --p4: #4A4029;
+  --p1: #4A332C; --p2: #2C3E35; --p3: #2D3A44; --p4: #47402A;
 }
 :root[data-style="clay"] body::before { display: none; }
 /* real plaster grain (Poly Haven "clay_plaster", CC0), tinted by the background colour */
@@ -287,75 +287,37 @@ body::before {
 :root[data-style="clay"] .set-row { border-bottom-color: color-mix(in srgb, var(--border-strong) 60%, transparent); }
 
 /* =================================================================
-   ACCENT PIECES per style (Default untouched): the Start button, timer ring, progress bars,
-   switches, checkboxes and the level bar take the style's own colours instead of the orange.
-   --grad is the style's signature gradient; the ring uses it through #fx-ring-grad (fx.js).
+   ACCENT PIECES per style (Default untouched). Solid colours only: no multi-colour gradients
+   and no coloured glows. Glass keeps the app's own terracotta; Clay uses a softer coral.
    ================================================================= */
-:root[data-style="glass"] {
-  --accent: #6A58E6; --accent-hover: #5A48D6; --accent-soft: rgba(124, 108, 246, .16); --on-accent: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(106, 88, 230, .32);
-  --grad-a: #7C6CF7; --grad-b: #C46BD8; --grad-c: #FF8C7A;
-  --grad: linear-gradient(120deg, var(--grad-a), var(--grad-b) 55%, var(--grad-c));
-  --cta-glow: rgba(150, 100, 240, .55);
-}
-:root[data-style="glass"][data-theme="dark"] {
-  --accent: #A497FF; --accent-hover: #B8AEFF; --accent-soft: rgba(150, 130, 255, .18); --on-accent: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(164, 151, 255, .4);
-  --grad-a: #7462FF; --grad-b: #B257D8; --grad-c: #EE6E66;
-  --cta-glow: rgba(140, 90, 255, .6);
-}
-:root[data-style="clay"] {
-  --accent: #E0654B; --accent-hover: #CC5540; --accent-soft: #FBE1D8; --on-accent: #FFFFFF;
-  --focus-ring: 0 0 0 3px rgba(224, 101, 75, .3);
-  --grad-a: #FF9E86; --grad-b: #EE7458; --grad-c: #D95A41;
-  --grad: linear-gradient(145deg, var(--grad-a), var(--grad-b) 55%, var(--grad-c));
-  --cta-glow: rgba(224, 101, 75, .45);
-}
-:root[data-style="clay"][data-theme="dark"] {
-  --accent: #F49A82; --accent-hover: #F8AD98; --accent-soft: #4A2C28; --on-accent: #3A1810;
-  --focus-ring: 0 0 0 3px rgba(244, 154, 130, .4);
-  --grad-a: #FFC0AD; --grad-b: #F59478; --grad-c: #E27A5F;
-  --cta-glow: rgba(244, 140, 110, .4);
-}
+:root[data-style="clay"] { --accent: #DA6248; --accent-hover: #C65239; --accent-soft: #FBE1D8; --on-accent: #FFFFFF; --focus-ring: 0 0 0 3px rgba(218, 98, 72, .3); }
+:root[data-style="clay"][data-theme="dark"] { --accent: #F29A82; --accent-hover: #F6AD98; --accent-soft: #4A2C28; --on-accent: #3A1810; --focus-ring: 0 0 0 3px rgba(242, 154, 130, .4); }
 
-/* Start / primary buttons */
 :root[data-style] .btn-primary:not(:disabled):not([aria-disabled="true"]) {
-  background: linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%) no-repeat, var(--grad);
+  background: linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%) no-repeat, var(--accent);
   background-size: 250% 100%, 100% 100%; background-position: 160% 0, 0 0; border-color: transparent;
 }
-:root[data-style="glass"] .btn-primary:not(:disabled) { box-shadow: 0 6px 18px -6px var(--cta-glow), inset 0 1px 0 rgba(255, 255, 255, .35); }
-:root[data-style="glass"] .btn-primary:hover:not(:disabled) { box-shadow: 0 12px 30px -8px var(--cta-glow), inset 0 1px 0 rgba(255, 255, 255, .4); }
-:root[data-style="glass"] .btn-lg.btn-primary:not(:disabled) { box-shadow: 0 10px 30px -8px var(--cta-glow), 0 0 0 1px rgba(255, 255, 255, .25) inset; }
-:root[data-style="clay"] .btn-primary:not(:disabled) { box-shadow: 6px 10px 22px var(--cta-glow), -4px -4px 12px var(--clay-light), inset -4px -4px 9px rgba(0, 0, 0, .14), inset 4px 4px 9px rgba(255, 255, 255, .4); }
-:root[data-style="clay"] .btn-primary:hover:not(:disabled) { box-shadow: 8px 14px 28px var(--cta-glow), -4px -4px 12px var(--clay-light), inset -4px -4px 9px rgba(0, 0, 0, .14), inset 4px 4px 9px rgba(255, 255, 255, .45); }
+:root[data-style] .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) { background-color: var(--accent-hover); }
+:root[data-style="glass"] .btn-primary:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 2px rgba(0, 0, 0, .12), 0 6px 16px -8px rgba(0, 0, 0, .35); }
+:root[data-style="glass"] .btn-primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 2px 4px rgba(0, 0, 0, .12), 0 10px 22px -10px rgba(0, 0, 0, .4); }
+:root[data-style="clay"] .btn-primary:not(:disabled) { box-shadow: 6px 9px 18px var(--clay-dark), -4px -4px 12px var(--clay-light), inset -4px -4px 9px rgba(0, 0, 0, .14), inset 4px 4px 9px rgba(255, 255, 255, .35); }
+:root[data-style="clay"] .btn-primary:hover:not(:disabled) { box-shadow: 8px 12px 24px var(--clay-dark), -4px -4px 12px var(--clay-light), inset -4px -4px 9px rgba(0, 0, 0, .14), inset 4px 4px 9px rgba(255, 255, 255, .4); }
 :root[data-style="clay"] .btn-primary:active:not(:disabled) { box-shadow: inset 4px 4px 10px rgba(0, 0, 0, .22), inset -3px -3px 8px rgba(255, 255, 255, .25); }
 
-/* timer ring */
-:root[data-style] .ring-fg:not(.break) { stroke: url(#fx-ring-grad); }
-:root[data-style="glass"] .ring-wrap svg { filter: drop-shadow(0 0 10px var(--cta-glow)); }
-:root[data-style="glass"] .ring-bg { stroke: rgba(255, 255, 255, .45); }
+/* timer ring: solid accent; glass track is frosted, clay ring has a soft raised shadow */
+:root[data-style] .ring-fg:not(.break) { stroke: var(--accent); }
+:root[data-style="glass"] .ring-bg { stroke: rgba(255, 255, 255, .5); }
 :root[data-style="glass"][data-theme="dark"] .ring-bg { stroke: rgba(255, 255, 255, .08); }
 :root[data-style="clay"] .ring-wrap svg { filter: drop-shadow(3px 5px 6px var(--clay-dark)); }
-:root[data-style="clay"] .ring-bg { stroke: var(--surface-2); }
 
-/* progress bars (cards, companion, level chip, task cards) */
-:root[data-style] .progress > span, :root[data-style] .tb-chip .bar > span { background: var(--grad); }
-:root[data-style] .progress.success > span { background: var(--success); }
-:root[data-style] .task-progress progress::-webkit-progress-value { background: var(--grad); }
-:root[data-style="glass"] .progress > span, :root[data-style="glass"] .task-progress progress::-webkit-progress-value { box-shadow: 0 0 10px var(--cta-glow); }
-:root[data-style="glass"] .progress, :root[data-style="glass"] .tb-chip .bar { background: rgba(255, 255, 255, .45); }
+/* progress bars */
+:root[data-style="glass"] .progress, :root[data-style="glass"] .tb-chip .bar { background: rgba(255, 255, 255, .5); }
 :root[data-style="glass"][data-theme="dark"] .progress, :root[data-style="glass"][data-theme="dark"] .tb-chip .bar { background: rgba(255, 255, 255, .08); }
 :root[data-style="clay"] .progress { height: 10px; }
-:root[data-style="clay"] .progress > span { box-shadow: inset 2px 2px 3px rgba(255, 255, 255, .45), inset -2px -2px 3px rgba(0, 0, 0, .12); }
+:root[data-style="clay"] .progress > span { box-shadow: inset 2px 2px 3px rgba(255, 255, 255, .4), inset -2px -2px 3px rgba(0, 0, 0, .12); }
 :root[data-style="clay"] .task-progress progress { height: 8px; border-radius: 999px; box-shadow: var(--well); }
-:root[data-style="clay"] .task-progress progress::-webkit-progress-bar { border-radius: 999px; }
-:root[data-style="clay"] .task-progress progress::-webkit-progress-value { border-radius: 999px; }
+:root[data-style="clay"] .task-progress progress::-webkit-progress-bar, :root[data-style="clay"] .task-progress progress::-webkit-progress-value { border-radius: 999px; }
 
-/* switches and checkboxes */
-:root[data-style] .switch[aria-checked="true"] { background: var(--grad); }
-:root[data-style="glass"] .switch[aria-checked="true"] { box-shadow: 0 0 12px -2px var(--cta-glow); }
-:root[data-style="glass"] .switch:not([aria-checked="true"]) { background: rgba(120, 110, 150, .28); }
-
-/* active nav item and the selected tab pick up the style colour */
-:root[data-style] .navbtn.active { color: var(--accent); }
-:root[data-style="glass"] .seg button[aria-pressed="true"] { color: var(--accent); }
+/* switches */
+:root[data-style="glass"] .switch:not([aria-checked="true"]) { background: rgba(90, 75, 60, .26); }
+:root[data-style="glass"][data-theme="dark"] .switch:not([aria-checked="true"]) { background: rgba(255, 255, 255, .16); }
